@@ -30,8 +30,9 @@ async function push() {
     var wins = await chrome.windows.getAll();
     var focused = null;
     wins.forEach(function (w) { if (w.focused) { focused = w.id; } });
-    var out = [];
+    var out = [], wt = {};
     tabs.forEach(function (t) {
+      if (t.active) { wt[t.windowId] = t.title || ''; }
       var k = kindOf(t.url || '');
       if (k === 'other') { return; }
       var p = pages[t.id] || {};
@@ -43,7 +44,7 @@ async function push() {
       out.push({ status: st, id: t.id, windowId: t.windowId, kind: k, active: !!t.active, current: !!t.active && t.windowId === focused,
         title: t.title || '', name: p.name || '', group: p.group || '', project: p.project || '', context: (p.context == null ? null : p.context) });
     });
-    var r = await fetch(withToken('/api/ext/state'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tabs: out, usage: usage, focusedWindow: focused }) });
+    var r = await fetch(withToken('/api/ext/state'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tabs: out, usage: usage, focusedWindow: focused, wins: wt }) });
     last = { ok: r.ok, ts: Date.now(), error: r.ok ? '' : 'HTTP ' + r.status };
   } catch (e) {
     last = { ok: false, ts: Date.now(), error: 'server non raggiungibile (' + (e && e.message || e) + ')' };

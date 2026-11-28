@@ -22,13 +22,13 @@
   // nome della sessione: il primo testo "foglia" nella barra in alto dell'area principale
   function headerCandidates() {
     var out = [], els = document.querySelectorAll('button, h1, h2, span, div, a');
-    var minLeft = window.innerWidth > 900 ? 200 : 0;
+    var minLeft = window.innerWidth > 900 ? 235 : 0;
     for (var i = 0; i < els.length; i++) {
       var e = els[i];
       var t = ownText(e);
       if (t.length < 2 || t.length > 80) { continue; }
       var r = e.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0 || r.top < 30 || r.top > 130 || r.left < minLeft || r.height > 50) { continue; }
+      if (r.width === 0 || r.height === 0 || r.top < 2 || r.top > 75 || r.left < minLeft || r.height > 50) { continue; }
       if (window.innerWidth > 900 && r.left > window.innerWidth * 0.62) { continue; }   // pannello destro (Ambiente, Contesto...): non e' il nome
       out.push({ text: t, top: Math.round(r.top), left: Math.round(r.left), btn: !!(e.closest && e.closest('button, [role="button"]')) });
     }
@@ -75,7 +75,7 @@
       var t = ownText(e);
       if (t.length < 2 || t.length > 60) { continue; }
       var r = e.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0 || r.left > 260 || r.top < 200) { continue; }
+      if (r.width === 0 || r.height === 0 || r.left > 260 || r.top < 90) { continue; }
       rows.push({ text: t, top: r.top, fs: parseFloat(getComputedStyle(e).fontSize) || 0 });
     }
     rows.sort(function (a, b) { return a.top - b.top; });
@@ -85,10 +85,17 @@
     return '';
   }
 
+  // il titolo della scheda diventa il nome della sessione: cosi' il server riconosce la finestra di Edge dal suo titolo (e le schede si distinguono)
+  function markTitle(name) {
+    if (!name || !isCode()) { return; }
+    var want = name + ' - Claude Code';
+    if (document.title !== want) { document.title = want; }
+  }
+
   function sendPage() {
     if (!isCode() && !isChat()) { return; }
     try {
-      var nm = readName();
+      var nm = readName(); markTitle(nm);
       chrome.runtime.sendMessage({ type: 'page', info: { working: isWorking(), name: nm, group: isCode() ? readGroup(nm) : '', project: isCode() ? readProject() : '', context: isCode() ? readContext() : null, ts: Date.now() } });
     } catch (e) { clearInterval(timer); clearInterval(utimer); } // estensione ricaricata: questa copia si ferma
   }

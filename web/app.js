@@ -244,8 +244,8 @@
     }
     var groups = {}, order = [];
     (cl.tabs || []).forEach(function (t) {
-      var k = t.group && t.group !== 'Recenti' ? 'g:' + t.group : (t.project ? 'p:' + t.project : 'w:' + t.windowId);
-      if (!groups[k]) { groups[k] = { title: t.group && t.group !== 'Recenti' ? t.group : (t.project || ''), tabs: [], desks: [] }; order.push(k); }
+      var gt = t.group || t.project || '', k = gt ? 'g:' + gt : 'w:' + t.windowId;
+      if (!groups[k]) { groups[k] = { title: gt, tabs: [], desks: [] }; order.push(k); }
       groups[k].tabs.push(t);
       if (t.desktop && groups[k].desks.indexOf(t.desktop) < 0) { groups[k].desks.push(t.desktop); }
     });

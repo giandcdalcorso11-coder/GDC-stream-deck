@@ -446,6 +446,30 @@ if IS_WIN:
     def foreground_hwnd():
         return user32.GetForegroundWindow() or 0
 
+    def edge_windows():
+        """[(finestra, titolo)] delle finestre principali di Edge (anche su altri desktop)."""
+        out = []
+
+        def cb(hwnd, _):
+            cls = ctypes.create_unicode_buffer(256)
+            user32.GetClassNameW(hwnd, cls, 256)
+            if cls.value != "Chrome_WidgetWin_1" or not user32.IsWindowVisible(hwnd):
+                return True
+            n = user32.GetWindowTextLengthW(hwnd)
+            if n <= 0:
+                return True
+            pid = wintypes.DWORD()
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if _exe_of(pid.value) != "msedge.exe":
+                return True
+            buf = ctypes.create_unicode_buffer(n + 1)
+            user32.GetWindowTextW(hwnd, buf, n + 1)
+            out.append((hwnd, buf.value))
+            return True
+
+        user32.EnumWindows(ENUMPROC(cb), 0)
+        return out
+
     def window_desktop(hwnd):
         """Numero del desktop (1, 2, ...) su cui sta la finestra, None se non si riesce a saperlo."""
         try:
@@ -483,6 +507,9 @@ else:
 
     def foreground_hwnd():
         return 0
+
+    def edge_windows():
+        return []
 
     def window_desktop(hwnd):
         return None
@@ -736,12 +763,29 @@ def clean_claude(body):
 DESK = {}          # id finestra di Edge -> finestra di Windows (si impara quando quella finestra e' in primo piano)
 
 
-def annotate_desktops(parsed, focused):
-    """Aggiunge a ogni scheda il numero del desktop della sua finestra, se noto."""
+def _title_match(win_title, tab_title):
+    return bool(tab_title) and win_title.startswith(tab_title) and win_title[len(tab_title):len(tab_title) + 1] in ("", " ")
+
+
+def annotate_desktops(parsed, focused, wins=None):
+    """Aggiunge a ogni scheda il numero del desktop della sua finestra, se noto.
+    Prima si riconosce la finestra dal titolo (se e' unico), poi da quella in primo piano."""
     try:
-        if isinstance(focused, int) and foreground_info()[0] == "msedge.exe":
+        wins = wins if isinstance(wins, dict) else {}
+        ed = edge_windows()
+        titles = {}
+        for k, v in wins.items():
+            try:
+                titles.setdefault(_s(v, 120), []).append(int(k))
+            except (TypeError, ValueError):
+                pass
+        for tt, ids in titles.items():
+            hs = [h for h, wt in ed if _title_match(wt, tt)]
+            if len(ids) == 1 and len(hs) == 1:
+                DESK[ids[0]] = hs[0]
+        if isinstance(focused, int) and focused not in DESK and foreground_info()[0] == "msedge.exe":
             h = foreground_hwnd()
-            if h:
+            if h and h not in DESK.values():
                 DESK[focused] = h
         demo = os.environ.get("PANEL_DEMO_DESKTOPS")
         cache = {}
@@ -864,7 +908,7 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/update":
                 threading.Thread(target=_manual_update, daemon=True).start()
             elif u.path == "/api/ext/state":
-                CLAUDE.update(annotate_desktops(clean_claude(body), body.get("focusedWindow")))
+                CLAUDE.update(annotate_desktops(clean_claude(body), body.get("focusedWindow"), body.get("wins")))
             elif u.path == "/api/claude/focus":
                 with CCOND:
                     CMD_SEQ[0] += 1
