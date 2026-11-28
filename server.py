@@ -109,7 +109,11 @@ def check_update():
     remote = _http_get(raw).decode("utf-8", "replace").strip()
     if not remote or len(remote) > 40:
         raise ValueError("VERSION remoto non valido")
-    if remote == local_version():
+    try:
+        newer = int(remote) > int(local_version())      # la copia in cache di GitHub puo' essere vecchia: mai tornare indietro
+    except ValueError:
+        newer = remote != local_version()
+    if not newer:
         return "aggiornato"
     z = zipfile.ZipFile(io.BytesIO(_http_get(zurl, 90)))
     names = z.namelist()
