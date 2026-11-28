@@ -316,7 +316,7 @@
     var vol = el('section', 'card'); vol.id = 'vol';
     var m = el('div'); m.id = 'master'; m.appendChild(control('master', 'Volume PC', 'lg'));
     var a = el('div'); a.id = 'apps';
-    cfg.volumeApps.forEach(function (v) { var d = el('div', 'app'); d.appendChild(control(v.id, v.label, 'sm')); a.appendChild(d); });
+    fillApps(a);
     vol.appendChild(m); vol.appendChild(a);
     // comandi desktop: in orizzontale con un programma i grandi sono precedente/successivo (ordine "app"); a riposo e in verticale ordine del file
     var desk = el('section'); desk.id = 'deskrow';
@@ -398,6 +398,19 @@
     $('c2').className = 'card' + (sp.playing ? '' : ' idle');
     $('ppbtn').innerHTML = ic(sp.playing ? 'pp' : 'play');
   }
+  var dynApps = [];
+  function fillApps(a) {
+    a.innerHTML = '';
+    cfg.volumeApps.concat(dynApps).forEach(function (v) { var d = el('div', 'app'); d.appendChild(control(v.id, v.label, 'sm')); a.appendChild(d); });
+  }
+  // app che stanno usando l'audio e non sono nell'elenco fisso (es. un gioco): la riga delle manopole si aggiorna
+  function applyAudioApps(list) {
+    var sig = JSON.stringify(list || []);
+    if (sig === JSON.stringify(dynApps)) { return; }
+    dynApps = list || [];
+    var a = $('apps');
+    if (a && cfg) { fillApps(a); Object.keys(ctls).forEach(function (k) { ctls[k].draw(); }); }
+  }
   function applyVolumes(v) {
     var t = now(), k;
     for (k in v) {
@@ -418,7 +431,7 @@
         lastState = s;
         if (s.version !== cfgVersion) { loadConfig(); }
         else {
-          render(s); applyVolumes(s.volume || {}); renderClaude(s.claude);
+          render(s); applyAudioApps(s.audioApps); applyVolumes(s.volume || {}); renderClaude(s.claude);
           if (cfg && s.profile !== autoProfile) {
             autoProfile = s.profile;
             if (pageById(s.profile) && s.profile !== page) { goPage(s.profile); }

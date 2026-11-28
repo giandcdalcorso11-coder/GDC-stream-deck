@@ -99,6 +99,7 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .app { display: flex; flex-direction: column; align-items: center; width: 150px; }
 .ctl { width: 100%; text-align: center; }
 .ctl.off { opacity: .35; }
+.lbl span { max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lbl { font-size: 13px; color: var(--muted); display: flex; justify-content: center; align-items: center; margin-top: 4px; }
 .lbl b { color: var(--text); font-weight: 600; margin-left: 6px; }
 .sl { position: relative; cursor: pointer; width: 100%; }

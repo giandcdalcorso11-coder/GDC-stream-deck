@@ -12,6 +12,7 @@ Su Windows invia tasti e comandi; su altri sistemi li simula (utile per provare)
 import io
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -222,6 +223,39 @@ if IS_WIN:
         return (ft.dwHighDateTime << 32) | ft.dwLowDateTime
 
     _pid_exe = {}
+    _exe_path = {}
+    _prod_cache = {}
+
+    def product_name(exe):
+        """Nome del prodotto scritto nel file .exe (es. 'Rocket League'); None se non si legge."""
+        if exe in _prod_cache:
+            return _prod_cache[exe]
+        name = None
+        try:
+            path = _exe_path.get(exe)
+            ver = ctypes.windll.version
+            ver.GetFileVersionInfoSizeW.argtypes = [ctypes.c_wchar_p, ctypes.POINTER(wintypes.DWORD)]
+            ver.GetFileVersionInfoW.argtypes = [ctypes.c_wchar_p, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p]
+            ver.VerQueryValueW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(wintypes.UINT)]
+            if path:
+                size = ver.GetFileVersionInfoSizeW(path, None)
+                if size:
+                    data = ctypes.create_string_buffer(size)
+                    if ver.GetFileVersionInfoW(path, 0, size, data):
+                        p, n = ctypes.c_void_p(), wintypes.UINT()
+                        if ver.VerQueryValueW(data, "\\VarFileInfo\\Translation", ctypes.byref(p), ctypes.byref(n)) and n.value >= 4:
+                            lang, cp = ctypes.cast(p, ctypes.POINTER(ctypes.c_ushort))[0], ctypes.cast(p, ctypes.POINTER(ctypes.c_ushort))[1]
+                            for key in ("ProductName", "FileDescription"):
+                                q, m = ctypes.c_void_p(), wintypes.UINT()
+                                if ver.VerQueryValueW(data, "\\StringFileInfo\\%04x%04x\\%s" % (lang, cp, key), ctypes.byref(q), ctypes.byref(m)) and m.value:
+                                    v = ctypes.wstring_at(q.value).strip()
+                                    if v:
+                                        name = v
+                                        break
+        except Exception:
+            name = None
+        _prod_cache[exe] = name
+        return name
 
     def _exe_of(pid):
         if pid in _pid_exe:
@@ -233,6 +267,7 @@ if IS_WIN:
             size = wintypes.DWORD(1024)
             if kernel32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(size)):
                 exe = os.path.basename(buf.value).lower()
+                _exe_path[exe] = buf.value
             kernel32.CloseHandle(h)
         if len(_pid_exe) > 500:
             _pid_exe.clear()
@@ -420,7 +455,7 @@ if IS_WIN:
         sess = _sessions()
         try:
             for exe, sav in sess:
-                if exe in exes:
+                if exe and (exes is None or exe in exes):
                     v = ctypes.c_float()
                     if com(sav, 4, [ctypes.POINTER(ctypes.c_float)], ctypes.byref(v)) >= 0:
                         res[exe] = max(res.get(exe, 0), int(round(v.value * 100)))
@@ -428,6 +463,10 @@ if IS_WIN:
             for _, sav in sess:
                 _release(sav)
         return res
+
+    def apps_all():
+        """{exe: volume 0-100} di tutte le app che hanno una sessione audio aperta."""
+        return apps_get(None)
 
     def app_set(exe, pct):
         sess = _sessions()
@@ -499,6 +538,9 @@ else:
     _cpu_prev = [None]
     _sim = {"master": 42}
 
+    def product_name(exe):
+        return None
+
     def spotify_titles():
         return None
 
@@ -548,6 +590,13 @@ else:
 
     def apps_get(exes):
         return dict((e, _sim.get(e, 50)) for e in exes)
+
+    def apps_all():
+        d = dict((e, _sim.get(e, 50)) for e in ("spotify.exe", "msedge.exe", "discord.exe"))
+        if os.environ.get("PANEL_DEMO_AUDIO"):
+            for e in os.environ["PANEL_DEMO_AUDIO"].split(","):
+                d[e] = _sim.get(e, 70)
+        return d
 
     def app_set(exe, pct):
         _sim[exe] = pct
@@ -627,6 +676,7 @@ def run_action(a):
 IDLE_TITLES = ("", "spotify", "spotify free", "spotify premium", "advertisement")
 STATE = {"spotify": {"running": False, "playing": False, "title": "", "artist": ""},
          "stats": {"cpu": 0, "ram": 0}, "profile": "default", "fg": ""}
+DYN = []                # app con audio non elencate in buttons.json: [{id, label}], max 2
 VOLS = {}                 # id -> 0-100, oppure None se non disponibile
 CLAUDE = {"ts": 0, "tabs": [], "usage": None}   # inviato dall'estensione di Edge
 CMDS = []                 # comandi per l'estensione (es. porta in primo piano una scheda), con id progressivo
@@ -701,6 +751,8 @@ def audio_worker():
                         master_set(val)
                     elif target in apps:
                         app_set(apps[target], val)
+                    elif target.startswith("x:") and target in [d["id"] for d in DYN]:
+                        app_set(target[2:], val)
                     VOLS[target] = val
                 except Exception as e:
                     log("errore volume %s: %s" % (target, e))
@@ -712,9 +764,16 @@ def audio_worker():
                     VOLS["master"] = None
                     log("lettura volume master:", e)
                 try:
-                    got = apps_get(set(apps.values()))
+                    got = apps_all()
                     for aid, exe in apps.items():
                         VOLS[aid] = got.get(exe)
+                    extra = sorted(e for e in got if e not in apps.values() and e not in HIDDEN_EXES)[:2]
+                    DYN[:] = [{"id": "x:" + e, "label": friendly_name(e)} for e in extra]
+                    for k in [k for k in VOLS if k.startswith("x:")]:
+                        if k not in [d["id"] for d in DYN]:
+                            del VOLS[k]
+                    for e in extra:
+                        VOLS["x:" + e] = got[e]
                 except Exception as e:
                     for aid in apps:
                         VOLS[aid] = None
@@ -731,6 +790,24 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "application/javascript; ch
 
 def _s(v, n=120):
     return str(v if v is not None else "")[:n]
+
+
+HIDDEN_EXES = ("python.exe", "pythonw.exe", "audiodg.exe", "systemsounds")
+
+
+def friendly_name(exe):
+    n = exe[:-4] if exe.endswith(".exe") else exe
+    try:
+        pn = product_name(exe)
+    except Exception:
+        pn = None
+    if pn and n.lower() not in ("msedge", "chrome"):
+        return re.sub(r"\s*\(.*$", "", pn)[:22]
+    known = {"msedge": "Edge", "chrome": "Chrome", "firefox": "Firefox", "vlc": "VLC", "obs64": "OBS", "steam": "Steam"}
+    if n.lower() in known:
+        return known[n.lower()]
+    n = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", n).replace("_", " ").replace("-", " ")
+    return (n[:1].upper() + n[1:])[:22]
 
 
 def clean_claude(body):
@@ -848,7 +925,7 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/state":
                 cl = dict(CLAUDE)
                 cl["age"] = round(time.time() - cl["ts"], 1) if cl["ts"] else None
-                return self._send(200, dict(STATE, version=ver, volume=dict(VOLS), claude=cl,
+                return self._send(200, dict(STATE, version=ver, volume=dict(VOLS), audioApps=list(DYN), claude=cl,
                                             panel={"version": local_version(), "update": UPD["status"]}))
             if u.path == "/api/ext/poll":
                 # richiesta "lunga": l'estensione resta in attesa fino a 20 s di un comando dall'iPad
@@ -917,7 +994,7 @@ class Handler(BaseHTTPRequestHandler):
                     CCOND.notify_all()
             elif u.path == "/api/volume":
                 target = body.get("target")
-                if target != "master" and target not in [a["id"] for a in cfg["volumeApps"]]:
+                if target != "master" and target not in [a["id"] for a in cfg["volumeApps"]] + [d["id"] for d in DYN]:
                     return self._send(404, {"error": "controllo sconosciuto"})
                 val = max(0, min(100, int(round(float(body.get("value", 0))))))
                 with PLOCK:
