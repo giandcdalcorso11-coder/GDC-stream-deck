@@ -82,8 +82,20 @@ def local_version():
 
 def _http_get(url, timeout=15):
     req = urllib.request.Request(url, headers={"User-Agent": "gdc-panel-updater"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read()
+    except urllib.error.URLError as e:
+        # certificato non verificabile da Python (antivirus, certificati mancanti): su Windows si riprova con curl.exe,
+        # che usa i certificati di Windows e continua a verificare la connessione
+        if not (IS_WIN and url.startswith("https") and "CERTIFICATE" in str(e).upper()):
+            raise
+        import subprocess
+        r = subprocess.run(["curl.exe", "-fsSL", "--ssl-no-revoke", "--max-time", str(timeout), "-A", "gdc-panel-updater", url],
+                           capture_output=True, creationflags=0x08000000)
+        if r.returncode != 0:
+            raise OSError("curl.exe errore %d: %s" % (r.returncode, r.stderr.decode("utf-8", "replace").strip()[:120]))
+        return r.stdout
 
 
 def check_update():
@@ -745,6 +757,11 @@ def public_button(b):
             "flex": b.get("flex", 1), "appOrder": b.get("appOrder", 0), "appSpan": b.get("appSpan", 2)}
 
 
+class Server(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        pass          # l'iPad chiude spesso le connessioni: non e' un errore da mostrare
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -895,7 +912,7 @@ def main():
     threading.Thread(target=audio_worker, daemon=True).start()
     threading.Thread(target=updater, daemon=True).start()
     try:
-        srv = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+        srv = Server(("0.0.0.0", port), Handler)
     except OSError as e:
         log("Impossibile usare la porta %d: %s" % (port, e))
         sys.exit(1)
