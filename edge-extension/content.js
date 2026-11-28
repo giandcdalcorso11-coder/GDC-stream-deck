@@ -98,6 +98,7 @@
   function readProjName() {
     if (isProjectPage()) { return pageTitle(); }
     if (!isChat()) { return ''; }
+    if (convProject()) { return convProject(); }
     var as = document.querySelectorAll('a[href*="/project/"]'), i;
     for (i = 0; i < as.length; i++) {
       var r = as[i].getBoundingClientRect(), t = (as[i].textContent || '').replace(/\s+/g, ' ').trim();
@@ -106,8 +107,36 @@
     return '';
   }
 
+  // progetto di una chat: dalle informazioni che il sito stesso usa per la conversazione (una richiesta ogni tanto, poi in memoria)
+  var convInfo = {};    // id conversazione -> { name, projName, ts }
+  async function loadConv() {
+    var m = /^\/chat\/([0-9a-f-]{20,})/.exec(location.pathname);
+    if (!m) { return; }
+    var id = m[1], c = convInfo[id];
+    if (c && (c.projName || Date.now() - c.ts < 60000)) { return; }
+    convInfo[id] = { name: c ? c.name : '', projName: c ? c.projName : '', ts: Date.now() };
+    try {
+      var org = (document.cookie.match(/lastActiveOrg=([^;]+)/) || [])[1];
+      if (!org) { return; }
+      var r = await fetch('/api/organizations/' + org + '/chat_conversations/' + id, { credentials: 'include' });
+      if (!r.ok) { return; }
+      var j = await r.json(), pn = '';
+      if (j.project && j.project.name) { pn = j.project.name; }
+      else if (j.project_uuid) {
+        var rp = await fetch('/api/organizations/' + org + '/projects/' + j.project_uuid, { credentials: 'include' });
+        if (rp.ok) { pn = (await rp.json()).name || ''; }
+      }
+      convInfo[id] = { name: j.name || '', projName: pn, ts: Date.now() };
+    } catch (e) { /* si ripiega sul testo della pagina */ }
+  }
+  function convProject() {
+    var m = /^\/chat\/([0-9a-f-]{20,})/.exec(location.pathname);
+    return (m && convInfo[m[1]] && convInfo[m[1]].projName) || '';
+  }
+
   function sendPage() {
     if (!isCode() && !isChat() && !isProjectPage()) { return; }
+    if (isChat()) { loadConv(); }
     try {
       var nm = readName(); markTitle(nm);
       chrome.runtime.sendMessage({ type: 'page', info: { working: isWorking(), name: nm, group: isCode() ? readGroup(nm) : '', project: isCode() ? readProject() : '', context: isCode() ? readContext() : null, projName: readProjName(), ts: Date.now() } });
@@ -160,7 +189,7 @@
     if (m.type !== 'diag') { return; }
     var t = bodyText(), i = t.search(/Contesto|Context/i);
     var st = isWorking();
-    reply({ url: location.pathname, name: readName(), group: readGroup(readName()), project: readProject(), context: readContext(),
+    reply({ url: location.pathname, projName: readProjName(), conv: convInfo, name: readName(), group: readGroup(readName()), project: readProject(), context: readContext(),
       header: headerCandidates().slice(0, 12), nearContext: i > -1 ? t.slice(Math.max(0, i - 20), i + 60) : '(parola "Contesto" non trovata)',
       usageDom: scrapeUsage(), working: st, headerAll: headerCandidates().slice(0, 20) });
   });
