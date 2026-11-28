@@ -244,8 +244,10 @@
     }
     var groups = {}, order = [];
     (cl.tabs || []).forEach(function (t) {
-      var gt = t.group || t.project || '', k = gt ? 'g:' + gt : 'w:' + t.windowId;
-      if (!groups[k]) { groups[k] = { title: gt, tabs: [], desks: [] }; order.push(k); }
+      var kd = t.kind === 'project' ? 'project' : t.kind === 'chat' ? 'chat' : 'code';
+      var gt = kd === 'project' ? (t.projName || 'Progetto') : kd === 'chat' ? 'Chat' : (t.group || t.project || '');
+      var k = kd + ':' + (gt || 'w' + t.windowId);
+      if (!groups[k]) { groups[k] = { title: gt, tag: kd === 'project' ? 'Progetto · ' + (t.projName || '') : kd === 'chat' ? 'Chat' : 'Claude Code', tabs: [], desks: [] }; order.push(k); }
       groups[k].tabs.push(t);
       if (t.desktop && groups[k].desks.indexOf(t.desktop) < 0) { groups[k].desks.push(t.desktop); }
     });
@@ -253,13 +255,13 @@
     order.forEach(function (k, gi) {
       var g = groups[k], gh = el('div', 'gh'), gl = el('span', 'gl');
       gl.appendChild(document.createTextNode(g.title || 'Finestra ' + (gi + 1))); gh.appendChild(gl);
-      if (g.desks.length) {
-        var dk = el('span', 'gd'); dk.appendChild(document.createTextNode('Desktop ' + g.desks.sort().join(', '))); gh.appendChild(dk);
-      }
+      var dk = el('span', 'gd');
+      dk.appendChild(document.createTextNode(g.tag + (g.desks.length ? '  ·  Desktop ' + g.desks.sort().join(', ') : '')));
+      gh.appendChild(dk);
       sb.appendChild(gh);
       g.tabs.forEach(function (t) {
         var r = el('div', 'sx' + (t.current ? ' on' : '')), nm = el('div', 'nm');
-        nm.appendChild(document.createTextNode(t.name || (t.title && t.title !== 'Claude Code' ? t.title : (t.kind === 'chat' ? 'Chat' : 'Sessione'))));
+        nm.appendChild(document.createTextNode(t.name || (t.title && t.title !== 'Claude Code' ? t.title : (t.kind === 'code' ? 'Sessione' : 'Chat'))));
         r.appendChild(nm);
         r.insertAdjacentHTML('beforeend', stIcon(t.status || 'idle'));
         if (t.context !== null && t.context !== undefined) {

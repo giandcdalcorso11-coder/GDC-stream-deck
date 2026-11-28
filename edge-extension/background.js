@@ -21,6 +21,7 @@ async function loadAll() {
 function kindOf(url) {
   if (/^https:\/\/claude\.ai\/code\/session_/.test(url)) { return 'code'; }
   if (/^https:\/\/claude\.ai\/chat\//.test(url)) { return 'chat'; }
+  if (/^https:\/\/claude\.ai\/project\//.test(url)) { return 'project'; }
   return 'other';
 }
 
@@ -36,13 +37,14 @@ async function push() {
       var k = kindOf(t.url || '');
       if (k === 'other') { return; }
       var p = pages[t.id] || {};
+      if (k === 'chat' && p.projName) { k = 'project'; }
       var cur = !!t.active && t.windowId === focused, st = status[t.id] || 'idle';
       if (p.working) { st = 'working'; }
       else if (st === 'working') { st = cur ? 'idle' : 'done'; }   // ha finito: spunta finche' non la guardi
       if (st === 'done' && cur) { st = 'idle'; }
       status[t.id] = st;
       out.push({ status: st, id: t.id, windowId: t.windowId, kind: k, active: !!t.active, current: !!t.active && t.windowId === focused,
-        title: t.title || '', name: p.name || '', group: p.group || '', project: p.project || '', context: (p.context == null ? null : p.context) });
+        title: t.title || '', name: p.name || '', group: p.group || '', projName: p.projName || '', project: p.project || '', context: (p.context == null ? null : p.context) });
     });
     var r = await fetch(withToken('/api/ext/state'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tabs: out, usage: usage, focusedWindow: focused, wins: wt }) });
     last = { ok: r.ok, ts: Date.now(), error: r.ok ? '' : 'HTTP ' + r.status };

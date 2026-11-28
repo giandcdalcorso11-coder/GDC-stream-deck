@@ -741,7 +741,7 @@ def clean_claude(body):
             continue
         ctx = t.get("context")
         tabs.append({"id": int(t.get("id", 0)), "windowId": int(t.get("windowId", 0)),
-                     "kind": _s(t.get("kind"), 12), "name": _s(t.get("name")), "group": _s(t.get("group"), 60), "project": _s(t.get("project"), 60),
+                     "kind": _s(t.get("kind"), 12), "name": _s(t.get("name")), "group": _s(t.get("group"), 60), "projName": _s(t.get("projName"), 60), "project": _s(t.get("project"), 60),
                      "title": _s(t.get("title")), "current": bool(t.get("current")), "active": bool(t.get("active")),
                      "status": t.get("status") if t.get("status") in ("idle", "working", "done") else "idle",
                      "context": int(ctx) if isinstance(ctx, (int, float)) else None})

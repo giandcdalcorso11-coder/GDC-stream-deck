@@ -6,6 +6,8 @@
 
   function isCode() { return /^\/code\/session_/.test(location.pathname); }
   function isChat() { return /^\/chat\//.test(location.pathname); }
+  function isProjectPage() { return /^\/project\//.test(location.pathname); }
+  function pageTitle() { return (document.title || '').replace(/\s*[-\u2013|]\s*Claude.*$/, '').trim(); }
   // testo scritto direttamente nell'elemento (ignora le icone e gli altri elementi dentro): "Nome <svg freccia>" -> "Nome"
   function ownText(e) {
     var t = '', n = e.childNodes, i;
@@ -41,7 +43,7 @@
     return WORKING.test(t) || DONE.test(t) || /^claude\//.test(t) || ['Code', 'Chat', 'Nuovo', 'Cerca', 'Artefatti', 'Plugin', 'Altro', 'Ambiente', 'Environment', 'Contesto', 'Context', 'Output', 'Modifiche', 'Connettori'].indexOf(t) > -1;
   }
   function readName() {
-    if (isChat()) { return (document.title || '').replace(/\s*[-\u2013|]\s*Claude.*$/, '').trim(); }
+    if (isChat() || isProjectPage()) { return pageTitle(); }
     var c = headerCandidates(), i, ok = [];
     for (i = 0; i < c.length; i++) { if (!isNoise(c[i].text)) { ok.push(c[i]); } }
     for (i = 0; i < ok.length; i++) { if (ok[i].btn) { return ok[i].text; } }   // il nome e' un pulsante (menu della sessione)
@@ -92,11 +94,23 @@
     if (document.title !== want) { document.title = want; }
   }
 
+  // nome del progetto: nella pagina del progetto e' il titolo; in una chat del progetto e' il link a /project/... nella barra in alto
+  function readProjName() {
+    if (isProjectPage()) { return pageTitle(); }
+    if (!isChat()) { return ''; }
+    var as = document.querySelectorAll('a[href*="/project/"]'), i;
+    for (i = 0; i < as.length; i++) {
+      var r = as[i].getBoundingClientRect(), t = (as[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (t && r.top > 0 && r.top < 80 && r.left > 235 && t.length < 80) { return t; }
+    }
+    return '';
+  }
+
   function sendPage() {
-    if (!isCode() && !isChat()) { return; }
+    if (!isCode() && !isChat() && !isProjectPage()) { return; }
     try {
       var nm = readName(); markTitle(nm);
-      chrome.runtime.sendMessage({ type: 'page', info: { working: isWorking(), name: nm, group: isCode() ? readGroup(nm) : '', project: isCode() ? readProject() : '', context: isCode() ? readContext() : null, ts: Date.now() } });
+      chrome.runtime.sendMessage({ type: 'page', info: { working: isWorking(), name: nm, group: isCode() ? readGroup(nm) : '', project: isCode() ? readProject() : '', context: isCode() ? readContext() : null, projName: readProjName(), ts: Date.now() } });
     } catch (e) { clearInterval(timer); clearInterval(utimer); } // estensione ricaricata: questa copia si ferma
   }
 
