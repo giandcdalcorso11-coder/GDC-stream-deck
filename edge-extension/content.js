@@ -6,6 +6,12 @@
 
   function isCode() { return /^\/code\/session_/.test(location.pathname); }
   function isChat() { return /^\/chat\//.test(location.pathname); }
+  // testo scritto direttamente nell'elemento (ignora le icone e gli altri elementi dentro): "Nome <svg freccia>" -> "Nome"
+  function ownText(e) {
+    var t = '', n = e.childNodes, i;
+    for (i = 0; i < n.length; i++) { if (n[i].nodeType === 3) { t += n[i].nodeValue; } }
+    return t.replace(/\s+/g, ' ').trim();
+  }
   function bodyText() { return (document.body && document.body.innerText) || ''; }
 
   function readContext() {
@@ -19,9 +25,8 @@
     var minLeft = window.innerWidth > 900 ? 200 : 0;
     for (var i = 0; i < els.length; i++) {
       var e = els[i];
-      if (e.children.length > 0) { continue; }
-      var t = (e.textContent || '').trim();
-      if (t.length < 2 || t.length > 80 || t.indexOf('\n') > -1) { continue; }
+      var t = ownText(e);
+      if (t.length < 2 || t.length > 80) { continue; }
       var r = e.getBoundingClientRect();
       if (r.width === 0 || r.height === 0 || r.top < 30 || r.top > 130 || r.left < minLeft || r.height > 50) { continue; }
       if (window.innerWidth > 900 && r.left > window.innerWidth * 0.62) { continue; }   // pannello destro (Ambiente, Contesto...): non e' il nome
@@ -53,8 +58,12 @@
   // progetto = repository mostrato nel pannello a destra (primo "proprietario/nome" dopo "Ambiente")
   function readProject() {
     var t = bodyText(), k = t.search(/Ambiente|Environment/i);
-    var m = /([A-Za-z0-9_.-]{2,}\/[A-Za-z0-9_.-]{2,})/.exec(k > -1 ? t.slice(k) : t);
-    return m ? m[1].split('/')[1] : '';
+    var re = /([A-Za-z0-9_.-]{2,}\/[A-Za-z0-9_.-]{2,})/g, m, rest = k > -1 ? t.slice(k) : t;
+    while ((m = re.exec(rest))) {
+      if (/^claude\//i.test(m[1]) || /\.(exe|js|css|py|zip|json|html|md)$/i.test(m[1])) { continue; }   // branch o file, non il repository
+      return m[1].split('/')[1].replace(/\.$/, '');
+    }
+    return '';
   }
 
   // gruppo = intestazione della barra laterale sopra la riga della sessione (testo piu' piccolo delle righe)
@@ -63,8 +72,7 @@
     var els = document.querySelectorAll('div, span, a, button, p'), rows = [], i, target = -1;
     for (i = 0; i < els.length; i++) {
       var e = els[i];
-      if (e.children.length > 0) { continue; }
-      var t = (e.textContent || '').trim();
+      var t = ownText(e);
       if (t.length < 2 || t.length > 60) { continue; }
       var r = e.getBoundingClientRect();
       if (r.width === 0 || r.height === 0 || r.left > 260 || r.top < 200) { continue; }

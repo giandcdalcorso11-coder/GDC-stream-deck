@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 11
-**Ultimo aggiornamento:** 2026-11-28 15:30
+**Versione:** 12
+**Ultimo aggiornamento:** 2026-11-28 16:00
 
 ## Vision
 
@@ -134,6 +134,20 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-27] Estensione costruita e provata con pagine finte. L'utente conferma "ora i dati arrivano" (limiti, sessioni, contesto). Da affinare: nomi sessione (frasi di stato escluse), lettura dello stato "sta rispondendo" dal sito vero, scorrimento dell'elenco (ora circa 7 righe visibili).
 
 ## Storico sessioni
+
+### [2026-11-28 16:00] Aggiornamento automatico sistemato; nomi e gruppi (pannello versione 7)
+
+**Riepilogo:** l'aggiornamento automatico ora funziona sul PC (confermato dall'utente, versione 5 installata) e la lettura di nomi e gruppi e' stata corretta dopo le foto dell'utente.
+
+**Cosa e' stato fatto:**
+- **Bug: aggiornamento fallito per certificato** — Sintomo: `CERTIFICATE_VERIFY_FAILED`, pannello fermo alla versione 2. Causa: Python sul PC non verifica il certificato di GitHub. Fix: ripiego su `curl.exe` (certificati di Windows, verifica mantenuta). Confermato.
+- **Bug: ciclo di riavvii** — Sintomo: "Aggiornamento installato (versione 5)" ripetuto. Causa: copia in cache di GitHub del file VERSION piu' vecchia del pacchetto. Fix: si installa solo se la versione online e' piu' alta (versione 6).
+- **Bug: nomi "Sessione" e gruppi sbagliati** — Sintomo: tutte le righe "Sessione", gruppi tipo PYTHONW.EXE. Causa (dalle foto): nome e intestazioni di gruppo sono testo seguito da un'icona freccia e venivano scartati; il repository veniva confuso con nome di branch/file. Fix: lettura del testo proprio dell'elemento, esclusi branch (claude/...) e file. Provato su pagina simulata, da confermare sul sito reale (estensione 1.0.4).
+- Desktop: numeri mostrati sull'iPad (da confermare che siano giusti).
+
+**File consegnati/modificati:** `server.py`, `edge-extension/content.js`, `manifest.json` (1.0.4), `VERSION` (7).
+
+---
 
 ### [2026-11-28 15:30] Pagina Claude: nomi veri, gruppi, desktop (pannello versione 4)
 
