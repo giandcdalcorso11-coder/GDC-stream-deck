@@ -125,8 +125,9 @@
     if (t - (lastSend[id] || 0) > 80) { lastSend[id] = t; postVol(id); }
     else { clearTimeout(sendT[id]); sendT[id] = setTimeout(function () { lastSend[id] = now(); postVol(id); }, 80); }
   }
-  var STEP = 5;   // le manopole e gli slider vanno di 5 in 5
-  function setVol(id, v) { vols[id] = clamp(Math.round(v / STEP) * STEP); sendVol(id); if (ctls[id]) { ctls[id].draw(); } }
+  // tutti i valori sono possibili, ma vicino a un multiplo di 5 il valore si 'aggancia' (un aiuto per fermarsi sui 5)
+  function detent(v) { var r = Math.round(v / 5) * 5; return Math.abs(v - r) <= 1.2 ? r : Math.round(v); }
+  function setVol(id, v) { vols[id] = clamp(detent(v)); sendVol(id); if (ctls[id]) { ctls[id].draw(); } }
 
   function control(id, name, size) {
     var kind = KIND[theme], box = el('div', 'ctl'), label = el('div', 'lbl'), obj = { draw: null };
