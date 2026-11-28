@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 10
-**Ultimo aggiornamento:** 2026-11-28 14:00
+**Versione:** 11
+**Ultimo aggiornamento:** 2026-11-28 15:30
 
 ## Vision
 
@@ -134,6 +134,21 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-27] Estensione costruita e provata con pagine finte. L'utente conferma "ora i dati arrivano" (limiti, sessioni, contesto). Da affinare: nomi sessione (frasi di stato escluse), lettura dello stato "sta rispondendo" dal sito vero, scorrimento dell'elenco (ora circa 7 righe visibili).
 
 ## Storico sessioni
+
+### [2026-11-28 15:30] Pagina Claude: nomi veri, gruppi, desktop (pannello versione 4)
+
+**Riepilogo:** dalla foto dell'iPad (ancora con la grafica della versione 2) sono partite tre richieste: nomi veri delle conversazioni, numero del desktop accanto al gruppo, un solo evidenziatore al posto dei riquadri; implementate nella versione 4, non ancora verificate sul sito reale.
+
+**Cosa e' stato fatto:**
+- **Bug: tutte le sessioni si chiamano "Ambiente"** — Sintomo: ogni riga mostrava "Ambiente". Causa (probabile, non verificata sul sito): la lettura del nome prendeva un testo del pannello destro. Fix applicato: esclusi i testi a destra e le parole del pannello ("Ambiente", "Contesto"...); da confermare con la prossima lettura reale.
+- **Gruppi dalla barra laterale di Claude Code** (GDC WEBAPP, CNC 2D, ...): l'estensione legge l'intestazione sopra la sessione (testo piu' piccolo delle righe); "Recenti" ripiega sul nome del repository. Euristica da confermare.
+- **Numero del desktop** a destra dell'intestazione del gruppo: il server chiede a Windows su quale desktop sta la finestra di Edge (IVirtualDesktopManager + elenco dei desktop nel registro). Il collegamento finestra-di-Edge / finestra-di-Windows si impara quando quella finestra e' in primo piano (anche toccandola dall'iPad): all'inizio il numero compare solo per le finestre gia' visitate. Non testabile da qui: da provare su Windows.
+- Righe senza sfondo; un solo riquadro arrotondato evidenzia la sessione dove sei (finestra attiva), con transizione. Elenco scorrevole.
+- **Rettifica:** il riquadro verde/bianco della foto e' quello della versione 2; era gia' tolto nella versione 3, ma il PC non risulta aggiornato (aggiornamento automatico ancora da verificare, vedi la riga "Aggiornamento:" nella finestra del server).
+
+**File consegnati/modificati:** `edge-extension/content.js`, `background.js`, `manifest.json` (1.0.3), `server.py`, `web/app.js`, `web/style.css`, `VERSION` (4).
+
+---
 
 ### [2026-11-28 14:00] Allineamento del documento e punto della situazione
 

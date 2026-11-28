@@ -41,9 +41,9 @@ async function push() {
       if (st === 'done' && cur) { st = 'idle'; }
       status[t.id] = st;
       out.push({ status: st, id: t.id, windowId: t.windowId, kind: k, active: !!t.active, current: !!t.active && t.windowId === focused,
-        title: t.title || '', name: p.name || '', project: p.project || '', context: (p.context == null ? null : p.context) });
+        title: t.title || '', name: p.name || '', group: p.group || '', project: p.project || '', context: (p.context == null ? null : p.context) });
     });
-    var r = await fetch(withToken('/api/ext/state'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tabs: out, usage: usage }) });
+    var r = await fetch(withToken('/api/ext/state'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tabs: out, usage: usage, focusedWindow: focused }) });
     last = { ok: r.ok, ts: Date.now(), error: r.ok ? '' : 'HTTP ' + r.status };
   } catch (e) {
     last = { ok: false, ts: Date.now(), error: 'server non raggiungibile (' + (e && e.message || e) + ')' };

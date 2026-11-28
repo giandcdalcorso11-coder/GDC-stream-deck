@@ -24,6 +24,7 @@
       if (t.length < 2 || t.length > 80 || t.indexOf('\n') > -1) { continue; }
       var r = e.getBoundingClientRect();
       if (r.width === 0 || r.height === 0 || r.top < 30 || r.top > 130 || r.left < minLeft || r.height > 50) { continue; }
+      if (window.innerWidth > 900 && r.left > window.innerWidth * 0.62) { continue; }   // pannello destro (Ambiente, Contesto...): non e' il nome
       out.push({ text: t, top: Math.round(r.top), left: Math.round(r.left), btn: !!(e.closest && e.closest('button, [role="button"]')) });
     }
     out.sort(function (a, b) { return a.top - b.top || a.left - b.left; });
@@ -32,7 +33,7 @@
   // frasi di stato che compaiono in alto (non sono il nome della sessione)
   var WORKING = /sta rispondendo|is responding|sta pensando|is thinking/i, DONE = /ha terminato la risposta|finished responding/i;
   function isNoise(t) {
-    return WORKING.test(t) || DONE.test(t) || /^claude\//.test(t) || ['Code', 'Chat', 'Nuovo', 'Cerca', 'Artefatti', 'Plugin', 'Altro'].indexOf(t) > -1;
+    return WORKING.test(t) || DONE.test(t) || /^claude\//.test(t) || ['Code', 'Chat', 'Nuovo', 'Cerca', 'Artefatti', 'Plugin', 'Altro', 'Ambiente', 'Environment', 'Contesto', 'Context', 'Output', 'Modifiche', 'Connettori'].indexOf(t) > -1;
   }
   function readName() {
     if (isChat()) { return (document.title || '').replace(/\s*[-\u2013|]\s*Claude.*$/, '').trim(); }
@@ -56,10 +57,31 @@
     return m ? m[1].split('/')[1] : '';
   }
 
+  // gruppo = intestazione della barra laterale sopra la riga della sessione (testo piu' piccolo delle righe)
+  function readGroup(name) {
+    if (!name || window.innerWidth <= 900) { return ''; }
+    var els = document.querySelectorAll('div, span, a, button, p'), rows = [], i, target = -1;
+    for (i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.children.length > 0) { continue; }
+      var t = (e.textContent || '').trim();
+      if (t.length < 2 || t.length > 60) { continue; }
+      var r = e.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || r.left > 260 || r.top < 200) { continue; }
+      rows.push({ text: t, top: r.top, fs: parseFloat(getComputedStyle(e).fontSize) || 0 });
+    }
+    rows.sort(function (a, b) { return a.top - b.top; });
+    for (i = 0; i < rows.length; i++) { if (rows[i].text === name) { target = i; break; } }
+    if (target < 0) { return ''; }
+    for (i = target - 1; i >= 0; i--) { if (rows[i].fs > 0 && rows[i].fs < rows[target].fs - 0.4) { return rows[i].text; } }
+    return '';
+  }
+
   function sendPage() {
     if (!isCode() && !isChat()) { return; }
     try {
-      chrome.runtime.sendMessage({ type: 'page', info: { working: isWorking(), name: readName(), project: isCode() ? readProject() : '', context: isCode() ? readContext() : null, ts: Date.now() } });
+      var nm = readName();
+      chrome.runtime.sendMessage({ type: 'page', info: { working: isWorking(), name: nm, group: isCode() ? readGroup(nm) : '', project: isCode() ? readProject() : '', context: isCode() ? readContext() : null, ts: Date.now() } });
     } catch (e) { clearInterval(timer); clearInterval(utimer); } // estensione ricaricata: questa copia si ferma
   }
 
@@ -109,7 +131,7 @@
     if (m.type !== 'diag') { return; }
     var t = bodyText(), i = t.search(/Contesto|Context/i);
     var st = isWorking();
-    reply({ url: location.pathname, name: readName(), project: readProject(), context: readContext(),
+    reply({ url: location.pathname, name: readName(), group: readGroup(readName()), project: readProject(), context: readContext(),
       header: headerCandidates().slice(0, 12), nearContext: i > -1 ? t.slice(Math.max(0, i - 20), i + 60) : '(parola "Contesto" non trovata)',
       usageDom: scrapeUsage(), working: st, headerAll: headerCandidates().slice(0, 20) });
   });

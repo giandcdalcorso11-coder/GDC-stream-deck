@@ -423,6 +423,35 @@ if IS_WIN:
             for _, sav in sess:
                 _release(sav)
 
+    # ---- desktop virtuale di una finestra (IVirtualDesktopManager); il numero e' la posizione nell'elenco dei desktop
+    CLSID_VDM = _guid("AA509086-5CA9-4C25-8F95-589D3C07B48A")
+    IID_VDM = _guid("A5CD92FF-29BE-454C-8D04-D82879FB3F1B")
+
+    def foreground_hwnd():
+        return user32.GetForegroundWindow() or 0
+
+    def window_desktop(hwnd):
+        """Numero del desktop (1, 2, ...) su cui sta la finestra, None se non si riesce a saperlo."""
+        try:
+            import winreg
+            if not hwnd or not user32.IsWindow(hwnd):
+                return None
+            ole32.CoInitializeEx(None, 0)
+            vdm = VP()
+            _check(ole32.CoCreateInstance(ctypes.byref(CLSID_VDM), None, 23, ctypes.byref(IID_VDM), ctypes.byref(vdm)))
+            try:
+                g = GUID()
+                _check(com(vdm.value, 4, [wintypes.HWND, ctypes.POINTER(GUID)], hwnd, ctypes.byref(g)))
+            finally:
+                _release(vdm.value)
+            me = ctypes.string_at(ctypes.byref(g), 16)
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops") as k:
+                raw = bytes(winreg.QueryValueEx(k, "VirtualDesktopIDs")[0])
+            ids = [raw[i:i + 16] for i in range(0, len(raw) - 15, 16)]
+            return ids.index(me) + 1 if me in ids else None
+        except Exception:
+            return None
+
     def screensaver():
         # WM_SYSCOMMAND / SC_SCREENSAVE: funziona se in Windows e' impostato uno screen saver
         user32.PostMessageW(user32.GetDesktopWindow(), 0x0112, 0xF140, 0)
@@ -435,6 +464,12 @@ else:
 
     def foreground_info():
         return os.environ.get("PANEL_DEMO_FG", ""), os.environ.get("PANEL_DEMO_TITLE", "")
+
+    def foreground_hwnd():
+        return 0
+
+    def window_desktop(hwnd):
+        return None
 
     def cpu_percent():
         try:
@@ -663,7 +698,7 @@ def clean_claude(body):
             continue
         ctx = t.get("context")
         tabs.append({"id": int(t.get("id", 0)), "windowId": int(t.get("windowId", 0)),
-                     "kind": _s(t.get("kind"), 12), "name": _s(t.get("name")), "project": _s(t.get("project"), 60),
+                     "kind": _s(t.get("kind"), 12), "name": _s(t.get("name")), "group": _s(t.get("group"), 60), "project": _s(t.get("project"), 60),
                      "title": _s(t.get("title")), "current": bool(t.get("current")), "active": bool(t.get("active")),
                      "status": t.get("status") if t.get("status") in ("idle", "working", "done") else "idle",
                      "context": int(ctx) if isinstance(ctx, (int, float)) else None})
@@ -680,6 +715,28 @@ def clean_claude(body):
         usage = {"fiveHour": lim(u.get("fiveHour")), "week": lim(u.get("week")),
                  "error": _s(u.get("error"), 160), "source": _s(u.get("source"), 12)}
     return {"ts": time.time(), "tabs": tabs, "usage": usage}
+
+
+DESK = {}          # id finestra di Edge -> finestra di Windows (si impara quando quella finestra e' in primo piano)
+
+
+def annotate_desktops(parsed, focused):
+    """Aggiunge a ogni scheda il numero del desktop della sua finestra, se noto."""
+    try:
+        if isinstance(focused, int) and foreground_info()[0] == "msedge.exe":
+            h = foreground_hwnd()
+            if h:
+                DESK[focused] = h
+        demo = os.environ.get("PANEL_DEMO_DESKTOPS")
+        cache = {}
+        for t in parsed["tabs"]:
+            w = t["windowId"]
+            if w not in cache:
+                cache[w] = (w % 3 + 1) if demo else window_desktop(DESK.get(w))
+            t["desktop"] = cache[w]
+    except Exception as e:
+        log("desktop:", e)
+    return parsed
 
 
 def public_button(b):
@@ -786,7 +843,7 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/update":
                 threading.Thread(target=_manual_update, daemon=True).start()
             elif u.path == "/api/ext/state":
-                CLAUDE.update(clean_claude(body))
+                CLAUDE.update(annotate_desktops(clean_claude(body), body.get("focusedWindow")))
             elif u.path == "/api/claude/focus":
                 with CCOND:
                     CMD_SEQ[0] += 1

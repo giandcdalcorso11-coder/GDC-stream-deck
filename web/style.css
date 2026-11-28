@@ -211,11 +211,12 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .dl svg { display: block; margin-right: 10px; }
 .dl .tt { font-size: 14px; font-weight: 600; }
 .dl small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; text-transform: none; letter-spacing: 0; }
-.cvs { -webkit-flex: 1; flex: 1; }
+.cvs { -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .cvmsg { color: var(--muted); font-size: 13px; line-height: 1.4; text-transform: none; letter-spacing: 0; }
-.gh { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 2px 2px 6px; }
-.sx { display: flex; align-items: center; width: 100%; text-align: left; padding: 7px 12px; border-radius: calc(var(--r) - 2px); background: rgba(128,128,128,.16); margin-bottom: 6px; min-height: 50px; cursor: pointer; color: var(--text); }
-.sx.on { background: rgba(128,128,128,.34); }
+.gh { display: flex; align-items: center; justify-content: space-between; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 6px 4px 4px; }
+.gh .gd { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.sx { display: flex; align-items: center; width: 100%; text-align: left; padding: 7px 12px; border-radius: calc(var(--r) - 2px); margin-bottom: 4px; min-height: 50px; cursor: pointer; color: var(--text); background: transparent; -webkit-transition: background .25s; transition: background .25s; }
+.sx.on { background: rgba(128,128,128,.30); }
 .sx .nm { -webkit-flex: 1; flex: 1; font-size: 16px; font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-right: 10px; text-transform: none; letter-spacing: 0; }
 .sx .cx2 { margin-left: 10px; -webkit-flex: none; flex: none; }
 .st { width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(128,128,128,.55); display: flex; align-items: center; justify-content: center; -webkit-flex: none; flex: none; }
@@ -225,7 +226,7 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .st i:nth-child(2) { -webkit-animation-delay: .15s; animation-delay: .15s; } .st i:nth-child(3) { -webkit-animation-delay: .3s; animation-delay: .3s; }
 @-webkit-keyframes bnc { 0%,70%,100% { -webkit-transform: translateY(0); } 35% { -webkit-transform: translateY(-6px); } }
 @keyframes bnc { 0%,70%,100% { transform: translateY(0); } 35% { transform: translateY(-6px); } }
-.t-dj .sx { background: linear-gradient(#26272b,#18191b); border: 1px solid #000; }
+.t-dj .sx.on { background: linear-gradient(#26272b,#18191b); }
 
 /* luminosita' e connessione */
 #dim { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #000; opacity: 0; pointer-events: none; z-index: 5; }

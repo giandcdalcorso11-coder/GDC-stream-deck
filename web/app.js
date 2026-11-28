@@ -242,15 +242,23 @@
     } else {
       ub.appendChild(el('div', 'cvmsg', 'Limiti non disponibili' + (cl.usage && cl.usage.error ? ': ' + cl.usage.error : ' (in lettura...)')));
     }
-    var wins = {}, order = [];
-    (cl.tabs || []).forEach(function (t) { if (!wins[t.windowId]) { wins[t.windowId] = []; order.push(t.windowId); } wins[t.windowId].push(t); });
+    var groups = {}, order = [];
+    (cl.tabs || []).forEach(function (t) {
+      var k = t.group && t.group !== 'Recenti' ? 'g:' + t.group : (t.project ? 'p:' + t.project : 'w:' + t.windowId);
+      if (!groups[k]) { groups[k] = { title: t.group && t.group !== 'Recenti' ? t.group : (t.project || ''), tabs: [], desks: [] }; order.push(k); }
+      groups[k].tabs.push(t);
+      if (t.desktop && groups[k].desks.indexOf(t.desktop) < 0) { groups[k].desks.push(t.desktop); }
+    });
     if (!order.length) { sb.appendChild(el('div', 'cvmsg', 'Nessuna sessione di Claude aperta in Edge')); return; }
-    order.forEach(function (w, wi) {
-      var tabs = wins[w], counts = {}, best = '', bc = 0;
-      tabs.forEach(function (t) { if (t.project) { counts[t.project] = (counts[t.project] || 0) + 1; if (counts[t.project] > bc) { bc = counts[t.project]; best = t.project; } } });
-      var gh = el('div', 'gh'); gh.appendChild(document.createTextNode(best || 'Finestra ' + (wi + 1))); sb.appendChild(gh);
-      tabs.forEach(function (t) {
-        var r = el('div', 'sx' + (t.active ? ' on' : '')), nm = el('div', 'nm');
+    order.forEach(function (k, gi) {
+      var g = groups[k], gh = el('div', 'gh'), gl = el('span', 'gl');
+      gl.appendChild(document.createTextNode(g.title || 'Finestra ' + (gi + 1))); gh.appendChild(gl);
+      if (g.desks.length) {
+        var dk = el('span', 'gd'); dk.appendChild(document.createTextNode('Desktop ' + g.desks.sort().join(', '))); gh.appendChild(dk);
+      }
+      sb.appendChild(gh);
+      g.tabs.forEach(function (t) {
+        var r = el('div', 'sx' + (t.current ? ' on' : '')), nm = el('div', 'nm');
         nm.appendChild(document.createTextNode(t.name || (t.title && t.title !== 'Claude Code' ? t.title : (t.kind === 'chat' ? 'Chat' : 'Sessione'))));
         r.appendChild(nm);
         r.insertAdjacentHTML('beforeend', stIcon(t.status || 'idle'));
