@@ -81,6 +81,29 @@
     });
   }
 
+  /* ---- tocco su pulsante: scatta al rilascio anche se il dito si e' mosso un po' (iOS scarta il "click" se il dito scivola) ---- */
+  var lastTap = 0;
+  function tap(node, fn) {
+    var sx = 0, sy = 0, st = 0, on = false;
+    node.addEventListener('touchstart', function (e) {
+      var t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = now(); on = true;
+      node.className += ' pressed';
+    }, false);
+    function off() { node.className = node.className.replace(/ pressed/g, ''); }
+    node.addEventListener('touchmove', function (e) {
+      var t = e.touches[0];
+      if (on && Math.abs(t.clientX - sx) + Math.abs(t.clientY - sy) > 60) { on = false; off(); }   // e' uno scorrimento, non un tocco
+    }, false);
+    node.addEventListener('touchend', function (e) {
+      off();
+      if (!on) { return; }
+      on = false;
+      if (now() - st < 1500) { e.preventDefault(); lastTap = now(); fn(e); }
+    }, false);
+    node.addEventListener('touchcancel', function () { on = false; off(); }, false);
+    node.addEventListener('click', function (e) { if (now() - lastTap > 700) { fn(e); } }, false);   // mouse; col tocco ci ha gia' pensato touchend
+  }
+
   /* ---- quadranti disegnati (non usabili): limiti, contesto, CPU/RAM ---- */
   function arcPath(c, R, v) {
     var a1 = 135 + 270 * v, r0 = 135 * Math.PI / 180, r1 = a1 * Math.PI / 180;
@@ -102,7 +125,8 @@
     if (t - (lastSend[id] || 0) > 80) { lastSend[id] = t; postVol(id); }
     else { clearTimeout(sendT[id]); sendT[id] = setTimeout(function () { lastSend[id] = now(); postVol(id); }, 80); }
   }
-  function setVol(id, v) { vols[id] = clamp(v); sendVol(id); if (ctls[id]) { ctls[id].draw(); } }
+  var STEP = 5;   // le manopole e gli slider vanno di 5 in 5
+  function setVol(id, v) { vols[id] = clamp(Math.round(v / STEP) * STEP); sendVol(id); if (ctls[id]) { ctls[id].draw(); } }
 
   function control(id, name, size) {
     var kind = KIND[theme], box = el('div', 'ctl'), label = el('div', 'lbl'), obj = { draw: null };
@@ -126,8 +150,8 @@
         if (vu) { var n = Math.round(val() / 100 * 12), k; for (k = 0; k < 12; k++) { vu.childNodes[k].className = (k < n ? 'on ' : '') + (k < 7 ? 'g' : k < 10 ? 'o' : 'r'); } }
       };
       var mvF = function (p) { var r = fd.getBoundingClientRect(), k = r.height / H; setVol(id, 100 - (p.y - r.top - 8 * k) / ((H - 16) * k) * 100); };
-      drag(fd, mvF, mvF, function () { postVol(id); });
       var row = el('div', 'fdrow'); row.appendChild(fd);
+      drag(row, mvF, mvF, function () { postVol(id); });
       if (big) { vu = el('div', 'vu'); vu.style.height = H + 'px'; for (i = 0; i < 12; i++) { vu.appendChild(el('i')); } row.appendChild(vu); }
       box.appendChild(row); box.appendChild(label);
     } else if (kind === 'slider') {
@@ -155,13 +179,13 @@
           (big ? '<text x="' + c + '" y="' + (c + 9) + '" font-size="28">' + (vols[id] == null ? '--' : Math.round(val())) + '</text>' : '');
         drawLabel();
       };
-      var prev = null;
+      var prev = null, acc = 0;
       var ang = function (p) { var r = svg.getBoundingClientRect(), dx = p.x - (r.left + r.width / 2), dy = p.y - (r.top + r.height / 2); return { a: Math.atan2(dy, dx) * 180 / Math.PI, d: Math.sqrt(dx * dx + dy * dy) / r.width * D }; };
-      drag(svg, function (p) { prev = ang(p); }, function (p) {
+      drag(box, function (p) { prev = ang(p); acc = val(); }, function (p) {
         var cur = ang(p);
         if (cur.d < 10 || prev.d < 10) { prev = cur; return; }
         var d = cur.a - prev.a; if (d > 180) { d -= 360; } if (d < -180) { d += 360; }
-        prev = cur; setVol(id, val() + d / 270 * 100);
+        prev = cur; acc = clamp(acc + d / 270 * 100); setVol(id, acc);
       }, function () { postVol(id); });
       box.appendChild(svg); box.appendChild(label);
     }
@@ -179,10 +203,9 @@
     var k = el('button', 'key' + (extra || '') + (b.small ? ' sm' : ''), ic(b.icon));
     var s = el('span'); setText(s, b.label); k.appendChild(s);
     k.setAttribute('data-c', b.cat || 'sys');
-    k.addEventListener('click', function () {
+    tap(k, function () {
       api('POST', '/api/press', { id: b.id }, function (err) {
-        var cls = err ? ' err' : ' ok'; k.className += cls;
-        setTimeout(function () { k.className = k.className.replace(cls, ''); }, 600);
+        if (err) { k.className += ' err'; setTimeout(function () { k.className = k.className.replace(' err', ''); }, 600); }
       });
     });
     return k;
@@ -286,7 +309,7 @@
     cfg.pages.forEach(function (p) {
       var t = el('button', 'tab' + (p.id === page ? ' on' : ''), ic(p.icon || 'desk'));
       var l = el('span', 'tl'); l.appendChild(document.createTextNode(p.name)); t.appendChild(l);
-      t.addEventListener('click', function () { goPage(p.id); });
+      tap(t, function () { goPage(p.id); });
       tabs.appendChild(t);
     });
     if (cur && cur.view === 'claude') {
@@ -341,17 +364,17 @@
       c2.insertAdjacentHTML('beforeend', w + '</svg>');
     }
     // tocco sull'orologio: cambia stile; tocco su CPU/RAM: luminosita'
-    c1.addEventListener('click', function () {
+    tap(c1, function () {
       theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
       try { localStorage.setItem('theme', theme); } catch (e) {}
       buildAll(); tick();
     });
-    sys.addEventListener('click', function () {
+    tap(sys, function () {
       dimLevel = (dimLevel + 1) % DIMS.length; applyDim();
       try { localStorage.setItem('dim', dimLevel); } catch (e) {}
     });
     Array.prototype.forEach.call(c2.querySelectorAll('[data-cmd]'), function (b) {
-      b.addEventListener('click', function () { api('POST', '/api/media', { cmd: b.getAttribute('data-cmd') }); });
+      tap(b, function () { api('POST', '/api/media', { cmd: b.getAttribute('data-cmd') }); });
     });
     buildPage(); fit(); tick();
     if (lastState) { render(lastState); }

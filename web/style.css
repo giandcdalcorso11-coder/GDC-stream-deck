@@ -106,7 +106,11 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .sl .tk { position: absolute; left: 0; right: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); background: rgba(128,128,128,.35); }
 .sl .fl { position: absolute; left: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); background: var(--accent); }
 .sl .th { position: absolute; top: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); }
-.sl.lg { height: 54px; } .sl.sm { height: 34px; }
+.sl.lg { height: 60px; } .sl.sm { height: 44px; }
+.sl:before, .fd:before { content: ""; position: absolute; left: -14px; right: -14px; top: -8px; bottom: -8px; }   /* zona di tocco piu' ampia */
+.kn { display: block; margin: 0 auto; }
+.ctl { padding: 4px 0; }
+.pressed { -webkit-transform: scale(.95); transform: scale(.95); opacity: .85; }
 .t-windows .sl .tk, .t-windows .sl .fl { height: 4px; border-radius: 2px; }
 .t-windows .sl.lg .tk, .t-windows .sl.lg .fl { height: 6px; }
 .t-windows .sl .th { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 3px solid #fff; }
