@@ -356,36 +356,6 @@
           }
         },
         {
-          "id": "bs-supp",
-          "label": "Supporti",
-          "icon": "brush",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "l"
-          }
-        },
-        {
-          "id": "bs-seam",
-          "label": "Cuciture",
-          "icon": "brush",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "p"
-          }
-        },
-        {
-          "id": "bs-text",
-          "label": "Testo",
-          "icon": "text",
-          "cat": "work",
-          "action": {
-            "type": "hotkey",
-            "keys": "t"
-          }
-        },
-        {
           "id": "bs-meas",
           "label": "Misura",
           "icon": "ruler",
@@ -393,36 +363,6 @@
           "action": {
             "type": "hotkey",
             "keys": "u"
-          }
-        },
-        {
-          "id": "bs-arr",
-          "label": "Disponi",
-          "icon": "arrange",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "a"
-          }
-        },
-        {
-          "id": "bs-orient",
-          "label": "Orienta",
-          "icon": "rotate",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "o"
-          }
-        },
-        {
-          "id": "bs-face",
-          "label": "Appoggia<br>sulla faccia",
-          "icon": "face",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "f"
           }
         },
         {
@@ -453,56 +393,6 @@
           "action": {
             "type": "hotkey",
             "keys": "s"
-          }
-        },
-        {
-          "id": "bs-undo",
-          "label": "Annulla",
-          "icon": "undo",
-          "cat": "danger",
-          "action": {
-            "type": "hotkey",
-            "keys": "ctrl+z"
-          }
-        },
-        {
-          "id": "bs-redo",
-          "label": "Ripeti",
-          "icon": "redo",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "ctrl+y"
-          }
-        },
-        {
-          "id": "bs-iso",
-          "label": "Vista<br>isometrica",
-          "icon": "cube",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "0"
-          }
-        },
-        {
-          "id": "bs-top",
-          "label": "Vista<br>dall'alto",
-          "icon": "cube",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "1"
-          }
-        },
-        {
-          "id": "bs-front",
-          "label": "Vista<br>frontale",
-          "icon": "cube",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "3"
           }
         }
       ],
