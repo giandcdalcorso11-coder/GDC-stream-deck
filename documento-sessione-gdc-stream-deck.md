@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 12
-**Ultimo aggiornamento:** 2026-11-28 16:00
+**Versione:** 13
+**Ultimo aggiornamento:** 2026-11-29 13:00
 
 ## Vision
 
@@ -92,6 +92,7 @@ perché finora è stata provata solo in modalità simulata su Linux.
 **Note (cronologia dello step):**
 - [2026-11-26] Pagine inserite con tasti provvisori; da verificare le scorciatoie reali e cosa usa l'utente di Claude (app, sito o Claude Code).
 - [2026-11-27] L'utente usa Claude Code sul sito in Edge: la pagina Claude diventa una vista con limiti e sessioni (vedi Step 8). Pagine DaVinci e Bambu ancora con tasti provvisori, da verificare nei programmi.
+- [2026-11-29] Pagina Bambu Studio ridisegnata: griglia 3x3 (Salva con nome con tendina 'Salva', Aggiungi logo, Slice; Taglia, Colore, Misura; Sposta, Ruota, Scala). Confermato dall'utente: tutti i pulsanti funzionano e il logo si inserisce. Trackpad e rotella provati e scartati (inutili rispetto al mouse); pulsanti Supporti/Cuciture/Testo/Disponi/Orienta/Appoggia/Annulla/Ripeti rimossi; viste scartate (tasti 0-6 non funzionanti dal pannello, cubo di vista troppo lungo da automatizzare). Pagina DaVinci ancora da verificare.
 
 ### Step 6 — Icona nell'area di notifica
 
@@ -119,6 +120,7 @@ perché finora è stata provata solo in modalità simulata su Linux.
 **Note (cronologia dello step):**
 - [2026-11-27] Implementato e provato in locale; da provare con una vera pubblicazione dopo l'installazione di questa versione.
 - [2026-11-27] Indirizzi di GitHub verificati dal lato di Claude (funzionano). L'utente ha scritto "non si aggiorna da solo" e poi "ok, aggiornato" senza dire se l'aggiornamento e' avvenuto in automatico: non confermato.
+- [2026-11-28] Confermato dal PC dell'utente il problema di certificato (curl.exe come ripiego) e il ciclo di riavvii (corretto: si installa solo se la versione online e' piu' alta). Poi l'utente conferma 'aggiornato, funziona': l'aggiornamento automatico opera.
 
 ### Step 8 — Estensione di Edge (limiti, contesto e sessioni di Claude)
 
@@ -132,8 +134,31 @@ perché finora è stata provata solo in modalità simulata su Linux.
 
 **Note (cronologia dello step):**
 - [2026-11-27] Estensione costruita e provata con pagine finte. L'utente conferma "ora i dati arrivano" (limiti, sessioni, contesto). Da affinare: nomi sessione (frasi di stato escluse), lettura dello stato "sta rispondendo" dal sito vero, scorrimento dell'elenco (ora circa 7 righe visibili).
+- [2026-11-28/29] Nomi veri delle sessioni, gruppi dalla barra laterale, tipo (Claude Code / Chat / Progetto + nome), numero del desktop e punto di domanda arancione (serve una tua azione): confermati dall'utente (nomi e gruppi 'ora corretti'; pallino arancione 'ora funziona, prova completata'). Elenco ora scorrevole.
 
 ## Storico sessioni
+
+### [2026-11-29 13:00] Pagina Claude completa, volume, tocco, pagina Bambu e transizioni (pannello versioni 8-21)
+
+**Riepilogo:** dalla correzione di nomi/gruppi della pagina Claude si e' arrivati a: tipo conversazione e desktop, pallino arancione di richiesta, manopole per le app con audio, volume con aggancio ai 5, tocco piu' affidabile, nuova pagina Bambu Studio con pulsante logo e transizioni morbide tra pagine.
+
+**Cosa e' stato fatto:**
+- **Bug: nomi "Sessione" e gruppi sbagliati** — Sintomo: righe tutte "Sessione", gruppi come PYTHONW.EXE. Causa: il nome in alto e le intestazioni di gruppo sono testo con una freccia accanto (scartati), la fascia di ricerca era troppo in basso, il repository veniva confuso con nomi di branch/file. Fix: lettura del testo proprio degli elementi, fascia corretta, esclusi branch e file; titolo scheda = nome sessione; desktop riconosciuto dal titolo della finestra. Confermato dall'utente.
+- Voce del tipo (Claude Code / Chat / Progetto + nome) a sinistra del desktop; "Recenti" resta il gruppo delle sessioni recenti. Progetto di una chat letto dai dati della conversazione (non verificato in modo esplicito dall'utente).
+- **Pallino arancione "?"**: stato 'needs' riconosciuto da pulsanti di autorizzazione, opzioni selezionabili, finestre di dialogo. Prima versione non rilevava la domanda a scelta; versione piu' ampia confermata dall'utente.
+- **Volume:** compaiono le app che usano l'audio (es. Rocket League, max 2 oltre alle fisse); i valori hanno un aggancio ai multipli di 5 (non solo di 5 in 5: scelta dell'utente).
+- **Tocco:** i pulsanti scattano al rilascio anche con dito che scivola; zone di tocco piu' ampie. L'utente: "meglio il tocco".
+- **Bambu Studio:** pulsante "Aggiungi logo" come sequenza (tasto destro > Aggiungi parte negativa > SVG > percorso > Invio); controllo di sicurezza sul numero di voci del menu. Funziona (confermato).
+- **Transizioni (versione 21):** dopo il video dell'utente (dissolvenza quasi totale e ricomparsa di colpo) si e' passati a un'animazione in cui schede, pulsanti desktop e schede pagina scivolano nella nuova posizione (480 ms), la pagina a destra scorre di lato e il contenuto delle schede ricompare gradualmente. Provato su pagina simulata; da vedere sull'iPad.
+
+**Decisioni prese:**
+- Contesto: trackpad e rotella dello zoom per Bambu Studio. Decisione: scartati dopo la prova. Alternative scartate: mouse virtuale indipendente (richiede driver o iniezione di tocchi, non affidabile) e salto del puntatore sul pezzo. Da rivedere se: servono comandi che il mouse non offre.
+- Contesto: viste di Bambu Studio. Decisione: non realizzate. Alternative scartate: clic sul cubo di vista (dipende da posizione e scala dello schermo). Da rivedere se: i tasti 0-6 funzionano con il puntatore sulla vista 3D.
+- Transizione: scelta "morbida" (480 ms) con scivolamento dei pulsanti, deciso dall'utente.
+
+**File consegnati/modificati:** `server.py`, `web/app.js`, `web/style.css`, `web/index.html`, `buttons.json`, `edge-extension/*` (1.0.9), `README.md`, `VERSION` (21).
+
+---
 
 ### [2026-11-28 16:00] Aggiornamento automatico sistemato; nomi e gruppi (pannello versione 7)
 
