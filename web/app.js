@@ -423,19 +423,28 @@
 
   /* ---- schede e pagina ---- */
   function pageById(id) { var i; for (i = 0; i < cfg.pages.length; i++) { if (cfg.pages[i].id === id) { return cfg.pages[i]; } } return null; }
-  function buildPage() {
+  function markTabs() {
+    var ts = document.querySelectorAll('#tabs .tab'), i;
+    for (i = 0; i < ts.length; i++) { ts[i].className = 'tab' + (cfg.pages[i] && cfg.pages[i].id === page ? ' on' : ''); }
+  }
+  function buildPage(onlyDeck) {
     closeMenu();
     var tabs = $('tabs'), deck = $('deck');
     if (!tabs || !cfg) { return; }
-    tabs.innerHTML = ''; deck.innerHTML = '';
+    deck.innerHTML = '';
     var cur = pageById(page);
     if (!cur && cfg.pages.length) { cur = cfg.pages[0]; page = cur.id; }
-    cfg.pages.forEach(function (p) {
-      var t = el('button', 'tab' + (p.id === page ? ' on' : ''), ic(p.icon || 'desk'));
-      var l = el('span', 'tl'); l.appendChild(document.createTextNode(p.name)); t.appendChild(l);
-      tap(t, function () { goPage(p.id); });
-      tabs.appendChild(t);
-    });
+    if (onlyDeck) { markTabs(); }
+    else {
+      tabs.innerHTML = '';
+      cfg.pages.forEach(function (p) {
+        var t = el('button', 'tab' + (p.id === page ? ' on' : ''), ic(p.icon || 'desk'));
+        var l = el('span', 'tl'); l.appendChild(document.createTextNode(p.name)); t.appendChild(l);
+        t.setAttribute('data-k', 't-' + p.id);
+        tap(t, function () { goPage(p.id); });
+        tabs.appendChild(t);
+      });
+    }
     if (cur && cur.view === 'grid3') {
       deck.appendChild(gridShell(cur));
     } else if (cur && cur.view === 'topgrid') {
@@ -459,14 +468,14 @@
     if (!cfg) { return; }
     ctls = {};
     var mode = modeOf();
-    stage.className = 't-' + theme + ' ' + orient + (orient === 'land' ? ' ' + mode : '') + (opts && opts.from ? ' fade' : '');
+    stage.className = 't-' + theme + ' ' + orient + (orient === 'land' ? ' ' + mode : '');
     stage.innerHTML = '';
-    var c1 = el('section', 'card', '<div id="clock">--:--<small>--</small></div><div id="date">&nbsp;</div>'); c1.id = 'c1';
+    var c1 = el('section', 'card', '<div id="clock">--:--<small>--</small></div><div id="date">&nbsp;</div>'); c1.id = 'c1'; c1.setAttribute('data-k', 'c1');
     var pal = PAL[theme], sd = orient === 'land' ? (mode === 'idle' ? 74 : 50) : 60;
-    var sys = el('section', 'card', '<div id="cpuk">' + dial(0, sd, 5, pal.acc, '--', 13, 'CPU') + '</div><div id="ramk">' + dial(0, sd, 5, pal.acc, '--', 13, 'RAM') + '</div>'); sys.id = 'sys';
+    var sys = el('section', 'card', '<div id="cpuk">' + dial(0, sd, 5, pal.acc, '--', 13, 'CPU') + '</div><div id="ramk">' + dial(0, sd, 5, pal.acc, '--', 13, 'RAM') + '</div>'); sys.id = 'sys'; sys.setAttribute('data-k', 'sys');
     var c2 = el('section', 'card', '<div id="now"><div id="art">' + ic('note') + '</div><div id="meta"><div id="song">Spotify</div><div id="artist">&nbsp;</div></div></div>' +
-      '<div id="tr"><button class="tb" data-cmd="prev">' + ic('prev') + '</button><button class="tb big" id="ppbtn" data-cmd="playpause">' + ic('pp') + '</button><button class="tb" data-cmd="next">' + ic('next') + '</button></div>'); c2.id = 'c2';
-    var vol = el('section', 'card'); vol.id = 'vol';
+      '<div id="tr"><button class="tb" data-cmd="prev">' + ic('prev') + '</button><button class="tb big" id="ppbtn" data-cmd="playpause">' + ic('pp') + '</button><button class="tb" data-cmd="next">' + ic('next') + '</button></div>'); c2.id = 'c2'; c2.setAttribute('data-k', 'c2');
+    var vol = el('section', 'card'); vol.id = 'vol'; vol.setAttribute('data-k', 'vol');
     var m = el('div'); m.id = 'master'; m.appendChild(control('master', 'Volume PC', 'lg'));
     var a = el('div'); a.id = 'apps';
     fillApps(a);
@@ -476,7 +485,7 @@
     var list = cfg.desktop.slice(), appMode = orient === 'land' && mode === 'app';
     if (appMode) { list.sort(function (x, y) { return (x.appOrder || 0) - (y.appOrder || 0); }); }
     list.forEach(function (b) {
-      var k = keyButton(b, ' dkb');
+      var k = keyButton(b, ' dkb'); k.setAttribute('data-k', 'd-' + b.id);
       if (appMode) { k.style.gridColumn = 'span ' + (b.appSpan || 2); }
       else { var f = b.flex || 1; k.style.webkitFlex = f; k.style.flex = f; }
       desk.appendChild(k);
@@ -509,21 +518,76 @@
     buildPage(); fit(); tick();
     if (lastState) { render(lastState); }
     Object.keys(ctls).forEach(function (k) { ctls[k].draw(); });
-    if (opts && opts.from) {
-      // la colonna di sinistra parte dalla larghezza della modalita' precedente e si porta a quella nuova
-      var lc = $('leftcol'); lc.style.width = opts.from === 'idle' ? '880px' : '360px';
-      void lc.offsetWidth; lc.style.width = '';
-      setTimeout(function () { stage.className = stage.className.replace(' fade', ''); }, 200);
+    if (opts && opts.morph) { flip(opts.morph); }
+  }
+
+  /* ---- transizioni: ogni elemento parte dalla posizione e dalla misura che aveva e scivola in quella nuova ---- */
+  var T_MS = 480, T_EASE = 'cubic-bezier(.25,.8,.25,1)', CARDS = ['c1', 'sys', 'c2', 'vol'];
+  function setTr(n, v) { n.style.webkitTransition = v; n.style.transition = v; }
+  function setTf(n, v) { n.style.webkitTransform = v; n.style.transform = v; }
+  function stageK() { return stage.offsetWidth ? stage.getBoundingClientRect().width / stage.offsetWidth : 1; }
+  function snap() {
+    var m = {}, nodes = stage.querySelectorAll('[data-k]'), i;
+    for (i = 0; i < nodes.length; i++) { m[nodes[i].getAttribute('data-k')] = nodes[i].getBoundingClientRect(); }
+    return m;
+  }
+  function flip(before) {
+    var k = stageK(), nodes = stage.querySelectorAll('[data-k]'), moved = [], fades = [], i, j, n, key, o, r, kids;
+    for (i = 0; i < nodes.length; i++) {
+      n = nodes[i]; key = n.getAttribute('data-k'); o = before[key]; r = n.getBoundingClientRect();
+      if (!o || !r.width || !r.height) { continue; }
+      var dx = (o.left - r.left) / k, dy = (o.top - r.top) / k, sx = o.width / r.width, sy = o.height / r.height;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) { continue; }
+      n.style.webkitTransformOrigin = '0 0'; n.style.transformOrigin = '0 0';
+      setTr(n, 'none'); setTf(n, 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')');
+      moved.push(n);
+      if (CARDS.indexOf(key) > -1) {            // il contenuto delle schede ricompare a mano a mano che la scheda arriva
+        kids = n.children;
+        for (j = 0; j < kids.length; j++) { kids[j].style.opacity = 0; setTr(kids[j], 'none'); fades.push(kids[j]); }
+      }
     }
+    var dk = $('deck');
+    if (dk) { dk.style.opacity = 0; setTr(dk, 'none'); fades.push(dk); }
+    void stage.offsetWidth;
+    moved.forEach(function (x) { x.style.webkitTransition = '-webkit-transform ' + T_MS + 'ms ' + T_EASE; x.style.transition = 'transform ' + T_MS + 'ms ' + T_EASE; setTf(x, ''); });
+    fades.forEach(function (x) { setTr(x, 'opacity ' + Math.round(T_MS * 0.55) + 'ms ease ' + Math.round(T_MS * 0.4) + 'ms'); x.style.opacity = 1; });
+    setTimeout(function () {
+      moved.forEach(function (x) { setTr(x, ''); setTf(x, ''); x.style.webkitTransformOrigin = ''; x.style.transformOrigin = ''; });
+      fades.forEach(function (x) { setTr(x, ''); x.style.opacity = ''; });
+    }, T_MS + Math.round(T_MS * 0.4) + 120);
+  }
+  // cambio pagina senza cambiare la disposizione: il contenuto a destra scorre di lato
+  function slidePage(dir) {
+    var dk = $('deck');
+    if (!dk || !cfg) { buildPage(); return; }
+    var k = stageK(), sr = stage.getBoundingClientRect(), r = dk.getBoundingClientRect(), old = dk.cloneNode(true), ids = old.querySelectorAll('[id]'), i;
+    old.removeAttribute('id');
+    for (i = 0; i < ids.length; i++) { ids[i].removeAttribute('id'); }
+    old.style.position = 'absolute'; old.style.margin = '0'; old.style.zIndex = 3; old.style.pointerEvents = 'none';
+    old.style.left = ((r.left - sr.left) / k) + 'px'; old.style.top = ((r.top - sr.top) / k) + 'px';
+    old.style.width = (r.width / k) + 'px'; old.style.height = (r.height / k) + 'px';
+    stage.appendChild(old);
+    buildPage(true);
+    var d = 90 * dir;
+    setTr(dk, 'none'); setTf(dk, 'translateX(' + d + 'px)'); dk.style.opacity = 0;
+    setTr(old, 'none'); setTf(old, 'translateX(0)'); old.style.opacity = 1;
+    void stage.offsetWidth;
+    var tr = 'transform ' + T_MS + 'ms ' + T_EASE + ', opacity ' + T_MS + 'ms ease', trw = '-webkit-transform ' + T_MS + 'ms ' + T_EASE + ', opacity ' + T_MS + 'ms ease';
+    [dk, old].forEach(function (x) { x.style.webkitTransition = trw; x.style.transition = tr; });
+    setTf(dk, 'translateX(0)'); dk.style.opacity = 1;
+    setTf(old, 'translateX(' + (-d) + 'px)'); old.style.opacity = 0;
+    setTimeout(function () { if (old.parentNode) { old.parentNode.removeChild(old); } setTr(dk, ''); setTf(dk, ''); dk.style.opacity = ''; }, T_MS + 80);
   }
 
   // cambio pagina: se cambia anche la modalita' (riposo <-> programma) c'e' la transizione
+  function pageIdx(id) { var i; for (i = 0; i < cfg.pages.length; i++) { if (cfg.pages[i].id === id) { return i; } } return 0; }
   function goPage(k) {
-    var prev = modeOf();
+    var prev = modeOf(), oi = pageIdx(page);
+    if (k === page) { return; }
+    var before = snap();
     page = k;
-    if (orient !== 'land' || prev === modeOf()) { if (prev !== modeOf()) { buildAll(); } else { buildPage(); } return; }
-    stage.className += ' fade';
-    setTimeout(function () { buildAll({ from: prev }); }, 150);
+    if (prev !== modeOf()) { buildAll({ morph: before }); }
+    else { slidePage(pageIdx(k) > oi ? 1 : -1); }
   }
 
   /* ---- orologio ---- */
