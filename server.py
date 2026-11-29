@@ -876,10 +876,61 @@ def annotate_desktops(parsed, focused, wins=None):
     return parsed
 
 
+# ---- trackpad dell'iPad: muovono il mouse tenendo premuto il tasto sinistro o destro; rotella per lo zoom
+PAD = {"btn": None, "last": 0.0}
+PADLOCK = threading.Lock()
+MOUSE_BTN = {"left": (0x0002, 0x0004), "right": (0x0008, 0x0010)}
+
+
+def mouse_event(flags, dx=0, dy=0, data=0):
+    if IS_WIN:
+        user32.mouse_event(flags, dx & 0xFFFFFFFF, dy & 0xFFFFFFFF, data & 0xFFFFFFFF, 0)
+    elif flags != 0x0001:
+        log("[simulato] mouse 0x%04X dx=%d dy=%d data=%d" % (flags, dx, dy, data))
+
+
+def _pad_release():
+    if PAD["btn"]:
+        mouse_event(MOUSE_BTN[PAD["btn"]][1])
+        PAD["btn"] = None
+
+
+def pad_action(body):
+    phase, pad = body.get("phase"), body.get("pad")
+    with PADLOCK:
+        PAD["last"] = time.time()
+        if phase == "down" and pad in MOUSE_BTN:
+            _pad_release()
+            PAD["btn"] = pad
+            mouse_event(MOUSE_BTN[pad][0])
+        elif phase == "move" and PAD["btn"]:           # si muove solo mentre un tasto e' premuto
+            dx = max(-300, min(300, int(body.get("dx", 0))))
+            dy = max(-300, min(300, int(body.get("dy", 0))))
+            if dx or dy:
+                mouse_event(0x0001, dx, dy)
+        elif phase == "up":
+            _pad_release()
+
+
+def wheel_action(body):
+    d = max(-1200, min(1200, int(body.get("delta", 0))))
+    if d:
+        mouse_event(0x0800, 0, 0, d)
+
+
+def pad_watchdog():
+    # se l'iPad si disconnette mentre un tasto e' premuto, dopo 2 secondi senza notizie lo rilascia
+    while True:
+        time.sleep(0.5)
+        with PADLOCK:
+            if PAD["btn"] and time.time() - PAD["last"] > 2:
+                _pad_release()
+
+
 def public_button(b):
     return {"id": b.get("id"), "label": b.get("label", ""), "icon": b.get("icon", ""),
             "cat": b.get("cat", "sys"), "span": b.get("span", 1), "small": bool(b.get("small")),
-            "flex": b.get("flex", 1), "appOrder": b.get("appOrder", 0), "appSpan": b.get("appSpan", 2)}
+            "pos": b.get("pos", ""), "flex": b.get("flex", 1), "appOrder": b.get("appOrder", 0), "appSpan": b.get("appSpan", 2)}
 
 
 class Server(ThreadingHTTPServer):
@@ -918,6 +969,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {
                     "version": ver,
                     "theme": data["settings"].get("theme", "windows"),
+                    "padSpeed": data["settings"].get("padSpeed", 2),
                     "volumeApps": [{"id": a["id"], "label": a.get("label", a["id"])} for a in data["volumeApps"]],
                     "desktop": [public_button(b) for b in data["desktop"]],
                     "pages": [{"id": p.get("id"), "name": p.get("name", ""), "view": p.get("view", ""), "icon": p.get("icon", ""),
@@ -992,6 +1044,10 @@ class Handler(BaseHTTPRequestHandler):
                     CMDS[:] = [{"id": CMD_SEQ[0], "ts": time.time(), "type": "focus",   # conta solo l'ultimo tocco
                                 "tabId": int(body.get("tabId")), "windowId": int(body.get("windowId"))}]
                     CCOND.notify_all()
+            elif u.path == "/api/pad":
+                pad_action(body)
+            elif u.path == "/api/wheel":
+                wheel_action(body)
             elif u.path == "/api/volume":
                 target = body.get("target")
                 if target != "master" and target not in [a["id"] for a in cfg["volumeApps"]] + [d["id"] for d in DYN]:
@@ -1036,6 +1092,7 @@ def main():
     threading.Thread(target=sampler, daemon=True).start()
     threading.Thread(target=audio_worker, daemon=True).start()
     threading.Thread(target=updater, daemon=True).start()
+    threading.Thread(target=pad_watchdog, daemon=True).start()
     try:
         srv = Server(("0.0.0.0", port), Handler)
     except OSError as e:

@@ -262,87 +262,30 @@
       ],
       "buttons": [
         {
-          "id": "bs-slice",
-          "label": "Slice",
-          "icon": "layers",
-          "cat": "work",
-          "action": {
-            "type": "hotkey",
-            "keys": "ctrl+r"
-          }
-        },
-        {
-          "id": "bs-print",
-          "label": "Stampa",
-          "icon": "printer",
-          "cat": "danger",
-          "action": {
-            "type": "hotkey",
-            "keys": "ctrl+p"
-          }
-        },
-        {
-          "id": "bs-arr",
-          "label": "Disponi",
-          "icon": "arrange",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "a"
-          }
-        },
-        {
-          "id": "bs-orient",
-          "label": "Orienta",
-          "icon": "rotate",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "o"
-          }
-        },
-        {
-          "id": "bs-move",
-          "label": "Sposta",
-          "icon": "move",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "m"
-          }
-        },
-        {
-          "id": "bs-scale",
-          "label": "Scala",
-          "icon": "scale",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "s"
-          }
-        },
-        {
-          "id": "bs-iso",
-          "label": "Vista iso",
-          "icon": "cube",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "0"
-          }
-        },
-        {
           "id": "bs-save",
           "label": "Salva",
           "icon": "save",
           "cat": "sys",
+          "pos": "tl",
           "action": {
             "type": "hotkey",
             "keys": "ctrl+s"
           }
+        },
+        {
+          "id": "bs-slice",
+          "label": "Slice",
+          "icon": "layers",
+          "cat": "work",
+          "pos": "tr",
+          "action": {
+            "type": "hotkey",
+            "keys": "ctrl+r"
+          }
         }
       ],
-      "icon": "cube"
+      "icon": "cube",
+      "view": "pads"
     }
   ]
 }

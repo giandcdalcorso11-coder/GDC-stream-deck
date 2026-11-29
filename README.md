@@ -71,3 +71,6 @@ Chiunque sia sulla tua Wi-Fi puo' pero' aprire la pagina: per proteggerla metti 
 - Il volume (sistema e per app) usa l'API audio di Windows via ctypes: **da provare sul PC**. Se non funziona il
   controllo resta spento e il server scrive il motivo nella finestra.
 - Spotify: titolo e artista dal titolo della finestra (l'app deve essere aperta); niente copertina.
+
+## Pagina Bambu Studio (trackpad)
+Salva e Slice in alto, due trackpad (sinistro = muovere il modello, tasto sinistro del mouse; destro = muoversi nello spazio, tasto destro del mouse) e una ruota per lo zoom. Il puntatore del mouse deve stare sopra la vista 3D di Bambu Studio. La velocita' si regola con `padSpeed` in `settings` di `buttons.json` (default 2).

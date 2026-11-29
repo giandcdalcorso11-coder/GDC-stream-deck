@@ -212,6 +212,79 @@
     return k;
   }
 
+  /* ---- pagina con trackpad (Bambu Studio): due trackpad (tasto sinistro / destro del mouse) e la rotella dello zoom ---- */
+  var padQ = [], padBusy = false, padSpeed = 2, padOn = false;
+  function padPump() {
+    if (padBusy || !padQ.length) { return; }
+    var m = padQ.shift();
+    while (m.phase === 'move' && padQ.length && padQ[0].phase === 'move' && padQ[0].pad === m.pad) { var n = padQ.shift(); m.dx += n.dx; m.dy += n.dy; }
+    padBusy = true;
+    api('POST', m.wheel ? '/api/wheel' : '/api/pad', m.wheel ? { delta: m.delta } : m, function () { padBusy = false; padPump(); });
+  }
+  function padSend(m) { padQ.push(m); padPump(); }
+  function mkPad(which, title, sub) {
+    var d = el('div', 'pad'), dot = el('i', 'pdot'), hint = el('div', 'phint');
+    hint.appendChild(el('b', '', title)); hint.appendChild(el('span', '', sub));
+    d.appendChild(hint); d.appendChild(dot);
+    var last = null, ax = 0, ay = 0, timer = null, idle = 0;
+    function flush() {
+      if (ax || ay) { padSend({ phase: 'move', pad: which, dx: Math.round(ax), dy: Math.round(ay) }); ax = ay = 0; idle = 0; }
+      else if (++idle > 15) { padSend({ phase: 'move', pad: which, dx: 0, dy: 0 }); idle = 0; }   // segnale di vita
+    }
+    function rel(p) { var r = d.getBoundingClientRect(), k = r.width / (d.offsetWidth || r.width); return { x: (p.x - r.left) / k, y: (p.y - r.top) / k }; }
+    drag(d, function (p) {
+      if (padOn) { return; }
+      padOn = true; last = p; ax = ay = 0; idle = 0;
+      var q = rel(p); dot.style.left = q.x + 'px'; dot.style.top = q.y + 'px'; d.className = 'pad on';
+      padSend({ phase: 'down', pad: which });
+      timer = setInterval(flush, 30);
+    }, function (p) {
+      if (!padOn || !last) { return; }
+      ax += (p.x - last.x) * padSpeed; ay += (p.y - last.y) * padSpeed; last = p;
+      var q = rel(p); dot.style.left = q.x + 'px'; dot.style.top = q.y + 'px';
+    }, function () {
+      if (!padOn || !timer) { return; }
+      clearInterval(timer); timer = null; flush();
+      padSend({ phase: 'up', pad: which }); padOn = false; d.className = 'pad';
+    });
+    return d;
+  }
+  function mkWheel() {
+    var w = el('div', 'pwheel'), lab = el('div', 'phint');
+    lab.appendChild(el('b', '', 'Zoom')); lab.appendChild(el('span', '', 'scorri a destra per avvicinare, a sinistra per allontanare'));
+    w.appendChild(lab);
+    var last = null, acc = 0, off = 0, vel = 0, timer = null, mom = null;
+    function flush() {
+      var d = Math.round(acc); acc -= d;
+      if (d) { padSend({ wheel: true, delta: d }); }
+    }
+    function spin(dx) { acc += dx * 5; off += dx; w.style.backgroundPosition = (off % 20) + 'px 0'; }
+    drag(w, function (p) { last = p; vel = 0; clearInterval(mom); clearInterval(timer); timer = setInterval(flush, 40); }, function (p) {
+      var dx = p.x - last.x; last = p; vel = dx; spin(dx);
+    }, function () {
+      clearInterval(timer);
+      clearInterval(mom);
+      mom = setInterval(function () {            // la ruota continua un po' e rallenta
+        vel *= 0.92; if (Math.abs(vel) < 0.6) { clearInterval(mom); flush(); return; }
+        spin(vel); flush();
+      }, 40);
+    });
+    return w;
+  }
+  function padsShell(page) {
+    var pv = el('div', 'pv'), top = el('div', 'pvt'), mid = el('div', 'pvm');
+    var l = el('div', 'pvs'), r = el('div', 'pvs'), i;
+    page.buttons.forEach(function (b) {
+      var k = keyButton(b, '');
+      (b.pos === 'tr' ? r : l).appendChild(k);
+    });
+    top.appendChild(l); top.appendChild(r);
+    mid.appendChild(mkPad('left', 'Sposta il modello', 'tasto sinistro del mouse'));
+    mid.appendChild(mkPad('right', 'Muoviti nello spazio', 'tasto destro del mouse'));
+    pv.appendChild(top); pv.appendChild(mid); pv.appendChild(mkWheel());
+    return pv;
+  }
+
   /* ---- pagina Claude: limiti e sessioni (dati dall'estensione di Edge) ---- */
   var cvSig = '', DAYS_SHORT = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
   function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
@@ -313,7 +386,9 @@
       tap(t, function () { goPage(p.id); });
       tabs.appendChild(t);
     });
-    if (cur && cur.view === 'claude') {
+    if (cur && cur.view === 'pads') {
+      deck.appendChild(padsShell(cur));
+    } else if (cur && cur.view === 'claude') {
       deck.appendChild(claudeShell());
       if (lastState) { renderClaude(lastState.claude); }
     } else if (cur) {
@@ -469,7 +544,7 @@
   function loadConfig() {
     api('GET', '/api/config', null, function (err, c) {
       if (err || !c) { return; }
-      cfg = c; cfgVersion = c.version;
+      cfg = c; cfgVersion = c.version; padSpeed = c.padSpeed || 2;
       var saved = null;
       try { saved = localStorage.getItem('theme'); } catch (e) {}
       theme = THEMES.indexOf(saved) > -1 ? saved : (THEMES.indexOf(c.theme) > -1 ? c.theme : 'windows');
