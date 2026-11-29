@@ -271,12 +271,34 @@
     });
     return w;
   }
+  // piccola freccia in alto a destra di un pulsante: apre una tendina con altri pulsanti
+  var openMenu = null;
+  function closeMenu() { if (openMenu) { openMenu.parentNode && openMenu.parentNode.removeChild(openMenu); openMenu = null; } }
+  document.addEventListener('touchstart', function (e) { if (openMenu && !openMenu.contains(e.target) && !(e.target.closest && e.target.closest('.pvarrow'))) { closeMenu(); } }, false);
+  document.addEventListener('mousedown', function (e) { if (openMenu && !openMenu.contains(e.target) && !(e.target.closest && e.target.closest('.pvarrow'))) { closeMenu(); } }, false);
+  function menuArrow(wrap, items) {
+    var a = el('button', 'pvarrow', ic('chev'));
+    tap(a, function () {
+      if (openMenu) { closeMenu(); return; }
+      var m = el('div', 'pvmenu');
+      items.forEach(function (b) {
+        var k = keyButton(b, ' mi');
+        k.addEventListener('touchend', function () { setTimeout(closeMenu, 60); }, false);
+        k.addEventListener('click', function () { setTimeout(closeMenu, 60); }, false);
+        m.appendChild(k);
+      });
+      wrap.appendChild(m); openMenu = m;
+    });
+    return a;
+  }
   function padsShell(page) {
     var pv = el('div', 'pv'), top = el('div', 'pvt'), mid = el('div', 'pvm');
     var l = el('div', 'pvs'), r = el('div', 'pvs'), i;
     page.buttons.forEach(function (b) {
-      var k = keyButton(b, '');
-      (b.pos === 'tr' ? r : l).appendChild(k);
+      var w = el('div', 'pvb'), k = keyButton(b, '');
+      w.appendChild(k);
+      if (b.menu && b.menu.length) { w.appendChild(menuArrow(w, b.menu)); }
+      (b.pos === 'tr' ? r : l).appendChild(w);
     });
     top.appendChild(l); top.appendChild(r);
     mid.appendChild(mkPad('left', 'Sposta il modello', 'tasto sinistro del mouse'));
@@ -375,6 +397,7 @@
   /* ---- schede e pagina ---- */
   function pageById(id) { var i; for (i = 0; i < cfg.pages.length; i++) { if (cfg.pages[i].id === id) { return cfg.pages[i]; } } return null; }
   function buildPage() {
+    closeMenu();
     var tabs = $('tabs'), deck = $('deck');
     if (!tabs || !cfg) { return; }
     tabs.innerHTML = ''; deck.innerHTML = '';

@@ -262,15 +262,27 @@
       ],
       "buttons": [
         {
-          "id": "bs-save",
-          "label": "Salva",
+          "id": "bs-saveas",
+          "label": "Salva con nome",
           "icon": "save",
           "cat": "sys",
           "pos": "tl",
           "action": {
             "type": "hotkey",
-            "keys": "ctrl+s"
-          }
+            "keys": "ctrl+shift+s"
+          },
+          "menu": [
+            {
+              "id": "bs-save",
+              "label": "Salva",
+              "icon": "save",
+              "cat": "sys",
+              "action": {
+                "type": "hotkey",
+                "keys": "ctrl+s"
+              }
+            }
+          ]
         },
         {
           "id": "bs-slice",

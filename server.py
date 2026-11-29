@@ -188,6 +188,8 @@ def all_buttons(cfg):
     for p in cfg["pages"]:
         for b in p.get("buttons", []):
             yield b
+            for m in b.get("menu", []):         # voci del menu a tendina di un pulsante
+                yield m
 
 
 # ---------------------------------------------------------------- Windows API
@@ -930,7 +932,7 @@ def pad_watchdog():
 def public_button(b):
     return {"id": b.get("id"), "label": b.get("label", ""), "icon": b.get("icon", ""),
             "cat": b.get("cat", "sys"), "span": b.get("span", 1), "small": bool(b.get("small")),
-            "pos": b.get("pos", ""), "flex": b.get("flex", 1), "appOrder": b.get("appOrder", 0), "appSpan": b.get("appSpan", 2)}
+            "pos": b.get("pos", ""), "menu": [public_button(m) for m in b.get("menu", [])], "flex": b.get("flex", 1), "appOrder": b.get("appOrder", 0), "appSpan": b.get("appSpan", 2)}
 
 
 class Server(ThreadingHTTPServer):
