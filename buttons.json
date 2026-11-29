@@ -270,7 +270,6 @@
             "type": "hotkey",
             "keys": "ctrl+shift+s"
           },
-          "pos": "tl",
           "menu": [
             {
               "id": "bs-save",
@@ -285,22 +284,10 @@
           ]
         },
         {
-          "id": "bs-slice",
-          "label": "Slice",
-          "icon": "layers",
-          "cat": "work",
-          "action": {
-            "type": "hotkey",
-            "keys": "ctrl+r"
-          },
-          "pos": "tr"
-        },
-        {
           "id": "bs-logo",
           "label": "Aggiungi logo<br>(parte negativa)",
           "icon": "logo",
           "cat": "audio",
-          "span": 2,
           "action": {
             "type": "sequence",
             "steps": [
@@ -333,6 +320,16 @@
                 "key": "enter"
               }
             ]
+          }
+        },
+        {
+          "id": "bs-slice",
+          "label": "Slice",
+          "icon": "layers",
+          "cat": "work",
+          "action": {
+            "type": "hotkey",
+            "keys": "ctrl+r"
           }
         },
         {
@@ -397,7 +394,7 @@
         }
       ],
       "icon": "cube",
-      "view": "topgrid"
+      "view": "grid3"
     }
   ]
 }

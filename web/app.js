@@ -291,6 +291,16 @@
     });
     return a;
   }
+  // pagina con una griglia 3 x 3 di pulsanti tutti uguali (l'ultimo posto della prima riga puo' avere una tendina)
+  function gridShell(page) {
+    var g = el('div', 'pvg3');
+    page.buttons.forEach(function (b) {
+      var w = el('div', 'pvb'); w.appendChild(keyButton(b, ''));
+      if (b.menu && b.menu.length) { w.appendChild(menuArrow(w, b.menu)); }
+      g.appendChild(w);
+    });
+    return g;
+  }
   // pagina con due pulsanti grandi in alto (pos tl / tr) e, sotto, una griglia di pulsanti
   function topGridShell(page) {
     var pv = el('div', 'pv'), top = el('div', 'pvt'), l = el('div', 'pvs'), r = el('div', 'pvs'), grid = el('div', 'pvg');
@@ -426,7 +436,9 @@
       tap(t, function () { goPage(p.id); });
       tabs.appendChild(t);
     });
-    if (cur && cur.view === 'topgrid') {
+    if (cur && cur.view === 'grid3') {
+      deck.appendChild(gridShell(cur));
+    } else if (cur && cur.view === 'topgrid') {
       deck.appendChild(topGridShell(cur));
     } else if (cur && cur.view === 'pads') {
       deck.appendChild(padsShell(cur));
