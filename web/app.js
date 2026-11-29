@@ -291,6 +291,23 @@
     });
     return a;
   }
+  // pagina con due pulsanti grandi in alto (pos tl / tr) e, sotto, una griglia di pulsanti
+  function topGridShell(page) {
+    var pv = el('div', 'pv'), top = el('div', 'pvt'), l = el('div', 'pvs'), r = el('div', 'pvs'), grid = el('div', 'pvg');
+    page.buttons.forEach(function (b) {
+      var k = keyButton(b, '');
+      if (b.pos) {
+        var w = el('div', 'pvb'); w.appendChild(k);
+        if (b.menu && b.menu.length) { w.appendChild(menuArrow(w, b.menu)); }
+        (b.pos === 'tr' ? r : l).appendChild(w);
+      } else {
+        if ((b.span || 1) > 1) { k.style.gridColumn = 'span ' + b.span; }
+        grid.appendChild(k);
+      }
+    });
+    top.appendChild(l); top.appendChild(r); pv.appendChild(top); pv.appendChild(grid);
+    return pv;
+  }
   function padsShell(page) {
     var pv = el('div', 'pv'), top = el('div', 'pvt'), mid = el('div', 'pvm');
     var l = el('div', 'pvs'), r = el('div', 'pvs'), i;
@@ -409,7 +426,9 @@
       tap(t, function () { goPage(p.id); });
       tabs.appendChild(t);
     });
-    if (cur && cur.view === 'pads') {
+    if (cur && cur.view === 'topgrid') {
+      deck.appendChild(topGridShell(cur));
+    } else if (cur && cur.view === 'pads') {
       deck.appendChild(padsShell(cur));
     } else if (cur && cur.view === 'claude') {
       deck.appendChild(claudeShell());

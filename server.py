@@ -533,6 +533,101 @@ if IS_WIN:
         except Exception:
             return None
 
+    # ---- automazione: scrive testo, clicca nei menu a comparsa di Windows (usata dalle "sequenze")
+    class MOUSEINPUT(ctypes.Structure):
+        _fields_ = [("dx", wintypes.LONG), ("dy", wintypes.LONG), ("mouseData", wintypes.DWORD),
+                    ("dwFlags", wintypes.DWORD), ("time", wintypes.DWORD), ("dwExtraInfo", ctypes.c_size_t)]
+
+    class KEYBDINPUT(ctypes.Structure):
+        _fields_ = [("wVk", wintypes.WORD), ("wScan", wintypes.WORD), ("dwFlags", wintypes.DWORD),
+                    ("time", wintypes.DWORD), ("dwExtraInfo", ctypes.c_size_t)]
+
+    class _INPUT_U(ctypes.Union):
+        _fields_ = [("mi", MOUSEINPUT), ("ki", KEYBDINPUT)]
+
+    class INPUT(ctypes.Structure):
+        _fields_ = [("type", wintypes.DWORD), ("u", _INPUT_U)]
+
+    user32.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    user32.SendMessageW.restype = ctypes.c_ssize_t
+    user32.GetMenuItemCount.argtypes = [ctypes.c_void_p]
+    user32.GetMenuItemRect.argtypes = [wintypes.HWND, ctypes.c_void_p, wintypes.UINT, ctypes.POINTER(wintypes.RECT)]
+    user32.GetMenuStringW.argtypes = [ctypes.c_void_p, wintypes.UINT, wintypes.LPWSTR, ctypes.c_int, wintypes.UINT]
+    user32.GetMenuState.argtypes = [ctypes.c_void_p, wintypes.UINT, wintypes.UINT]
+    user32.GetMenuState.restype = wintypes.UINT
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+
+    def type_text(s):
+        for k in range(0, len(s), 8):
+            arr = []
+            for ch in s[k:k + 8]:
+                for up in (0, 2):
+                    i = INPUT()
+                    i.type = 1
+                    i.u.ki = KEYBDINPUT(0, ord(ch), 4 | up, 0, 0)       # KEYEVENTF_UNICODE
+                    arr.append(i)
+            user32.SendInput(len(arr), (INPUT * len(arr))(*arr), ctypes.sizeof(INPUT))
+            time.sleep(0.03)
+
+    def _visible_windows(cls_name=None, title_part=None):
+        out = []
+
+        def cb(hwnd, _):
+            if not user32.IsWindowVisible(hwnd):
+                return True
+            if cls_name:
+                cls = ctypes.create_unicode_buffer(256)
+                user32.GetClassNameW(hwnd, cls, 256)
+                if cls.value != cls_name:
+                    return True
+            if title_part:
+                n = user32.GetWindowTextLengthW(hwnd)
+                if n <= 0:
+                    return True
+                buf = ctypes.create_unicode_buffer(n + 1)
+                user32.GetWindowTextW(hwnd, buf, n + 1)
+                if title_part.lower() not in buf.value.lower():
+                    return True
+            out.append(hwnd)
+            return True
+
+        user32.EnumWindows(ENUMPROC(cb), 0)
+        return out
+
+    def menu_windows():
+        return _visible_windows("#32768")
+
+    def menu_items(hwnd):
+        hmenu = user32.SendMessageW(hwnd, 0x01E1, 0, 0)        # MN_GETHMENU
+        if not hmenu:
+            return []
+        items = []
+        for i in range(max(0, user32.GetMenuItemCount(hmenu))):
+            r = wintypes.RECT()
+            ok = user32.GetMenuItemRect(hwnd, hmenu, i, ctypes.byref(r))
+            buf = ctypes.create_unicode_buffer(256)
+            user32.GetMenuStringW(hmenu, i, buf, 256, 0x400)   # MF_BYPOSITION
+            st = user32.GetMenuState(hmenu, i, 0x400) & 0xFFFFFFFF
+            items.append({"i": i, "text": buf.value, "state": st,
+                          "rect": (r.left, r.top, r.right, r.bottom) if ok else None})
+        return items
+
+    def click_at(x, y, button="left"):
+        user32.SetCursorPos(int(x), int(y))
+        time.sleep(0.06)
+        d, u = (0x0002, 0x0004) if button == "left" else (0x0008, 0x0010)
+        user32.mouse_event(d, 0, 0, 0, 0)
+        time.sleep(0.04)
+        user32.mouse_event(u, 0, 0, 0, 0)
+
+    def wait_window(part, timeout):
+        end = time.time() + timeout
+        while time.time() < end:
+            if _visible_windows(None, part):
+                return True
+            time.sleep(0.1)
+        return False
+
     def screensaver():
         # WM_SYSCOMMAND / SC_SCREENSAVE: funziona se in Windows e' impostato uno screen saver
         user32.PostMessageW(user32.GetDesktopWindow(), 0x0112, 0xF140, 0)
@@ -551,6 +646,22 @@ else:
 
     def foreground_hwnd():
         return 0
+
+    def type_text(s):
+        log("[simulato] scrivo:", s)
+
+    def menu_windows():
+        return []
+
+    def menu_items(hwnd):
+        return []
+
+    def click_at(x, y, button="left"):
+        log("[simulato] clic", button, x, y)
+
+    def wait_window(part, timeout):
+        log("[simulato] attendo finestra:", part)
+        return True
 
     def edge_windows():
         return []
@@ -641,8 +752,108 @@ def send_keys(combo):
         user32.keybd_event(c, 0, (1 if c in EXTENDED else 0) | 2, 0)
 
 
+SEQ_LOCK = threading.Lock()
+
+
+def _dump_menus():
+    for hw in menu_windows():
+        for it in menu_items(hw):
+            log("  menu %s voce %d: %r stato=%s rettangolo=%s" % (hw, it["i"], it["text"], it["state"], it["rect"]))
+
+
+def _menu_step(spec, seen):
+    """Clicca una voce di un menu a comparsa gia' aperto: per testo (se Windows lo rivela) oppure per posizione."""
+    text = spec.get("text") if isinstance(spec, dict) else spec
+    index = spec.get("index") if isinstance(spec, dict) else None
+    count = spec.get("count") if isinstance(spec, dict) else None
+    end, items, hw = time.time() + 3, [], None
+    while time.time() < end and not items:
+        fresh = [w for w in menu_windows() if w not in seen]
+        if fresh:
+            hw = fresh[0]
+            items = menu_items(hw)
+        time.sleep(0.05)
+    if not items:
+        raise RuntimeError("il menu non e' comparso (il mouse deve stare sopra il pezzo selezionato)")
+    seen.append(hw)
+    pick = None
+    if text:
+        for it in items:
+            if it["text"].split("\t")[0].replace("&", "").strip().lower() == str(text).lower():
+                pick = it
+                break
+    if pick is None:
+        readable = any(it["text"] for it in items)
+        if readable and text:
+            _dump_menus()
+            raise RuntimeError("voce di menu non trovata: %s" % text)
+        if count is not None and len(items) != count:
+            _dump_menus()
+            raise RuntimeError("il menu ha %d voci invece di %d: non clicco per sicurezza" % (len(items), count))
+        if index is None:
+            raise RuntimeError("voce di menu non identificabile: %s" % text)
+        idx = index if index >= 0 else len(items) + index
+        if not 0 <= idx < len(items):
+            raise RuntimeError("posizione fuori dal menu")
+        pick = items[idx]
+    if not pick["rect"]:
+        raise RuntimeError("posizione della voce non disponibile")
+    l, t, r, b = pick["rect"]
+    click_at((l + r) // 2, (t + b) // 2)
+
+
+def run_sequence(steps):
+    """Esegue in ordine una serie di passi: click, menu, attesa, finestra, tasti, testo."""
+    if not SEQ_LOCK.acquire(False):
+        log("sequenza gia' in corso")
+        return
+    try:
+        seen = []
+        for s in steps:
+            if "click" in s:
+                if IS_WIN:
+                    user32.mouse_event(0x0008 if s["click"] == "right" else 0x0002, 0, 0, 0, 0)
+                    time.sleep(0.04)
+                    user32.mouse_event(0x0010 if s["click"] == "right" else 0x0004, 0, 0, 0, 0)
+                else:
+                    log("[simulato] clic", s["click"])
+            elif "menu" in s:
+                if not IS_WIN:
+                    log("[simulato] voce di menu:", s["menu"])
+                else:
+                    spec = dict(s["menu"]) if isinstance(s["menu"], dict) else {"text": s["menu"]}
+                    for k in ("index", "count"):
+                        if k in s:
+                            spec[k] = s[k]
+                    _menu_step(spec, seen)
+            elif "wait" in s:
+                time.sleep(min(10000, int(s["wait"])) / 1000.0)
+            elif "window" in s:
+                if not wait_window(s["window"], int(s.get("timeout", 5000)) / 1000.0):
+                    raise RuntimeError("finestra non comparsa: %s" % s["window"])
+            elif "key" in s:
+                send_keys(s["key"])
+            elif "text" in s:
+                type_text(str(s["text"]))
+            elif s.get("dump"):
+                _dump_menus()
+            time.sleep(float(s.get("after", 150)) / 1000.0)
+    except Exception as e:
+        log("sequenza interrotta:", e)
+        try:
+            send_keys("esc")
+            send_keys("esc")
+        except Exception:
+            pass
+    finally:
+        SEQ_LOCK.release()
+
+
 def run_action(a):
     t = a.get("type")
+    if t == "sequence":
+        threading.Thread(target=run_sequence, args=(a.get("steps", []),), daemon=True).start()
+        return
     if t == "hotkey":
         send_keys(a["keys"])
     elif t == "media":

@@ -74,3 +74,6 @@ Chiunque sia sulla tua Wi-Fi puo' pero' aprire la pagina: per proteggerla metti 
 
 ## Pagina Bambu Studio (trackpad)
 Salva e Slice in alto, due trackpad (sinistro = muovere il modello, tasto sinistro del mouse; destro = muoversi nello spazio, tasto destro del mouse) e una ruota per lo zoom. Il puntatore del mouse deve stare sopra la vista 3D di Bambu Studio. La velocita' si regola con `padSpeed` in `settings` di `buttons.json` (default 2).
+
+## Sequenze (pulsante "Aggiungi logo" di Bambu Studio)
+Un pulsante con `"type": "sequence"` esegue dei passi in ordine: `click` (right/left), `menu` (voce di un menu a comparsa: per testo oppure per `index`, con `count` come controllo di sicurezza), `window` (attende una finestra col titolo), `key`, `text`, `wait`, `dump`. Per "Aggiungi logo" il mouse deve stare sopra il pezzo selezionato. Se qualcosa non va, la finestra nera del server scrive il motivo e l'elenco delle voci del menu.

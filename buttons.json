@@ -266,11 +266,11 @@
           "label": "Salva con nome",
           "icon": "save",
           "cat": "sys",
-          "pos": "tl",
           "action": {
             "type": "hotkey",
             "keys": "ctrl+shift+s"
           },
+          "pos": "tl",
           "menu": [
             {
               "id": "bs-save",
@@ -289,15 +289,225 @@
           "label": "Slice",
           "icon": "layers",
           "cat": "work",
-          "pos": "tr",
           "action": {
             "type": "hotkey",
             "keys": "ctrl+r"
+          },
+          "pos": "tr"
+        },
+        {
+          "id": "bs-logo",
+          "label": "Aggiungi logo<br>(parte negativa)",
+          "icon": "logo",
+          "cat": "audio",
+          "span": 2,
+          "action": {
+            "type": "sequence",
+            "steps": [
+              {
+                "click": "right"
+              },
+              {
+                "menu": "Aggiungi parte negativa",
+                "index": 15,
+                "count": 33
+              },
+              {
+                "menu": "SVG",
+                "index": -1
+              },
+              {
+                "window": "SVG",
+                "timeout": 6000
+              },
+              {
+                "wait": 300
+              },
+              {
+                "key": "ctrl+a"
+              },
+              {
+                "text": "C:\\Users\\giand\\OneDrive\\Documenti\\GDC IA TEAM\\loghi agenti\\Loghi agenti svg claude design\\svg\\master\\gdc master.svg"
+              },
+              {
+                "key": "enter"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bs-cut",
+          "label": "Taglia",
+          "icon": "blade",
+          "cat": "work",
+          "action": {
+            "type": "hotkey",
+            "keys": "c"
+          }
+        },
+        {
+          "id": "bs-color",
+          "label": "Colore",
+          "icon": "brush",
+          "cat": "audio",
+          "action": {
+            "type": "hotkey",
+            "keys": "n"
+          }
+        },
+        {
+          "id": "bs-supp",
+          "label": "Supporti",
+          "icon": "brush",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "l"
+          }
+        },
+        {
+          "id": "bs-seam",
+          "label": "Cuciture",
+          "icon": "brush",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "p"
+          }
+        },
+        {
+          "id": "bs-text",
+          "label": "Testo",
+          "icon": "text",
+          "cat": "work",
+          "action": {
+            "type": "hotkey",
+            "keys": "t"
+          }
+        },
+        {
+          "id": "bs-meas",
+          "label": "Misura",
+          "icon": "ruler",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "u"
+          }
+        },
+        {
+          "id": "bs-arr",
+          "label": "Disponi",
+          "icon": "arrange",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "a"
+          }
+        },
+        {
+          "id": "bs-orient",
+          "label": "Orienta",
+          "icon": "rotate",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "o"
+          }
+        },
+        {
+          "id": "bs-face",
+          "label": "Appoggia<br>sulla faccia",
+          "icon": "face",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "f"
+          }
+        },
+        {
+          "id": "bs-move",
+          "label": "Sposta",
+          "icon": "move",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "m"
+          }
+        },
+        {
+          "id": "bs-rot",
+          "label": "Ruota",
+          "icon": "rotate",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "r"
+          }
+        },
+        {
+          "id": "bs-scale",
+          "label": "Scala",
+          "icon": "scale",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "s"
+          }
+        },
+        {
+          "id": "bs-undo",
+          "label": "Annulla",
+          "icon": "undo",
+          "cat": "danger",
+          "action": {
+            "type": "hotkey",
+            "keys": "ctrl+z"
+          }
+        },
+        {
+          "id": "bs-redo",
+          "label": "Ripeti",
+          "icon": "redo",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "ctrl+y"
+          }
+        },
+        {
+          "id": "bs-iso",
+          "label": "Vista<br>isometrica",
+          "icon": "cube",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "0"
+          }
+        },
+        {
+          "id": "bs-top",
+          "label": "Vista<br>dall'alto",
+          "icon": "cube",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "1"
+          }
+        },
+        {
+          "id": "bs-front",
+          "label": "Vista<br>frontale",
+          "icon": "cube",
+          "cat": "sys",
+          "action": {
+            "type": "hotkey",
+            "keys": "3"
           }
         }
       ],
       "icon": "cube",
-      "view": "pads"
+      "view": "topgrid"
     }
   ]
 }
