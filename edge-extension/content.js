@@ -68,9 +68,40 @@
       if (ASK_BTN.test((bs[i].textContent || '').replace(/\s+/g, ' ').trim())) { n++; }
     }
     if (n >= 2) { return true; }
+    // domanda a scelta (opzioni selezionabili in primo piano) o finestra di dialogo aperta nell'area principale
+    var opts = 0, sel = document.querySelectorAll('[role="radio"], [role="option"], input[type="radio"], [role="menuitemradio"], [role="checkbox"]');
+    for (i = 0; i < sel.length; i++) {
+      var q = sel[i].getBoundingClientRect();
+      if (q.width > 0 && q.height > 0 && q.top >= 0 && q.top < window.innerHeight && q.left > (window.innerWidth > 900 ? 235 : 0)) { opts++; }
+    }
+    if (opts >= 2) { return true; }
+    var dl = document.querySelectorAll('[role="alertdialog"]');
+    for (i = 0; i < dl.length; i++) { var d = dl[i].getBoundingClientRect(); if (d.width > 0 && d.height > 0) { return true; } }
+    var skip = 0;
+    for (i = 0; i < bs.length; i++) {
+      var rr = bs[i].getBoundingClientRect();
+      if (rr.width > 0 && rr.height > 0 && /^(salta|skip|invia risposta|submit answer|altro|other)$/i.test((bs[i].textContent || '').replace(/\s+/g, ' ').trim())) { skip++; }
+    }
+    if (skip >= 1 && opts >= 1) { return true; }
     var live = document.querySelectorAll('[aria-live], [role="status"], [role="alert"]');
     for (i = 0; i < live.length; i++) { if (ASK_TXT.test(live[i].textContent || '')) { return true; } }
     return false;
+  }
+
+  // per la diagnostica: cosa c'e' in primo piano che potrebbe essere una domanda o una richiesta
+  function askInfo() {
+    var out = { buttons: [], roles: {} }, bs = document.querySelectorAll('button, [role="button"]'), i;
+    for (i = 0; i < bs.length; i++) {
+      var r = bs[i].getBoundingClientRect(), t = (bs[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (r.width > 0 && r.height > 0 && r.top >= 0 && r.top < window.innerHeight && t && t.length < 60 && r.left > 235) { out.buttons.push(t + ' @' + Math.round(r.top)); }
+    }
+    out.buttons = out.buttons.slice(-40);
+    ['radio', 'option', 'dialog', 'alertdialog', 'radiogroup', 'listbox', 'checkbox', 'status', 'alert'].forEach(function (k) {
+      out.roles[k] = document.querySelectorAll('[role="' + k + '"]').length;
+    });
+    out.radios = document.querySelectorAll('input[type="radio"]').length;
+    var t = bodyText(); out.tail = t.slice(-500);
+    return out;
   }
 
   // progetto = repository mostrato nel pannello a destra (primo "proprietario/nome" dopo "Ambiente")
@@ -207,7 +238,7 @@
     var st = isWorking();
     reply({ url: location.pathname, projName: readProjName(), conv: convInfo, name: readName(), group: readGroup(readName()), project: readProject(), context: readContext(),
       header: headerCandidates().slice(0, 12), nearContext: i > -1 ? t.slice(Math.max(0, i - 20), i + 60) : '(parola "Contesto" non trovata)',
-      usageDom: scrapeUsage(), working: st, needs: isNeeding(), headerAll: headerCandidates().slice(0, 20) });
+      usageDom: scrapeUsage(), working: st, needs: isNeeding(), ask: askInfo(), headerAll: headerCandidates().slice(0, 20) });
   });
 
   var lastObs = 0;
