@@ -328,7 +328,7 @@
     return d;
   }
   function stIcon(st) {
-    return '<span class="st ' + st + '">' + (st === 'working' ? '<i></i><i></i><i></i>' : st === 'done' ? ic('chk') : '') + '</span>';
+    return '<span class="st ' + st + '">' + (st === 'working' ? '<i></i><i></i><i></i>' : st === 'done' ? ic('chk') : st === 'needs' ? '?' : '') + '</span>';
   }
   function claudeShell() {
     var cv = el('div', 'cv'), u = el('div', 'panel'), ss = el('div', 'panel cvs');

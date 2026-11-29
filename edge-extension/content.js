@@ -57,6 +57,22 @@
     for (i = 0; i < c.length; i++) { if (WORKING.test(c[i].text)) { return true; } }
     return false;
   }
+  // Claude ha bisogno di te? (richiesta di autorizzazione o domanda): pulsanti "Consenti/Nega" visibili, o frasi di attesa
+  var ASK_BTN = /^(consenti|allow|approva|approve|accetta|nega|deny|rifiuta|reject|si, procedi|yes, proceed)\b/i;
+  var ASK_TXT = /in attesa (di|della) (tua |una )?(risposta|approvazione|autorizzazione|conferma)|waiting for (your )?(input|approval|permission|response)|ha bisogno (di|del)/i;
+  function isNeeding() {
+    var bs = document.querySelectorAll('button, [role="button"]'), i, n = 0;
+    for (i = 0; i < bs.length; i++) {
+      var r = bs[i].getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || r.bottom < 0 || r.top > window.innerHeight) { continue; }
+      if (ASK_BTN.test((bs[i].textContent || '').replace(/\s+/g, ' ').trim())) { n++; }
+    }
+    if (n >= 2) { return true; }
+    var live = document.querySelectorAll('[aria-live], [role="status"], [role="alert"]');
+    for (i = 0; i < live.length; i++) { if (ASK_TXT.test(live[i].textContent || '')) { return true; } }
+    return false;
+  }
+
   // progetto = repository mostrato nel pannello a destra (primo "proprietario/nome" dopo "Ambiente")
   function readProject() {
     var t = bodyText(), k = t.search(/Ambiente|Environment/i);
@@ -139,7 +155,7 @@
     if (isChat()) { loadConv(); }
     try {
       var nm = readName(); markTitle(nm);
-      chrome.runtime.sendMessage({ type: 'page', info: { working: isWorking(), name: nm, group: isCode() ? readGroup(nm) : '', project: isCode() ? readProject() : '', context: isCode() ? readContext() : null, projName: readProjName(), ts: Date.now() } });
+      chrome.runtime.sendMessage({ type: 'page', info: { working: isWorking(), needs: isCode() && isNeeding(), name: nm, group: isCode() ? readGroup(nm) : '', project: isCode() ? readProject() : '', context: isCode() ? readContext() : null, projName: readProjName(), ts: Date.now() } });
     } catch (e) { clearInterval(timer); clearInterval(utimer); } // estensione ricaricata: questa copia si ferma
   }
 
@@ -191,7 +207,7 @@
     var st = isWorking();
     reply({ url: location.pathname, projName: readProjName(), conv: convInfo, name: readName(), group: readGroup(readName()), project: readProject(), context: readContext(),
       header: headerCandidates().slice(0, 12), nearContext: i > -1 ? t.slice(Math.max(0, i - 20), i + 60) : '(parola "Contesto" non trovata)',
-      usageDom: scrapeUsage(), working: st, headerAll: headerCandidates().slice(0, 20) });
+      usageDom: scrapeUsage(), working: st, needs: isNeeding(), headerAll: headerCandidates().slice(0, 20) });
   });
 
   var lastObs = 0;

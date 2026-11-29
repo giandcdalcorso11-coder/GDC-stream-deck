@@ -39,7 +39,9 @@ async function push() {
       var p = pages[t.id] || {};
       if (k === 'chat' && p.projName) { k = 'project'; }
       var cur = !!t.active && t.windowId === focused, st = status[t.id] || 'idle';
-      if (p.working) { st = 'working'; }
+      if (p.needs) { st = 'needs'; }
+      else if (p.working) { st = 'working'; }
+      else if (st === 'needs') { st = 'idle'; }                    // la richiesta e' sparita (hai risposto)
       else if (st === 'working') { st = cur ? 'idle' : 'done'; }   // ha finito: spunta finche' non la guardi
       if (st === 'done' && cur) { st = 'idle'; }
       status[t.id] = st;
