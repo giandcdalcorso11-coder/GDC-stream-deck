@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 13
-**Ultimo aggiornamento:** 2026-11-29 13:00
+**Versione:** 14
+**Ultimo aggiornamento:** 2026-11-30 17:30
 
 ## Vision
 
@@ -64,6 +64,7 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-26] L'utente conferma: nessuna app nativa, solo collegamento Home da Safari.
 - [2026-11-26] Pannello visto sull'iPad vero. Problemi: pagina vecchia da icona Home (cache; risolto aprendo da Safari) e rotazione errata (corretta, da confermare).
 - [2026-11-27] Layout nuovo (due modalita' in orizzontale) visto in foto con la versione 1-2; la versione 3 e' stata pubblicata ma non ancora commentata. Da confermare: rotazione, animazione tra le modalita', Blocco automatico e Accesso Guidato.
+- [2026-11-30] Pannello aggiunto alla Home dell'iPad (icona dedicata, nome 'Stream Deck'); trascinamento verso il basso per ricaricare e ricarica automatica quando il server si aggiorna. Confermato dall'utente: 'funziona tutto'. Transizioni morbide (scivolamento di schede e pulsanti, pagina che scorre di lato) e lista sessioni scorrevole col dito, confermate.
 
 ### Step 4 — Copertina Spotify (opzionale)
 
@@ -106,6 +107,7 @@ perché finora è stata provata solo in modalità simulata su Linux.
 
 **Note (cronologia dello step):**
 - [2026-11-26] Richiesto dall'utente, non ancora iniziato.
+- [2026-11-30] Non iniziato. Nel frattempo l'avvio automatico senza finestra e' coperto da installa_avvio.bat + start_hidden.vbs (collegamento nella cartella Esecuzione automatica; registro in server.log). L'icona nell'area di notifica resta facoltativa (pystray + Pillow).
 
 ### Step 7 — Aggiornamento automatico
 
@@ -121,6 +123,7 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-27] Implementato e provato in locale; da provare con una vera pubblicazione dopo l'installazione di questa versione.
 - [2026-11-27] Indirizzi di GitHub verificati dal lato di Claude (funzionano). L'utente ha scritto "non si aggiorna da solo" e poi "ok, aggiornato" senza dire se l'aggiornamento e' avvenuto in automatico: non confermato.
 - [2026-11-28] Confermato dal PC dell'utente il problema di certificato (curl.exe come ripiego) e il ciclo di riavvii (corretto: si installa solo se la versione online e' piu' alta). Poi l'utente conferma 'aggiornato, funziona': l'aggiornamento automatico opera.
+- [2026-11-30] Aggiunto avvio automatico con Windows (installa_avvio.bat). L'utente conferma che tutto funziona e si aggiorna. Punti noti: le pagine di buttons.json sono prese dalla versione online (le impostazioni restano); gli aggiornamenti arrivano dal ramo claude/intelligent-goodall-uozwj8: da spostare sul ramo principale quando sara' il momento; dopo un aggiornamento dell'estensione una scheda di Claude puo' richiedere F5.
 
 ### Step 8 — Estensione di Edge (limiti, contesto e sessioni di Claude)
 
@@ -135,8 +138,27 @@ perché finora è stata provata solo in modalità simulata su Linux.
 **Note (cronologia dello step):**
 - [2026-11-27] Estensione costruita e provata con pagine finte. L'utente conferma "ora i dati arrivano" (limiti, sessioni, contesto). Da affinare: nomi sessione (frasi di stato escluse), lettura dello stato "sta rispondendo" dal sito vero, scorrimento dell'elenco (ora circa 7 righe visibili).
 - [2026-11-28/29] Nomi veri delle sessioni, gruppi dalla barra laterale, tipo (Claude Code / Chat / Progetto + nome), numero del desktop e punto di domanda arancione (serve una tua azione): confermati dall'utente (nomi e gruppi 'ora corretti'; pallino arancione 'ora funziona, prova completata'). Elenco ora scorrevole.
+- [2026-11-30] Riconoscimento di tutte le sezioni di claude.ai (Design, Artefatti, Pianificate, Progetti...) dall'indirizzo; le chat di Claude Design hanno indirizzo /chat/...#page-... e vengono riconosciute da quello; il titolo della riga segue il titolo della scheda e si aggiorna. Confermato dall'utente ('aggiornato e funziona').
 
 ## Storico sessioni
+
+### [2026-11-30 17:30] Sezione Design, avvio automatico, icona Home e scorrimento (pannello versioni 22-24)
+
+**Riepilogo:** l'estensione riconosce ora ogni sezione di claude.ai (compreso Design) e ne segue i titoli; il pannello parte da solo con Windows, si aggiunge alla Home dell'iPad con ricarica trascinando, e la lista delle sessioni scorre col dito.
+
+**Cosa e' stato fatto:**
+- **Bug: le chat di Claude Design risultavano chat normali** — Sintomo: la sessione di Design compariva come "Chat". Causa: l'indirizzo e' /chat/<id>?artifact=...#page-... e l'estensione guardava solo il primo pezzo. Fix: riconoscimento da #page- (o da ?artifact= con la tela di disegno nella pagina); riconoscimento generico delle altre sezioni dal primo pezzo dell'indirizzo. Confermato dall'utente. Il titolo si aggiorna da solo dopo il primo prompt (si usa il titolo della scheda, non quello in alto a sinistra: da ricontrollare se serve l'altro).
+- **Avvio automatico:** installa_avvio.bat crea il collegamento in Esecuzione automatica verso start_hidden.vbs (prova pyw, poi pythonw; il registro va in server.log). I due .bat sono stati aggiunti all'elenco dei file dell'aggiornamento automatico.
+- **Home dell'iPad:** icona (griglia viola), nome "Stream Deck"; trascinando verso il basso dalla parte alta o da una zona libera la pagina si ricarica; ricarica automatica quando cambia la versione del server (con protezione contro i cicli).
+- **Bug: lista delle sessioni che non scorre** — Sintomo: non scorreva con il tocco (nelle prove). Causa: lo scorrimento nativo dentro la pagina ridimensionata non e' affidabile (sull'iPad non verificato). Fix: scorrimento col dito fatto a mano con inerzia; il tocco sulla riga non scatta durante lo scorrimento. Confermato dall'utente.
+
+**Decisioni prese:**
+- Contesto: aggiornamenti futuri. Decisione: continuano dal ramo della sessione; da spostare sul ramo principale quando il progetto sara' stabile (altrimenti gli aggiornamenti si fermano se il ramo viene cancellato). Da rivedere se: il ramo viene unito o rimosso.
+- Le pagine di buttons.json arrivano dalla versione online: modifiche locali ai pulsanti possono essere sovrascritte (copia in buttons.json.bak).
+
+**File consegnati/modificati:** `server.py`, `web/app.js`, `web/style.css`, `web/index.html`, `web/icon.png`, `web/icon-512.png`, `edge-extension/*` (1.0.11), `start_hidden.vbs`, `installa_avvio.bat`, `rimuovi_avvio.bat`, `README.md`, `GDC-stream-deck.zip` (versione 24), `VERSION` (24).
+
+---
 
 ### [2026-11-29 13:00] Pagina Claude completa, volume, tocco, pagina Bambu e transizioni (pannello versioni 8-21)
 
