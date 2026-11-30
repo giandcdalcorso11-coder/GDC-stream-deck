@@ -6,6 +6,8 @@
 
   function isCode() { return /^\/code\/session_/.test(location.pathname); }
   function isChat() { return /^\/chat\//.test(location.pathname); }
+  var IGN = ['', 'login', 'logout', 'settings', 'onboarding', 'new', 'recents', 'api', 'download', 'upgrade', 'magic-link', 'verify', 'sso-callback', 'oauth'];
+  function isOtherSection() { return !isCode() && !isChat() && !isProjectPage() && IGN.indexOf((location.pathname.split('/')[1] || '').toLowerCase()) < 0; }
   function isProjectPage() { return /^\/project\//.test(location.pathname); }
   function pageTitle() { return (document.title || '').replace(/\s*[-\u2013|]\s*Claude.*$/, '').trim(); }
   // testo scritto direttamente nell'elemento (ignora le icone e gli altri elementi dentro): "Nome <svg freccia>" -> "Nome"
@@ -43,7 +45,7 @@
     return WORKING.test(t) || DONE.test(t) || /^claude\//.test(t) || ['Code', 'Chat', 'Nuovo', 'Cerca', 'Artefatti', 'Plugin', 'Altro', 'Ambiente', 'Environment', 'Contesto', 'Context', 'Output', 'Modifiche', 'Connettori'].indexOf(t) > -1;
   }
   function readName() {
-    if (isChat() || isProjectPage()) { return pageTitle(); }
+    if (isChat() || isProjectPage() || isOtherSection()) { return pageTitle(); }
     var c = headerCandidates(), i, ok = [];
     for (i = 0; i < c.length; i++) { if (!isNoise(c[i].text)) { ok.push(c[i]); } }
     for (i = 0; i < ok.length; i++) { if (ok[i].btn) { return ok[i].text; } }   // il nome e' un pulsante (menu della sessione)
@@ -182,7 +184,7 @@
   }
 
   function sendPage() {
-    if (!isCode() && !isChat() && !isProjectPage()) { return; }
+    if (!isCode() && !isChat() && !isProjectPage() && !isOtherSection()) { return; }
     if (isChat()) { loadConv(); }
     try {
       var nm = readName(); markTitle(nm);

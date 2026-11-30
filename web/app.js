@@ -335,6 +335,7 @@
   }
 
   /* ---- pagina Claude: limiti e sessioni (dati dall'estensione di Edge) ---- */
+  var KIND_LABEL = { chat: 'Chat', code: 'Claude Code', project: 'Progetto', projects: 'Progetti', design: 'Design', artifacts: 'Artefatti', cowork: 'Cowork', customize: 'Personalizza' };
   var cvSig = '', DAYS_SHORT = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
   function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function resetText(l, weekly) {
@@ -390,10 +391,10 @@
     }
     var groups = {}, order = [];
     (cl.tabs || []).forEach(function (t) {
-      var kd = t.kind === 'project' ? 'project' : t.kind === 'chat' ? 'chat' : 'code';
-      var gt = kd === 'project' ? (t.projName || 'Progetto') : kd === 'chat' ? 'Chat' : (t.group || t.project || '');
+      var kd = t.kind || 'code', lab = KIND_LABEL[kd] || (kd.charAt(0).toUpperCase() + kd.slice(1));
+      var gt = kd === 'project' ? (t.projName || 'Progetto') : kd === 'code' ? (t.group || t.project || '') : lab;
       var k = kd + ':' + (gt || 'w' + t.windowId);
-      if (!groups[k]) { groups[k] = { title: gt, tag: kd === 'project' ? 'Progetto · ' + (t.projName || '') : kd === 'chat' ? 'Chat' : 'Claude Code', tabs: [], desks: [] }; order.push(k); }
+      if (!groups[k]) { groups[k] = { title: gt, tag: kd === 'project' ? 'Progetto · ' + (t.projName || '') : kd === 'code' ? 'Claude Code' : lab, tabs: [], desks: [] }; order.push(k); }
       groups[k].tabs.push(t);
       if (t.desktop && groups[k].desks.indexOf(t.desktop) < 0) { groups[k].desks.push(t.desktop); }
     });
@@ -407,7 +408,7 @@
       sb.appendChild(gh);
       g.tabs.forEach(function (t) {
         var r = el('div', 'sx' + (t.current ? ' on' : '')), nm = el('div', 'nm');
-        nm.appendChild(document.createTextNode(t.name || (t.title && t.title !== 'Claude Code' ? t.title : (t.kind === 'code' ? 'Sessione' : 'Chat'))));
+        nm.appendChild(document.createTextNode(t.name || (t.title && t.title !== 'Claude Code' ? t.title : (t.kind === 'code' ? 'Sessione' : (KIND_LABEL[t.kind] || 'Pagina')))));
         r.appendChild(nm);
         r.insertAdjacentHTML('beforeend', stIcon(t.status || 'idle'));
         if (t.context !== null && t.context !== undefined) {

@@ -18,10 +18,14 @@ async function loadAll() {
   try { var ss = await chrome.storage.session.get('pages'); if (ss.pages) { pages = ss.pages; } } catch (e) {}
 }
 
+// pagine di claude.ai che non sono "lavoro": accesso, impostazioni, pagine iniziali
+var IGNORE = ['', 'login', 'logout', 'settings', 'onboarding', 'new', 'recents', 'api', 'download', 'upgrade', 'magic-link', 'verify', 'sso-callback', 'oauth'];
 function kindOf(url) {
   if (/^https:\/\/claude\.ai\/code\/session_/.test(url)) { return 'code'; }
   if (/^https:\/\/claude\.ai\/chat\//.test(url)) { return 'chat'; }
   if (/^https:\/\/claude\.ai\/project\//.test(url)) { return 'project'; }
+  var m = /^https:\/\/claude\.ai\/([^\/?#]*)/.exec(url);
+  if (m && IGNORE.indexOf(m[1].toLowerCase()) < 0) { return m[1].toLowerCase().slice(0, 12); }   // altre sezioni: design, artifacts, cowork...
   return 'other';
 }
 
