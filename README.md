@@ -77,3 +77,7 @@ Salva e Slice in alto, due trackpad (sinistro = muovere il modello, tasto sinist
 
 ## Sequenze (pulsante "Aggiungi logo" di Bambu Studio)
 Un pulsante con `"type": "sequence"` esegue dei passi in ordine: `click` (right/left), `menu` (voce di un menu a comparsa: per testo oppure per `index`, con `count` come controllo di sicurezza), `window` (attende una finestra col titolo), `key`, `text`, `wait`, `dump`. Per "Aggiungi logo" il mouse deve stare sopra il pezzo selezionato. Se qualcosa non va, la finestra nera del server scrive il motivo e l'elenco delle voci del menu.
+
+## Avvio automatico con Windows e icona nella Home dell'iPad
+- **PC:** doppio clic su `installa_avvio.bat` (una volta sola): il pannello parte da solo, senza finestra, quando accedi a Windows. `rimuovi_avvio.bat` lo toglie. Il registro del server senza finestra e' nel file `server.log`.
+- **iPad:** in Safari apri l'indirizzo del pannello, tocca Condividi > "Aggiungi a Home". L'icona apre il pannello a schermo intero. Per ricaricare trascina verso il basso (dalla parte alta o da una zona libera); inoltre la pagina si ricarica da sola quando il server si aggiorna.

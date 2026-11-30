@@ -66,7 +66,7 @@ def load_config():
 # ---------------------------------------------------------------- aggiornamento automatico
 # Controlla su GitHub (repository pubblico) se c'e' una versione piu' nuova, scarica i file, li sostituisce e si riavvia.
 UPDATE = {"repo": "giandcdalcorso11-coder/GDC-stream-deck", "branch": "claude/intelligent-goodall-uozwj8"}
-UPDATE_PATHS = ("server.py", "start.bat", "start_hidden.vbs", "README.md", "VERSION", "buttons.json", "web/", "edge-extension/")
+UPDATE_PATHS = ("server.py", "start.bat", "start_hidden.vbs", "installa_avvio.bat", "rimuovi_avvio.bat", "README.md", "VERSION", "buttons.json", "web/", "edge-extension/")
 RESTART_CODE = 75           # start.bat e start_hidden.vbs rilanciano il server quando esce con questo codice
 UPD = {"status": "mai controllato", "checked": 0}
 SRV = [None]
@@ -1295,6 +1295,16 @@ def local_ip():
 
 
 def main():
+    if sys.stdout is None or sys.stderr is None:          # avviato senza finestra (pythonw): il registro va in un file
+        try:
+            lp = os.path.join(BASE, "server.log")
+            if os.path.exists(lp) and os.path.getsize(lp) > 500000:
+                os.replace(lp, lp + ".old")
+            f = open(lp, "a", encoding="utf-8", buffering=1)
+            sys.stdout = f
+            sys.stderr = f
+        except OSError:
+            pass
     cfg = load_config()[0]
     port = int(os.environ.get("PANEL_PORT") or (sys.argv[1] if len(sys.argv) > 1 else cfg["settings"].get("port", 8080)))
     log("Pannello versione %s" % local_version())

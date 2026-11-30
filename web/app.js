@@ -358,11 +358,36 @@
   function stIcon(st) {
     return '<span class="st ' + st + '">' + (st === 'working' ? '<i></i><i></i><i></i>' : st === 'done' ? ic('chk') : st === 'needs' ? '?' : '') + '</span>';
   }
+  // scorrimento col dito della lista (fatto a mano: sull'iPad lo scorrimento nativo dentro la pagina ridimensionata non e' affidabile)
+  var scrolledAt = 0;
+  function attachScroll(box) {
+    var y0 = 0, top0 = 0, v = 0, ly = 0, lt = 0, moving = false, timer = null, k = 1;
+    box.addEventListener('touchstart', function (e) {
+      clearInterval(timer); y0 = e.touches[0].clientY; top0 = box.scrollTop; ly = y0; lt = now(); v = 0; moving = false; k = stageK();
+    }, false);
+    box.addEventListener('touchmove', function (e) {
+      var y = e.touches[0].clientY, dy = (y - y0) / k, t = now();
+      if (!moving && Math.abs(dy) < 6) { return; }
+      moving = true; scrolledAt = t; e.preventDefault();
+      box.scrollTop = top0 - dy;
+      if (t > lt) { v = 0.6 * v + 0.4 * ((ly - y) / k / (t - lt)); }
+      ly = y; lt = t;
+    }, false);
+    box.addEventListener('touchend', function () {
+      if (!moving) { return; }
+      scrolledAt = now();
+      var vel = v * 16;
+      if (now() - lt > 120) { return; }                  // il dito si era fermato: niente inerzia
+      timer = setInterval(function () { box.scrollTop += vel; vel *= 0.95; if (Math.abs(vel) < 0.3) { clearInterval(timer); } }, 16);
+    }, false);
+    box.addEventListener('touchcancel', function () { moving = false; }, false);
+  }
   function claudeShell() {
     var cv = el('div', 'cv'), u = el('div', 'panel'), ss = el('div', 'panel cvs');
     u.id = 'cvu'; ss.id = 'cvs';
     u.appendChild(el('h4', '', 'Utilizzo')); u.appendChild(el('div', '', ''));
     ss.appendChild(el('h4', '', 'Sessioni aperte')); ss.appendChild(el('div', '', ''));
+    attachScroll(ss);
     cv.appendChild(u); cv.appendChild(ss);
     cvSig = '';
     return cv;
@@ -416,7 +441,7 @@
           cc.innerHTML = dial(t.context, 46, 5, t.context >= 85 ? pal.dng : t.context >= 70 ? '#f5a623' : pal.acc, t.context, 13);
           r.appendChild(cc);
         }
-        r.addEventListener('click', function () { api('POST', '/api/claude/focus', { tabId: t.id, windowId: t.windowId }); });
+        r.addEventListener('click', function () { if (now() - scrolledAt < 350) { return; } api('POST', '/api/claude/focus', { tabId: t.id, windowId: t.windowId }); });
         sb.appendChild(r);
       });
     });
@@ -639,6 +664,48 @@
     }
   }
 
+  /* ---- tira verso il basso per ricaricare (serve quando e' aperto dalla Home, senza barra dell'indirizzo) ---- */
+  (function () {
+    var ind = document.createElement('div'), sy = 0, sx = 0, on = false, dy = 0, pulling = false;
+    ind.id = 'ptr'; ind.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>';
+    document.body.appendChild(ind);
+    function show(h) {
+      var y = Math.min(h, 140) * 0.55 - 52, t = 'translateY(' + y + 'px) rotate(' + Math.min(h, 140) * 2.4 + 'deg)';
+      ind.style.opacity = Math.min(1, h / 90); ind.style.webkitTransform = t; ind.style.transform = t;
+    }
+    function hide() { ind.style.opacity = 0; ind.style.webkitTransform = 'translateY(-60px)'; ind.style.transform = 'translateY(-60px)'; }
+    var opt = false; try { var o = Object.defineProperty({}, 'passive', { get: function () { opt = true; } }); window.addEventListener('t', null, o); } catch (e) {}
+    var NOPULL = '.pad,.pwheel,.sl,.fd,.kn,.ctl,.cvs,.pvmenu,.sx';
+    document.addEventListener('touchstart', function (e) {
+      on = false; pulling = false; dy = 0;
+      if (e.touches.length !== 1) { return; }
+      if (e.target.closest && e.target.closest(NOPULL)) { return; }
+      sy = e.touches[0].clientY; sx = e.touches[0].clientX; on = true;
+    }, opt ? { passive: true } : false);
+    document.addEventListener('touchmove', function (e) {
+      if (!on) { return; }
+      var t = e.touches[0]; dy = t.clientY - sy;
+      if (dy > 14 && dy > Math.abs(t.clientX - sx) * 1.2) { pulling = true; if (e.cancelable) { e.preventDefault(); } show(dy); }
+    }, opt ? { passive: false } : false);
+    document.addEventListener('touchend', function () {
+      if (on && pulling && dy >= 110) { ind.className = 'spin'; show(110); setTimeout(function () { location.reload(); }, 150); }
+      else { hide(); }
+      on = false; pulling = false;
+    }, false);
+    document.addEventListener('touchcancel', function () { on = false; pulling = false; hide(); }, false);
+  })();
+
+  // se il server si e' aggiornato (nuova versione) la pagina si ricarica da sola
+  var panelVer = '';
+  function checkPanelVersion(p) {
+    if (!p || !p.version) { return; }
+    if (!panelVer) { panelVer = p.version; return; }
+    if (p.version !== panelVer) {
+      var last = 0; try { last = parseInt(sessionStorage.getItem('reloadAt'), 10) || 0; } catch (e) {}
+      if (now() - last > 20000) { try { sessionStorage.setItem('reloadAt', String(now())); } catch (e) {} location.reload(); }
+    }
+  }
+
   function poll() {
     api('GET', '/api/state', null, function (err, s) {
       if (err || !s) {
@@ -649,7 +716,7 @@
         lastState = s;
         if (s.version !== cfgVersion) { loadConfig(); }
         else {
-          render(s); applyAudioApps(s.audioApps); applyVolumes(s.volume || {}); renderClaude(s.claude);
+          checkPanelVersion(s.panel); render(s); applyAudioApps(s.audioApps); applyVolumes(s.volume || {}); renderClaude(s.claude);
           if (cfg && s.profile !== autoProfile) {
             autoProfile = s.profile;
             if (pageById(s.profile) && s.profile !== page) { goPage(s.profile); }
