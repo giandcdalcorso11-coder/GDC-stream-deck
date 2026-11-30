@@ -21,6 +21,7 @@ async function loadAll() {
 // pagine di claude.ai che non sono "lavoro": accesso, impostazioni, pagine iniziali
 var IGNORE = ['', 'login', 'logout', 'settings', 'onboarding', 'new', 'recents', 'api', 'download', 'upgrade', 'magic-link', 'verify', 'sso-callback', 'oauth'];
 function kindOf(url) {
+  if (/^https:\/\/claude\.ai\/chat\/.*#page-/.test(url)) { return 'design'; }
   if (/^https:\/\/claude\.ai\/code\/session_/.test(url)) { return 'code'; }
   if (/^https:\/\/claude\.ai\/chat\//.test(url)) { return 'chat'; }
   if (/^https:\/\/claude\.ai\/project\//.test(url)) { return 'project'; }
@@ -41,7 +42,8 @@ async function push() {
       var k = kindOf(t.url || '');
       if (k === 'other') { return; }
       var p = pages[t.id] || {};
-      if (k === 'chat' && p.projName) { k = 'project'; }
+      if (k === 'chat' && p.design) { k = 'design'; }
+      else if (k === 'chat' && p.projName) { k = 'project'; }
       var cur = !!t.active && t.windowId === focused, st = status[t.id] || 'idle';
       if (p.needs) { st = 'needs'; }
       else if (p.working) { st = 'working'; }

@@ -8,6 +8,11 @@
   function isChat() { return /^\/chat\//.test(location.pathname); }
   var IGN = ['', 'login', 'logout', 'settings', 'onboarding', 'new', 'recents', 'api', 'download', 'upgrade', 'magic-link', 'verify', 'sso-callback', 'oauth'];
   function isOtherSection() { return !isCode() && !isChat() && !isProjectPage() && IGN.indexOf((location.pathname.split('/')[1] || '').toLowerCase()) < 0; }
+  // una chat di Claude Design: l'indirizzo ha #page-... oppure ?artifact=... e nella pagina c'e' la tela con le tavole da disegno
+  function isDesign() {
+    if (/#page-/.test(location.hash)) { return true; }
+    return /[?&]artifact=/.test(location.search) && /tavola da disegno|Scegli design system|trasformala in un design|artboard|design system/i.test(bodyText());
+  }
   function isProjectPage() { return /^\/project\//.test(location.pathname); }
   function pageTitle() { return (document.title || '').replace(/\s*[-\u2013|]\s*Claude.*$/, '').trim(); }
   // testo scritto direttamente nell'elemento (ignora le icone e gli altri elementi dentro): "Nome <svg freccia>" -> "Nome"
@@ -188,7 +193,7 @@
     if (isChat()) { loadConv(); }
     try {
       var nm = readName(); markTitle(nm);
-      chrome.runtime.sendMessage({ type: 'page', info: { working: isWorking(), needs: isCode() && isNeeding(), name: nm, group: isCode() ? readGroup(nm) : '', project: isCode() ? readProject() : '', context: isCode() ? readContext() : null, projName: readProjName(), ts: Date.now() } });
+      chrome.runtime.sendMessage({ type: 'page', info: { working: isWorking(), needs: isCode() && isNeeding(), design: isChat() && isDesign(), name: nm, group: isCode() ? readGroup(nm) : '', project: isCode() ? readProject() : '', context: isCode() ? readContext() : null, projName: readProjName(), ts: Date.now() } });
     } catch (e) { clearInterval(timer); clearInterval(utimer); } // estensione ricaricata: questa copia si ferma
   }
 
