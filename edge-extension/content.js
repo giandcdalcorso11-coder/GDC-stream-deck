@@ -23,9 +23,40 @@
   }
   function bodyText() { return (document.body && document.body.innerText) || ''; }
 
+  // tutti i punti dove il sito potrebbe mostrare il contesto: testo, aria-label, title, barre di avanzamento, anelli con tooltip
+  var CTXRE = /(?:contest|context)/i;
+  function ctxSources() {
+    var out = [], els = document.querySelectorAll('[aria-label], [title], [role="progressbar"], [aria-valuenow], [data-tooltip], [data-tip], meter, progress'), i, e, a, v, k, names = ['aria-label', 'title', 'data-tooltip', 'data-tip', 'aria-valuetext'];
+    for (i = 0; i < els.length && out.length < 40; i++) {
+      e = els[i];
+      for (k = 0; k < names.length; k++) {
+        a = e.getAttribute(names[k]);
+        if (a && CTXRE.test(a) && /\d/.test(a)) { out.push({ via: names[k], text: a.slice(0, 120) }); }
+      }
+      if (e.getAttribute('role') === 'progressbar' || e.hasAttribute('aria-valuenow') || /^(METER|PROGRESS)$/.test(e.tagName)) {
+        v = e.getAttribute('aria-valuenow') || e.value;
+        var lab = (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('aria-labelledby') ? (document.getElementById(e.getAttribute('aria-labelledby')) || {}).textContent : '') + ' ' + ((e.parentElement && e.parentElement.innerText) || '').slice(0, 80);
+        if (v != null && v !== '' && CTXRE.test(lab)) { out.push({ via: 'progress', text: String(v) + ' | ' + lab.trim().slice(0, 100), value: parseFloat(v), max: parseFloat(e.getAttribute('aria-valuemax') || e.max || 100) }); }
+      }
+    }
+    return out;
+  }
   function readContext() {
-    var m = /(?:Contesto|Context)[^\d%]{0,12}(\d{1,3})\s*%/i.exec(bodyText());
-    return m ? parseInt(m[1], 10) : null;
+    var t = bodyText(), m;
+    // 1) "Contesto 42%" / "Context: 42%"
+    m = /(?:Contesto|Context)[^\d%]{0,12}(\d{1,3})\s*%/i.exec(t);
+    if (m) { return parseInt(m[1], 10); }
+    // 2) "42% del contesto" / "42% of context" / "42% context used" / "contesto usato: 42%"
+    m = /(\d{1,3})\s*%\s*(?:del\s+|of\s+(?:the\s+)?)?(?:contesto|context)/i.exec(t) || /(?:contesto|context)[^\n]{0,40}?(\d{1,3})\s*%/i.exec(t);
+    if (m) { return parseInt(m[1], 10); }
+    // 3) attributi / barre di avanzamento
+    var src = ctxSources(), i, p;
+    for (i = 0; i < src.length; i++) {
+      if (src[i].value != null && !isNaN(src[i].value)) { return Math.max(0, Math.min(100, Math.round(src[i].value * 100 / (src[i].max || 100)))); }
+      p = /(\d{1,3})\s*%/.exec(src[i].text);
+      if (p) { return parseInt(p[1], 10); }
+    }
+    return null;
   }
 
   // nome della sessione: il primo testo "foglia" nella barra in alto dell'area principale
@@ -244,7 +275,7 @@
     var t = bodyText(), i = t.search(/Contesto|Context/i);
     var st = isWorking();
     reply({ url: location.pathname, projName: readProjName(), conv: convInfo, name: readName(), group: readGroup(readName()), project: readProject(), context: readContext(),
-      header: headerCandidates().slice(0, 12), nearContext: i > -1 ? t.slice(Math.max(0, i - 20), i + 60) : '(parola "Contesto" non trovata)',
+      header: headerCandidates().slice(0, 12), nearContext: i > -1 ? t.slice(Math.max(0, i - 20), i + 60) : '(parola "Contesto" non trovata)', ctxSources: ctxSources(), pctNear: (function () { var r = [], re = /[^\n]{0,30}\d{1,3}\s*%[^\n]{0,30}/g, x; while ((x = re.exec(t)) && r.length < 12) { r.push(x[0].trim()); } return r; })(),
       usageDom: scrapeUsage(), working: st, needs: isNeeding(), ask: askInfo(), headerAll: headerCandidates().slice(0, 20) });
   });
 
