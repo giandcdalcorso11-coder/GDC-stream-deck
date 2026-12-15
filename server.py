@@ -767,6 +767,27 @@ def jog_keys(key, n):
             time.sleep(0.004)
 
 
+def jog_wheel(mod, notches):
+    """Rotella del mouse con Ctrl o Alt premuto (ghiere di DaVinci): notches positivo = rotella in su."""
+    if mod not in ("ctrl", "alt"):
+        raise ValueError("modificatore non consentito")
+    notches = max(-40, min(40, int(notches)))
+    if not notches:
+        return
+    with JOG_LOCK:
+        if not IS_WIN:
+            log("[simulato] rotella", mod, notches)
+            return
+        code = VK[mod]
+        user32.keybd_event(code, 0, 0, 0)
+        time.sleep(0.01)
+        for _ in range(abs(notches)):
+            mouse_event(0x0800, 0, 0, 120 if notches > 0 else -120)
+            time.sleep(0.004)
+        time.sleep(0.01)
+        user32.keybd_event(code, 0, 2, 0)
+
+
 SEQ_LOCK = threading.Lock()
 
 
@@ -1274,7 +1295,10 @@ class Handler(BaseHTTPRequestHandler):
                                 "tabId": int(body.get("tabId")), "windowId": int(body.get("windowId"))}]
                     CCOND.notify_all()
             elif u.path == "/api/keys":
-                jog_keys(str(body.get("key", "")), body.get("n", 1))
+                if body.get("mod"):
+                    jog_wheel(str(body.get("mod")), body.get("n", 0))
+                else:
+                    jog_keys(str(body.get("key", "")), body.get("n", 1))
             elif u.path == "/api/pad":
                 pad_action(body)
             elif u.path == "/api/wheel":

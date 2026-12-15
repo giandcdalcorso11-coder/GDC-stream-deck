@@ -172,13 +172,13 @@
       ],
       "buttons": [
         {
-          "id": "dv-play",
-          "label": "Play / Pausa",
-          "icon": "play",
-          "cat": "audio",
+          "id": "dv-select",
+          "label": "Seleziona",
+          "icon": "dvselect",
+          "cat": "sys",
           "action": {
             "type": "hotkey",
-            "keys": "space"
+            "keys": "a"
           }
         },
         {
@@ -200,6 +200,42 @@
             "type": "hotkey",
             "keys": "t"
           }
+        },
+        {
+          "id": "dv-prev",
+          "label": "Fotogramma indietro",
+          "icon": "left",
+          "cat": "sys",
+          "pos": "bottom",
+          "flex": 1,
+          "action": {
+            "type": "hotkey",
+            "keys": "left"
+          }
+        },
+        {
+          "id": "dv-play",
+          "label": "Play / Pausa",
+          "icon": "play",
+          "cat": "audio",
+          "pos": "bottom",
+          "flex": 2,
+          "action": {
+            "type": "hotkey",
+            "keys": "space"
+          }
+        },
+        {
+          "id": "dv-next",
+          "label": "Fotogramma avanti",
+          "icon": "right",
+          "cat": "sys",
+          "pos": "bottom",
+          "flex": 1,
+          "action": {
+            "type": "hotkey",
+            "keys": "right"
+          }
         }
       ],
       "icon": "blade",
@@ -208,18 +244,20 @@
         {
           "id": "timeline",
           "label": "Timeline",
-          "hint": "ruota per spostarti avanti e indietro",
-          "step": 8,
-          "cw": "right",
-          "ccw": "left"
+          "hint": "ruota per scorrere la timeline (Ctrl + rotella)",
+          "step": 12,
+          "mod": "ctrl",
+          "cw": -1,
+          "ccw": 1
         },
         {
           "id": "zoom",
           "label": "Zoom",
-          "hint": "ruota per allungare o accorciare",
-          "step": 22,
-          "cw": "ctrl+equal",
-          "ccw": "ctrl+minus"
+          "hint": "ruota per ingrandire o ridurre (Alt + rotella)",
+          "step": 20,
+          "mod": "alt",
+          "cw": 1,
+          "ccw": -1
         }
       ]
     },

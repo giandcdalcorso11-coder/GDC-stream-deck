@@ -320,9 +320,9 @@
   }
   /* ---- ghiere infinite (DaVinci Resolve): ogni scatto di rotazione manda un tasto al computer ---- */
   var jogBusy = false;
-  function jogSend(key, n) {
+  function jogSend(body) {
     jogBusy = true;
-    api('POST', '/api/keys', { key: key, n: n }, function () { jogBusy = false; });
+    api('POST', '/api/keys', body, function () { jogBusy = false; });
   }
   function jogDial(d) {
     var box = el('div', 'jog'), NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), D = 260, c = D / 2, i, ticks = '';
@@ -339,9 +339,10 @@
     function flush() {
       var n = Math.floor(Math.abs(acc) / d.step);
       if (!n || jogBusy) { return; }
-      var key = acc > 0 ? d.cw : d.ccw;
+      var dir = acc > 0 ? d.cw : d.ccw;
       acc += acc > 0 ? -n * d.step : n * d.step;
-      jogSend(key, Math.min(n, 12));
+      n = Math.min(n, 12);
+      jogSend(d.mod ? { mod: d.mod, n: dir * n } : { key: dir, n: n });
     }
     drag(face, function (p) { prev = ang(p); acc = 0; box.className = 'jog on'; timer = setInterval(flush, 45); }, function (p) {
       var cur = ang(p);
@@ -354,10 +355,13 @@
   }
   // pagina con i pulsanti in alto e due ghiere sotto
   function dialsShell(page) {
-    var pv = el('div', 'pv'), top = el('div', 'dvt'), row = el('div', 'dvd');
-    page.buttons.forEach(function (b) { var w = el('div', 'pvb'); w.appendChild(keyButton(b, '')); top.appendChild(w); });
+    var pv = el('div', 'pv'), top = el('div', 'dvt'), row = el('div', 'dvd'), bot = el('div', 'dvt dvb');
+    page.buttons.forEach(function (b) {
+      var w = el('div', 'pvb'), f = b.flex || 1; w.appendChild(keyButton(b, ''));
+      if (b.pos === 'bottom') { w.style.webkitFlex = f; w.style.flex = f; bot.appendChild(w); } else { top.appendChild(w); }
+    });
     (page.dials || []).forEach(function (d) { row.appendChild(jogDial(d)); });
-    pv.appendChild(top); pv.appendChild(row);
+    pv.appendChild(top); pv.appendChild(row); pv.appendChild(bot);
     return pv;
   }
   function padsShell(page) {

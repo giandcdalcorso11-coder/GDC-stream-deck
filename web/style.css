@@ -273,10 +273,13 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .dvt { display: flex; -webkit-flex: none; flex: none; height: 110px; }
 .dvt .pvb + .pvb { margin-left: 14px; }
 .dvt .key { font-size: 16px; }
+.dvb { margin-top: 14px; height: 96px; }
+.dvb .pvb { width: auto; }
+.dvb .key svg.i { width: 30px; height: 30px; margin-bottom: 6px; }
 .dvd { display: flex; -webkit-flex: 1; flex: 1; min-height: 0; margin-top: 14px; }
 .jog { -webkit-flex: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; touch-action: none; }
 .jog + .jog { margin-left: 14px; }
-.jogface { width: 36vmin; height: 36vmin; border-radius: 50%; background: var(--key); position: relative; -webkit-flex: none; flex: none; touch-action: none; }
+.jogface { width: 29vmin; height: 29vmin; border-radius: 50%; background: var(--key); position: relative; -webkit-flex: none; flex: none; touch-action: none; }
 .jogsvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; }
 .jogsvg .jt line { stroke: var(--muted); stroke-linecap: round; opacity: .85; }
 .jogsvg .jd { fill: var(--accent); }
