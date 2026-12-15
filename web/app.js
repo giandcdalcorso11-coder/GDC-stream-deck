@@ -318,6 +318,48 @@
     top.appendChild(l); top.appendChild(r); pv.appendChild(top); pv.appendChild(grid);
     return pv;
   }
+  /* ---- ghiere infinite (DaVinci Resolve): ogni scatto di rotazione manda un tasto al computer ---- */
+  var jogBusy = false;
+  function jogSend(key, n) {
+    jogBusy = true;
+    api('POST', '/api/keys', { key: key, n: n }, function () { jogBusy = false; });
+  }
+  function jogDial(d) {
+    var box = el('div', 'jog'), NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), D = 260, c = D / 2, i, ticks = '';
+    for (i = 0; i < 36; i++) {
+      var an = i * 10 * Math.PI / 180, big = i % 3 === 0, r0 = 118 - (big ? 14 : 8), r1 = 118;
+      ticks += '<line x1="' + (c + r0 * Math.cos(an)) + '" y1="' + (c + r0 * Math.sin(an)) + '" x2="' + (c + r1 * Math.cos(an)) + '" y2="' + (c + r1 * Math.sin(an)) + '" stroke-width="' + (big ? 3 : 2) + '"/>';
+    }
+    svg.setAttribute('viewBox', '0 0 ' + D + ' ' + D); svg.setAttribute('class', 'jogsvg');
+    svg.innerHTML = '<circle class="jr" cx="' + c + '" cy="' + c + '" r="122"/><g class="jt" id="jt-' + d.id + '">' + ticks + '<circle class="jd" cx="' + c + '" cy="' + (c - 84) + '" r="9"/></g><circle class="jc" cx="' + c + '" cy="' + c + '" r="62"/>';
+    var g = svg.querySelector('.jt'), lab = el('div', 'jl'), hint = el('div', 'jh', ''), rot = 0, prev = null, acc = 0, timer = null, dir = 0;
+    lab.appendChild(document.createTextNode(d.label)); hint.appendChild(document.createTextNode(d.hint || ''));
+    box.appendChild(svg); box.appendChild(lab); box.appendChild(hint);
+    function ang(p) { var r = svg.getBoundingClientRect(); return { a: Math.atan2(p.y - (r.top + r.height / 2), p.x - (r.left + r.width / 2)) * 180 / Math.PI, d: Math.sqrt(Math.pow(p.x - (r.left + r.width / 2), 2) + Math.pow(p.y - (r.top + r.height / 2), 2)) / r.width }; }
+    function flush() {
+      var n = Math.floor(Math.abs(acc) / d.step);
+      if (!n || jogBusy) { return; }
+      var key = acc > 0 ? d.cw : d.ccw;
+      acc += acc > 0 ? -n * d.step : n * d.step;
+      jogSend(key, Math.min(n, 12));
+    }
+    drag(svg, function (p) { prev = ang(p); acc = 0; box.className = 'jog on'; timer = setInterval(flush, 45); }, function (p) {
+      var cur = ang(p);
+      if (cur.d < 0.1 || prev.d < 0.1) { prev = cur; return; }
+      var dl = cur.a - prev.a; if (dl > 180) { dl -= 360; } if (dl < -180) { dl += 360; }
+      prev = cur; rot += dl; acc += dl;
+      g.setAttribute('transform', 'rotate(' + rot.toFixed(1) + ' ' + c + ' ' + c + ')');
+    }, function () { clearInterval(timer); timer = null; acc = 0; box.className = 'jog'; });
+    return box;
+  }
+  // pagina con i pulsanti in alto e due ghiere sotto
+  function dialsShell(page) {
+    var pv = el('div', 'pv'), top = el('div', 'dvt'), row = el('div', 'dvd');
+    page.buttons.forEach(function (b) { var w = el('div', 'pvb'); w.appendChild(keyButton(b, '')); top.appendChild(w); });
+    (page.dials || []).forEach(function (d) { row.appendChild(jogDial(d)); });
+    pv.appendChild(top); pv.appendChild(row);
+    return pv;
+  }
   function padsShell(page) {
     var pv = el('div', 'pv'), top = el('div', 'pvt'), mid = el('div', 'pvm');
     var l = el('div', 'pvs'), r = el('div', 'pvs'), i;
@@ -475,6 +517,8 @@
       deck.appendChild(gridShell(cur));
     } else if (cur && cur.view === 'topgrid') {
       deck.appendChild(topGridShell(cur));
+    } else if (cur && cur.view === 'dials') {
+      deck.appendChild(dialsShell(cur));
     } else if (cur && cur.view === 'pads') {
       deck.appendChild(padsShell(cur));
     } else if (cur && cur.view === 'claude') {
@@ -675,7 +719,7 @@
     }
     function hide() { ind.style.opacity = 0; ind.style.webkitTransform = 'translateY(-60px)'; ind.style.transform = 'translateY(-60px)'; }
     var opt = false; try { var o = Object.defineProperty({}, 'passive', { get: function () { opt = true; } }); window.addEventListener('t', null, o); } catch (e) {}
-    var NOPULL = '.pad,.pwheel,.sl,.fd,.kn,.ctl,.cvs,.pvmenu,.sx';
+    var NOPULL = '.pad,.pwheel,.jog,.sl,.fd,.kn,.ctl,.cvs,.pvmenu,.sx';
     document.addEventListener('touchstart', function (e) {
       on = false; pulling = false; dy = 0;
       if (e.touches.length !== 1) { return; }

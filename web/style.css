@@ -268,6 +268,22 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .pwheel .phint { top: 26px; }
 .pwheel .phint b { display: inline; margin-right: 8px; }
 
+/* ===== pagina con ghiere (DaVinci) ===== */
+.dvt { display: flex; -webkit-flex: none; flex: none; height: 110px; }
+.dvt .pvb + .pvb { margin-left: 14px; }
+.dvt .key { font-size: 16px; }
+.dvd { display: flex; -webkit-flex: 1; flex: 1; min-height: 0; margin-top: 14px; }
+.jog { -webkit-flex: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; touch-action: none; }
+.jog + .jog { margin-left: 14px; }
+.jogsvg { width: 100%; max-width: 300px; max-height: 100%; -webkit-flex: 1; flex: 1; min-height: 0; touch-action: none; }
+.jogsvg .jr { fill: var(--key); stroke: rgba(128,128,128,.45); stroke-width: 2; }
+.jogsvg .jt line { stroke: rgba(128,128,128,.7); stroke-linecap: round; }
+.jogsvg .jd { fill: var(--accent); }
+.jogsvg .jc { fill: none; stroke: rgba(128,128,128,.35); stroke-width: 2; }
+.jog.on .jogsvg .jr { stroke: var(--accent); stroke-width: 4; }
+.jl { font-size: 20px; font-weight: 700; margin-top: 6px; -webkit-flex: none; flex: none; }
+.jh { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; -webkit-flex: none; flex: none; }
+
 /* tira verso il basso per ricaricare */
 #ptr { position: fixed; left: 50%; top: 0; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: rgba(255,255,255,.92); color: #222; display: flex; align-items: center; justify-content: center; z-index: 8; pointer-events: none; opacity: 0; -webkit-transform: translateY(-60px); transform: translateY(-60px); box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 #ptr svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

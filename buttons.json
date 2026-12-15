@@ -182,77 +182,46 @@
           }
         },
         {
-          "id": "dv-cut",
-          "label": "Taglia",
+          "id": "dv-blade",
+          "label": "Lametta",
           "icon": "blade",
           "cat": "work",
           "action": {
             "type": "hotkey",
-            "keys": "ctrl+backslash"
+            "keys": "b"
           }
         },
         {
-          "id": "dv-undo",
-          "label": "Annulla",
-          "icon": "undo",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "ctrl+z"
-          }
-        },
-        {
-          "id": "dv-save",
-          "label": "Salva",
-          "icon": "save",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "ctrl+s"
-          }
-        },
-        {
-          "id": "dv-in",
-          "label": "Segna IN",
-          "icon": "markin",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "i"
-          }
-        },
-        {
-          "id": "dv-out",
-          "label": "Segna OUT",
-          "icon": "markout",
-          "cat": "sys",
-          "action": {
-            "type": "hotkey",
-            "keys": "o"
-          }
-        },
-        {
-          "id": "dv-mark",
-          "label": "Marker",
-          "icon": "flag",
+          "id": "dv-trim",
+          "label": "Ritaglio",
+          "icon": "crop",
           "cat": "work",
           "action": {
             "type": "hotkey",
-            "keys": "m"
-          }
-        },
-        {
-          "id": "dv-del",
-          "label": "Elimina",
-          "icon": "trash",
-          "cat": "danger",
-          "action": {
-            "type": "hotkey",
-            "keys": "delete"
+            "keys": "t"
           }
         }
       ],
-      "icon": "blade"
+      "icon": "blade",
+      "view": "dials",
+      "dials": [
+        {
+          "id": "timeline",
+          "label": "Timeline",
+          "hint": "ruota per spostarti avanti e indietro",
+          "step": 8,
+          "cw": "right",
+          "ccw": "left"
+        },
+        {
+          "id": "zoom",
+          "label": "Zoom",
+          "hint": "ruota per allungare o accorciare",
+          "step": 22,
+          "cw": "ctrl+equal",
+          "ccw": "ctrl+minus"
+        }
+      ]
     },
     {
       "id": "bambu",

@@ -723,7 +723,7 @@ VK = {"ctrl": 0x11, "control": 0x11, "shift": 0x10, "alt": 0x12, "win": 0x5B, "e
       "escape": 0x1B, "space": 0x20, "tab": 0x09, "backspace": 0x08, "delete": 0x2E, "del": 0x2E,
       "up": 0x26, "down": 0x28, "left": 0x25, "right": 0x27, "home": 0x24, "end": 0x23,
       "pageup": 0x21, "pagedown": 0x22, "printscreen": 0x2C, "insert": 0x2D, "backslash": 0xDC,
-      "playpause": 0xB3, "next": 0xB0, "prev": 0xB1, "stop": 0xB2,
+      "equal": 0xBB, "minus": 0xBD, "playpause": 0xB3, "next": 0xB0, "prev": 0xB1, "stop": 0xB2,
       "mute": 0xAD, "voldown": 0xAE, "volup": 0xAF}
 EXTENDED = {0xB0, 0xB1, 0xB2, 0xB3, 0xAD, 0xAE, 0xAF, 0x26, 0x28, 0x25, 0x27, 0x24, 0x23, 0x21, 0x22, 0x2E, 0x2D}
 MEDIA = {"playpause", "next", "prev", "stop", "mute", "voldown", "volup"}
@@ -750,6 +750,21 @@ def send_keys(combo):
         time.sleep(0.01)
     for c in reversed(codes):
         user32.keybd_event(c, 0, (1 if c in EXTENDED else 0) | 2, 0)
+
+
+JOG_KEYS = {"left", "right", "shift+left", "shift+right", "ctrl+equal", "ctrl+minus", "up", "down"}
+JOG_LOCK = threading.Lock()
+
+
+def jog_keys(key, n):
+    """Ripete un tasto n volte (ghiere di DaVinci): solo combinazioni della lista JOG_KEYS."""
+    if key not in JOG_KEYS:
+        raise ValueError("tasto non consentito")
+    n = max(1, min(40, int(n)))
+    with JOG_LOCK:
+        for _ in range(n):
+            send_keys(key)
+            time.sleep(0.004)
 
 
 SEQ_LOCK = threading.Lock()
@@ -1186,6 +1201,7 @@ class Handler(BaseHTTPRequestHandler):
                     "volumeApps": [{"id": a["id"], "label": a.get("label", a["id"])} for a in data["volumeApps"]],
                     "desktop": [public_button(b) for b in data["desktop"]],
                     "pages": [{"id": p.get("id"), "name": p.get("name", ""), "view": p.get("view", ""), "icon": p.get("icon", ""),
+                               "dials": p.get("dials", []),
                                "buttons": [public_button(b) for b in p.get("buttons", [])]} for p in data["pages"]]})
             if u.path == "/api/state":
                 cl = dict(CLAUDE)
@@ -1257,6 +1273,8 @@ class Handler(BaseHTTPRequestHandler):
                     CMDS[:] = [{"id": CMD_SEQ[0], "ts": time.time(), "type": "focus",   # conta solo l'ultimo tocco
                                 "tabId": int(body.get("tabId")), "windowId": int(body.get("windowId"))}]
                     CCOND.notify_all()
+            elif u.path == "/api/keys":
+                jog_keys(str(body.get("key", "")), body.get("n", 1))
             elif u.path == "/api/pad":
                 pad_action(body)
             elif u.path == "/api/wheel":
