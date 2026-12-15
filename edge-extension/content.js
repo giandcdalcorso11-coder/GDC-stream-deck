@@ -154,21 +154,31 @@
   }
 
   // gruppo = intestazione della barra laterale sopra la riga della sessione (testo piu' piccolo delle righe)
-  function readGroup(name) {
-    if (!name || window.innerWidth <= 900) { return ''; }
-    var els = document.querySelectorAll('div, span, a, button, p'), rows = [], i, target = -1;
+  // righe della barra laterale (testo, posizione, corpo del carattere, se e' un'intestazione apribile/richiudibile)
+  function sideRows() {
+    var els = document.querySelectorAll('div, span, a, button, p'), rows = [], i;
     for (i = 0; i < els.length; i++) {
       var e = els[i];
       var t = ownText(e);
       if (t.length < 2 || t.length > 60) { continue; }
       var r = e.getBoundingClientRect();
       if (r.width === 0 || r.height === 0 || r.left > 260 || r.top < 90) { continue; }
-      rows.push({ text: t, top: r.top, fs: parseFloat(getComputedStyle(e).fontSize) || 0 });
+      rows.push({ text: t, top: r.top, fs: parseFloat(getComputedStyle(e).fontSize) || 0, exp: !!(e.closest && e.closest('[aria-expanded]')) });
     }
     rows.sort(function (a, b) { return a.top - b.top; });
+    return rows;
+  }
+  function readGroup(name) {
+    if (!name || window.innerWidth <= 900) { return ''; }
+    var rows = sideRows(), i, target = -1;
     for (i = 0; i < rows.length; i++) { if (rows[i].text === name) { target = i; break; } }
     if (target < 0) { return ''; }
-    for (i = target - 1; i >= 0; i--) { if (rows[i].fs > 0 && rows[i].fs < rows[target].fs - 0.4) { return rows[i].text; } }
+    // 1) l'intestazione del gruppo: la riga piu' vicina sopra, con carattere piu' piccolo e con la freccetta per aprire/chiudere
+    for (i = target - 1; i >= 0; i--) { if (rows[i].exp && rows[i].fs > 0 && rows[i].fs < rows[target].fs - 0.4) { return rows[i].text; } }
+    // 2) altrimenti la riga piu' vicina con carattere piu' piccolo, ignorando numeri e sigle di una o due lettere (contatori, etichette)
+    for (i = target - 1; i >= 0; i--) {
+      if (rows[i].fs > 0 && rows[i].fs < rows[target].fs - 0.4 && rows[i].text.length > 2 && !/^[\d\s.,+\-\u2212%]+$/.test(rows[i].text)) { return rows[i].text; }
+    }
     return '';
   }
 
@@ -275,7 +285,7 @@
     var t = bodyText(), i = t.search(/Contesto|Context/i);
     var st = isWorking();
     reply({ url: location.pathname, projName: readProjName(), conv: convInfo, name: readName(), group: readGroup(readName()), project: readProject(), context: readContext(),
-      header: headerCandidates().slice(0, 12), nearContext: i > -1 ? t.slice(Math.max(0, i - 20), i + 60) : '(parola "Contesto" non trovata)', ctxSources: ctxSources(), pctNear: (function () { var r = [], re = /[^\n]{0,30}\d{1,3}\s*%[^\n]{0,30}/g, x; while ((x = re.exec(t)) && r.length < 12) { r.push(x[0].trim()); } return r; })(),
+      header: headerCandidates().slice(0, 12), nearContext: i > -1 ? t.slice(Math.max(0, i - 20), i + 60) : '(parola "Contesto" non trovata)', ctxSources: ctxSources(), sideNear: (function () { var rs = sideRows(), n = readName(), k, o = []; for (k = 0; k < rs.length; k++) { if (rs[k].text === n) { return rs.slice(Math.max(0, k - 8), k + 2).map(function (x) { return x.text + ' | ' + x.fs + 'px | ' + (x.exp ? 'apribile' : '-'); }); } } return rs.slice(0, 10).map(function (x) { return x.text + ' | ' + x.fs + 'px | ' + (x.exp ? 'apribile' : '-'); }); })(), pctNear: (function () { var r = [], re = /[^\n]{0,30}\d{1,3}\s*%[^\n]{0,30}/g, x; while ((x = re.exec(t)) && r.length < 12) { r.push(x[0].trim()); } return r; })(),
       usageDom: scrapeUsage(), working: st, needs: isNeeding(), ask: askInfo(), headerAll: headerCandidates().slice(0, 20) });
   });
 
