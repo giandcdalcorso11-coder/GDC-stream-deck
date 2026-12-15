@@ -151,12 +151,12 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 @keyframes shk { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
 /* neon */
-.t-neon .card, .t-neon .key, .t-neon .tb, .t-neon .tab, .t-neon .panel { border: 1px solid rgba(0,240,255,.45); box-shadow: 0 0 14px rgba(0,240,255,.12) inset, 0 0 10px rgba(0,240,255,.15); }
+.t-neon .card, .t-neon .jogface, .t-neon .key, .t-neon .tb, .t-neon .tab, .t-neon .panel { border: 1px solid rgba(0,240,255,.45); box-shadow: 0 0 14px rgba(0,240,255,.12) inset, 0 0 10px rgba(0,240,255,.15); }
 .t-neon .tab.on { background: rgba(0,240,255,.18); color: #00f0ff; box-shadow: 0 0 12px rgba(0,240,255,.5); }
 .t-neon .tb.big { background: #00f0ff; }
 .t-neon .key svg { -webkit-filter: drop-shadow(0 0 6px currentColor); filter: drop-shadow(0 0 6px currentColor); }
 /* apple: liquid glass */
-.t-apple .card, .t-apple .key, .t-apple .tb, .t-apple .tab, .t-apple .panel { -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); border: 1px solid rgba(255,255,255,.35); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.65), inset 0 -1px 0 rgba(255,255,255,.12), inset 0 0 22px rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.30); }
+.t-apple .card, .t-apple .jogface, .t-apple .key, .t-apple .tb, .t-apple .tab, .t-apple .panel { -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); border: 1px solid rgba(255,255,255,.35); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.65), inset 0 -1px 0 rgba(255,255,255,.12), inset 0 0 22px rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.30); }
 .t-apple .tb.big { background: rgba(255,255,255,.88); }
 .t-apple #art { background: linear-gradient(135deg, rgba(255,255,255,.7), rgba(255,255,255,.2)); }
 .t-apple .key { font-weight: 500; }
@@ -176,6 +176,7 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .t-dj .lbl { color: #9a9da6; font-size: 11px; } .t-dj .lbl b { color: #ff9d00; }
 .t-dj .tab { background: linear-gradient(#2a2b2f,#18191b); border: 1px solid #000; box-shadow: inset 0 1px 0 #44464c; color: #aeb2bb; font-size: 12px; }
 .t-dj .tab.on { background: linear-gradient(#ffb23a,#e08400); color: #000; }
+.t-dj .jogface { border: 1px solid #000; box-shadow: inset 0 1px 0 #4a4c53, 0 2px 0 #000; }
 .t-dj .key { flex-direction: column-reverse; border: 1px solid #000; box-shadow: inset 0 1px 0 #4a4c53, 0 2px 0 #000; font-size: 12px; color: #aeb2bb; }
 .t-dj .key svg.i { color: #d8dbe2 !important; width: 36px; height: 36px; margin: 12px 0 0; }
 .t-dj .key.sm svg.i { width: 26px; height: 26px; margin-top: 6px; }
@@ -275,12 +276,12 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .dvd { display: flex; -webkit-flex: 1; flex: 1; min-height: 0; margin-top: 14px; }
 .jog { -webkit-flex: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; touch-action: none; }
 .jog + .jog { margin-left: 14px; }
-.jogsvg { width: 100%; max-width: 300px; max-height: 100%; -webkit-flex: 1; flex: 1; min-height: 0; touch-action: none; }
-.jogsvg .jr { fill: var(--key); stroke: rgba(128,128,128,.45); stroke-width: 2; }
-.jogsvg .jt line { stroke: rgba(128,128,128,.7); stroke-linecap: round; }
+.jogface { width: 36vmin; height: 36vmin; border-radius: 50%; background: var(--key); position: relative; -webkit-flex: none; flex: none; touch-action: none; }
+.jogsvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; }
+.jogsvg .jt line { stroke: var(--muted); stroke-linecap: round; opacity: .85; }
 .jogsvg .jd { fill: var(--accent); }
-.jogsvg .jc { fill: none; stroke: rgba(128,128,128,.35); stroke-width: 2; }
-.jog.on .jogsvg .jr { stroke: var(--accent); stroke-width: 4; }
+.jogsvg .jc { fill: none; stroke: var(--muted); stroke-width: 1.5; opacity: .45; }
+.jog.on .jogface { box-shadow: 0 0 0 3px var(--accent); }
 .jl { font-size: 20px; font-weight: 700; margin-top: 6px; -webkit-flex: none; flex: none; }
 .jh { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; -webkit-flex: none; flex: none; }
 

@@ -331,11 +331,11 @@
       ticks += '<line x1="' + (c + r0 * Math.cos(an)) + '" y1="' + (c + r0 * Math.sin(an)) + '" x2="' + (c + r1 * Math.cos(an)) + '" y2="' + (c + r1 * Math.sin(an)) + '" stroke-width="' + (big ? 3 : 2) + '"/>';
     }
     svg.setAttribute('viewBox', '0 0 ' + D + ' ' + D); svg.setAttribute('class', 'jogsvg');
-    svg.innerHTML = '<circle class="jr" cx="' + c + '" cy="' + c + '" r="122"/><g class="jt" id="jt-' + d.id + '">' + ticks + '<circle class="jd" cx="' + c + '" cy="' + (c - 84) + '" r="9"/></g><circle class="jc" cx="' + c + '" cy="' + c + '" r="62"/>';
+    svg.innerHTML = '<g class="jt" id="jt-' + d.id + '">' + ticks + '<circle class="jd" cx="' + c + '" cy="' + (c - 84) + '" r="9"/></g><circle class="jc" cx="' + c + '" cy="' + c + '" r="62"/>';
     var g = svg.querySelector('.jt'), lab = el('div', 'jl'), hint = el('div', 'jh', ''), rot = 0, prev = null, acc = 0, timer = null, dir = 0;
     lab.appendChild(document.createTextNode(d.label)); hint.appendChild(document.createTextNode(d.hint || ''));
-    box.appendChild(svg); box.appendChild(lab); box.appendChild(hint);
-    function ang(p) { var r = svg.getBoundingClientRect(); return { a: Math.atan2(p.y - (r.top + r.height / 2), p.x - (r.left + r.width / 2)) * 180 / Math.PI, d: Math.sqrt(Math.pow(p.x - (r.left + r.width / 2), 2) + Math.pow(p.y - (r.top + r.height / 2), 2)) / r.width }; }
+    var face = el('div', 'jogface'); face.appendChild(svg); box.appendChild(face); box.appendChild(lab); box.appendChild(hint);
+    function ang(p) { var r = face.getBoundingClientRect(); return { a: Math.atan2(p.y - (r.top + r.height / 2), p.x - (r.left + r.width / 2)) * 180 / Math.PI, d: Math.sqrt(Math.pow(p.x - (r.left + r.width / 2), 2) + Math.pow(p.y - (r.top + r.height / 2), 2)) / r.width }; }
     function flush() {
       var n = Math.floor(Math.abs(acc) / d.step);
       if (!n || jogBusy) { return; }
@@ -343,7 +343,7 @@
       acc += acc > 0 ? -n * d.step : n * d.step;
       jogSend(key, Math.min(n, 12));
     }
-    drag(svg, function (p) { prev = ang(p); acc = 0; box.className = 'jog on'; timer = setInterval(flush, 45); }, function (p) {
+    drag(face, function (p) { prev = ang(p); acc = 0; box.className = 'jog on'; timer = setInterval(flush, 45); }, function (p) {
       var cur = ang(p);
       if (cur.d < 0.1 || prev.d < 0.1) { prev = cur; return; }
       var dl = cur.a - prev.a; if (dl > 180) { dl -= 360; } if (dl < -180) { dl += 360; }

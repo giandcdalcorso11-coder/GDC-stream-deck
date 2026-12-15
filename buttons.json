@@ -184,7 +184,7 @@
         {
           "id": "dv-blade",
           "label": "Lametta",
-          "icon": "blade",
+          "icon": "dvblade",
           "cat": "work",
           "action": {
             "type": "hotkey",
@@ -194,7 +194,7 @@
         {
           "id": "dv-trim",
           "label": "Ritaglio",
-          "icon": "crop",
+          "icon": "dvtrim",
           "cat": "work",
           "action": {
             "type": "hotkey",
