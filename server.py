@@ -1338,6 +1338,95 @@ def local_ip():
         return "IP-DEL-PC"
 
 
+def _copy_text(text):
+    try:
+        subprocess.run(["clip"], input=text.encode("utf-8"), creationflags=0x08000000, timeout=5)
+    except Exception as e:
+        log("copia negli appunti non riuscita:", e)
+
+
+def _stop_server(restart):
+    RESTART[0] = restart
+    if SRV[0]:
+        threading.Thread(target=SRV[0].shutdown, daemon=True).start()
+
+
+def start_tray(url):
+    """Icona vicino all'orologio (solo Windows, serve pystray + Pillow: se mancano il server parte lo stesso, senza icona)."""
+    if not IS_WIN or os.environ.get("PANEL_DEMO"):
+        return
+    try:
+        import pystray
+        from PIL import Image, ImageDraw
+    except Exception as e:
+        marker = os.path.join(BASE, ".tray_pip_tried")
+        if os.path.exists(marker):
+            log("icona nell'area di notifica non attiva (manca pystray/Pillow):", e)
+            return
+        # primo avvio senza i componenti: li installa da solo (una volta sola) e riprova
+        try:
+            open(marker, "w").close()
+            log("installo pystray e Pillow per l'icona nell'area di notifica...")
+            exe = sys.executable
+            if exe.lower().endswith("pythonw.exe") and os.path.exists(exe[:-5] + ".exe"):
+                exe = exe[:-5] + ".exe"
+            r = subprocess.run([exe, "-m", "pip", "install", "--user", "--quiet", "pystray", "Pillow"],
+                               capture_output=True, creationflags=0x08000000, timeout=240)
+            if r.returncode != 0:
+                log("installazione non riuscita:", (r.stderr or b"").decode("utf-8", "replace")[-300:])
+                return
+            import importlib
+            importlib.invalidate_caches()
+            import pystray
+            from PIL import Image, ImageDraw
+        except Exception as e2:
+            log("icona nell'area di notifica non attiva:", e2)
+            return
+
+    def image():
+        im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle((3, 3, 61, 61), radius=14, fill=(0, 120, 212, 255))
+        for gx in (14, 34):
+            for gy in (14, 34):
+                d.rounded_rectangle((gx, gy, gx + 16, gy + 16), radius=4, fill=(255, 255, 255, 235))
+        return im
+
+    def open_panel(icon=None, item=None):
+        os.startfile(url.replace("0.0.0.0", "localhost"))
+
+    def copy_url(icon=None, item=None):
+        _copy_text(url)
+        try:
+            icon.notify("Indirizzo copiato:\n" + url, "GDC Stream Deck")
+        except Exception:
+            pass
+
+    def show_log(icon=None, item=None):
+        lp = os.path.join(BASE, "server.log")
+        if os.path.exists(lp):
+            os.startfile(lp)
+
+    def restart(icon=None, item=None):          # all'avvio il server controlla gli aggiornamenti: un riavvio li installa se ce ne sono
+        icon.stop()
+        _stop_server(True)
+
+    def quit_(icon=None, item=None):
+        icon.stop()
+        _stop_server(False)
+
+    menu = pystray.Menu(
+        pystray.MenuItem("Apri il pannello", open_panel, default=True),
+        pystray.MenuItem("Copia indirizzo: " + url, copy_url),
+        pystray.MenuItem("Mostra il registro", show_log),
+        pystray.Menu.SEPARATOR,
+        pystray.MenuItem("Riavvia (installa gli aggiornamenti)", restart),
+        pystray.MenuItem("Esci", quit_))
+    icon = pystray.Icon("gdc-stream-deck", image(), "GDC Stream Deck", menu)
+    threading.Thread(target=icon.run, daemon=True).start()
+    log("Icona nell'area di notifica attiva.")
+
+
 def main():
     if sys.stdout is None or sys.stderr is None:          # avviato senza finestra (pythonw): il registro va in un file
         try:
@@ -1368,7 +1457,9 @@ def main():
     srv.daemon_threads = True
     SRV[0] = srv
     tok = cfg["settings"].get("token", "")
-    log("Pannello attivo. Sull'iPad apri:  http://%s:%d/%s" % (local_ip(), port, ("?t=" + tok) if tok else ""))
+    panel_url = "http://%s:%d/%s" % (local_ip(), port, ("?t=" + tok) if tok else "")
+    log("Pannello attivo. Sull'iPad apri:  " + panel_url)
+    start_tray(panel_url)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

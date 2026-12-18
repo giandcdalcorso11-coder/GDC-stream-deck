@@ -81,3 +81,11 @@ Un pulsante con `"type": "sequence"` esegue dei passi in ordine: `click` (right/
 ## Avvio automatico con Windows e icona nella Home dell'iPad
 - **PC:** doppio clic su `installa_avvio.bat` (una volta sola): il pannello parte da solo, senza finestra, quando accedi a Windows. `rimuovi_avvio.bat` lo toglie. Il registro del server senza finestra e' nel file `server.log`.
 - **iPad:** in Safari apri l'indirizzo del pannello, tocca Condividi > "Aggiungi a Home". L'icona apre il pannello a schermo intero. Per ricaricare trascina verso il basso (dalla parte alta o da una zona libera); inoltre la pagina si ricarica da sola quando il server si aggiorna.
+
+
+## Icona vicino all'orologio (Windows)
+
+Con il server attivo compare un'icona nell'area di notifica (freccetta "icone nascoste" accanto all'orologio).
+Tasto destro: Apri il pannello, Copia indirizzo (per darlo ad altri dispositivi), Mostra il registro,
+Riavvia (all'avvio il server controlla gli aggiornamenti e li installa), Esci. Doppio clic: apre il pannello.
+Al primo avvio il server installa da solo `pystray` e `Pillow`; se non ci riesce parte lo stesso, senza icona.
