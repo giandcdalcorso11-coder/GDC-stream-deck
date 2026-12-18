@@ -201,20 +201,12 @@
 
   /* ---- selettori a riposo: stile (4) e luminosita' (3), con il rettangolo evidenziato che scivola ---- */
   var THEME_NAMES = { windows: 'Windows', apple: 'Glass', neon: 'Neon', dj: 'DJ' }, selFrom = {};
-  function selRow(cls, items, cur, from, onPick) {
-    var row = el('div', 'sel ' + cls), hi = el('i', 'selhi'), n = items.length, i;
+  function selRow(cls, items, cur, from) {
+    var row = el('div', 'sel ' + cls), hi = el('i', 'selhi'), n = items.length;
     hi.style.width = (100 / n) + '%';
     hi.style.left = ((from == null ? cur : from) * 100 / n) + '%';
     row.appendChild(hi);
-    items.forEach(function (it, k) {
-      var b = el('button', 'seli' + (k === cur ? ' on' : ''), it.html);
-      tap(b, function (e) {
-        if (e && e.stopPropagation) { e.stopPropagation(); }
-        onPick(k, hi, row);
-      });
-      b.addEventListener('click', function (e) { e.stopPropagation(); }, false);
-      row.appendChild(b);
-    });
+    items.forEach(function (it, k) { row.appendChild(el('span', 'seli' + (k === cur ? ' on' : ''), it.html)); });
     if (from != null && from !== cur) { setTimeout(function () { hi.style.left = (cur * 100 / n) + '%'; }, 40); }
     return row;
   }
@@ -227,25 +219,19 @@
     var items = THEMES.map(function (t) { return { html: THEME_NAMES[t] }; });
     var cur = THEMES.indexOf(theme), from = selFrom.theme; selFrom.theme = null;
     var w = el('div', 'selw'); w.appendChild(el('span', 'sell', 'Stile'));
-    w.appendChild(selRow('selstyle', items, cur, from, function (k) {
-      if (k === cur) { return; }
-      selFrom.theme = cur; theme = THEMES[k];
-      try { localStorage.setItem('theme', theme); } catch (e) {}
-      buildAll(); tick();
-    }));
+    w.appendChild(selRow('selstyle', items, cur, from));
     return w;
   }
   function dimSel() {
     var items = DIM_ORDER.map(function (l) { return { html: dimIcon(l) }; });
-    var cur = DIM_ORDER.indexOf(dimLevel);
     var w = el('div', 'selw'); w.appendChild(el('span', 'sell', 'Luminosit&agrave;'));
-    w.appendChild(selRow('seldim', items, cur, null, function (k, hi, row) {
-      dimLevel = DIM_ORDER[k]; applyDim();
-      try { localStorage.setItem('dim', dimLevel); } catch (e) {}
-      hi.style.left = (k * 100 / items.length) + '%';
-      Array.prototype.forEach.call(row.querySelectorAll('.seli'), function (b, j) { b.className = 'seli' + (j === k ? ' on' : ''); });
-    }));
+    w.appendChild(selRow('seldim', items, DIM_ORDER.indexOf(dimLevel), null));
     return w;
+  }
+  function moveDimSel() {
+    var k = DIM_ORDER.indexOf(dimLevel), hi = document.querySelector('.seldim .selhi'), it = document.querySelectorAll('.seldim .seli'), j;
+    if (hi) { hi.style.left = (k * 100 / DIM_ORDER.length) + '%'; }
+    for (j = 0; j < it.length; j++) { it[j].className = 'seli' + (j === k ? ' on' : ''); }
   }
 
   /* ---- pulsanti ---- */
@@ -628,12 +614,13 @@
     if (orient === 'land' && mode === 'idle') { c1.appendChild(styleSel()); sys.insertBefore(dimSel(), sys.firstChild); }
     // tocco sull'orologio: cambia stile; tocco su CPU/RAM: luminosita'
     tap(c1, function () {
+      selFrom.theme = THEMES.indexOf(theme);
       theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
       try { localStorage.setItem('theme', theme); } catch (e) {}
       buildAll(); tick();
     });
     tap(sys, function () {
-      dimLevel = (dimLevel + 1) % DIMS.length; applyDim();
+      dimLevel = (dimLevel + 1) % DIMS.length; applyDim(); moveDimSel();
       try { localStorage.setItem('dim', dimLevel); } catch (e) {}
     });
     Array.prototype.forEach.call(c2.querySelectorAll('[data-cmd]'), function (b) {

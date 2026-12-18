@@ -303,7 +303,7 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 /* ===== selettori a riposo (stile e luminosita') ===== */
 .selw { width: 100%; -webkit-flex: none; flex: none; }
 .sell { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
-.sel { position: relative; display: flex; border-radius: 9px; background: rgba(128,128,128,.18); overflow: hidden; height: 28px; }
+.sel { pointer-events: none; position: relative; display: flex; border-radius: 9px; background: rgba(128,128,128,.18); overflow: hidden; height: 28px; }
 .selhi { position: absolute; top: 2px; bottom: 2px; box-sizing: border-box; border-radius: 7px; background: rgba(128,128,128,.35); border: 1.5px solid var(--accent); -webkit-transition: left .32s cubic-bezier(.25,.8,.25,1); transition: left .32s cubic-bezier(.25,.8,.25,1); margin: 0; }
 .seli { position: relative; -webkit-flex: 1; flex: 1; min-width: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; }
 .seli.on { color: var(--text); font-weight: 600; }
