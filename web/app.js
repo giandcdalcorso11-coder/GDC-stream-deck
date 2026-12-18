@@ -199,6 +199,55 @@
   try { dimLevel = parseInt(localStorage.getItem('dim'), 10) || 0; } catch (e) {}
   function applyDim() { $('dim').style.opacity = DIMS[dimLevel]; }
 
+  /* ---- selettori a riposo: stile (4) e luminosita' (3), con il rettangolo evidenziato che scivola ---- */
+  var THEME_NAMES = { windows: 'Windows', apple: 'Glass', neon: 'Neon', dj: 'DJ' }, selFrom = {};
+  function selRow(cls, items, cur, from, onPick) {
+    var row = el('div', 'sel ' + cls), hi = el('i', 'selhi'), n = items.length, i;
+    hi.style.width = (100 / n) + '%';
+    hi.style.left = ((from == null ? cur : from) * 100 / n) + '%';
+    row.appendChild(hi);
+    items.forEach(function (it, k) {
+      var b = el('button', 'seli' + (k === cur ? ' on' : ''), it.html);
+      tap(b, function (e) {
+        if (e && e.stopPropagation) { e.stopPropagation(); }
+        onPick(k, hi, row);
+      });
+      b.addEventListener('click', function (e) { e.stopPropagation(); }, false);
+      row.appendChild(b);
+    });
+    if (from != null && from !== cur) { setTimeout(function () { hi.style.left = (cur * 100 / n) + '%'; }, 40); }
+    return row;
+  }
+  var DIM_ORDER = [2, 1, 0];     // da sinistra a destra: poca luce -> piena luce
+  function dimIcon(l) {
+    var f = l === 0 ? '<circle cx="12" cy="12" r="6" fill="currentColor"/>' : l === 1 ? '<path d="M12 6a6 6 0 0 1 0 12z" fill="currentColor"/><circle cx="12" cy="12" r="6"/>' : '<circle cx="12" cy="12" r="6"/>';
+    return '<svg class="i" viewBox="0 0 24 24" style="fill:none">' + f + '</svg>';
+  }
+  function styleSel() {
+    var items = THEMES.map(function (t) { return { html: THEME_NAMES[t] }; });
+    var cur = THEMES.indexOf(theme), from = selFrom.theme; selFrom.theme = null;
+    var w = el('div', 'selw'); w.appendChild(el('span', 'sell', 'Stile'));
+    w.appendChild(selRow('selstyle', items, cur, from, function (k) {
+      if (k === cur) { return; }
+      selFrom.theme = cur; theme = THEMES[k];
+      try { localStorage.setItem('theme', theme); } catch (e) {}
+      buildAll(); tick();
+    }));
+    return w;
+  }
+  function dimSel() {
+    var items = DIM_ORDER.map(function (l) { return { html: dimIcon(l) }; });
+    var cur = DIM_ORDER.indexOf(dimLevel);
+    var w = el('div', 'selw'); w.appendChild(el('span', 'sell', 'Luminosit&agrave;'));
+    w.appendChild(selRow('seldim', items, cur, null, function (k, hi, row) {
+      dimLevel = DIM_ORDER[k]; applyDim();
+      try { localStorage.setItem('dim', dimLevel); } catch (e) {}
+      hi.style.left = (k * 100 / items.length) + '%';
+      Array.prototype.forEach.call(row.querySelectorAll('.seli'), function (b, j) { b.className = 'seli' + (j === k ? ' on' : ''); });
+    }));
+    return w;
+  }
+
   /* ---- pulsanti ---- */
   function keyButton(b, extra) {
     var k = el('button', 'key' + (extra || '') + (b.small ? ' sm' : ''), ic(b.icon));
@@ -545,7 +594,7 @@
     stage.className = 't-' + theme + ' ' + orient + (orient === 'land' ? ' ' + mode : '');
     stage.innerHTML = '';
     var c1 = el('section', 'card', '<div id="clock">--:--<small>--</small></div><div id="date">&nbsp;</div>'); c1.id = 'c1'; c1.setAttribute('data-k', 'c1');
-    var pal = PAL[theme], sd = orient === 'land' ? (mode === 'idle' ? 74 : 50) : 60;
+    var pal = PAL[theme], sd = orient === 'land' ? (mode === 'idle' ? 54 : 50) : 60;
     var sys = el('section', 'card', '<div id="cpuk">' + dial(0, sd, 5, pal.acc, '--', 13, 'CPU') + '</div><div id="ramk">' + dial(0, sd, 5, pal.acc, '--', 13, 'RAM') + '</div>'); sys.id = 'sys'; sys.setAttribute('data-k', 'sys');
     var c2 = el('section', 'card', '<div id="now"><div id="art">' + ic('note') + '</div><div id="meta"><div id="song">Spotify</div><div id="artist">&nbsp;</div></div></div>' +
       '<div id="tr"><button class="tb" data-cmd="prev">' + ic('prev') + '</button><button class="tb big" id="ppbtn" data-cmd="playpause">' + ic('pp') + '</button><button class="tb" data-cmd="next">' + ic('next') + '</button></div>'); c2.id = 'c2'; c2.setAttribute('data-k', 'c2');
@@ -576,6 +625,7 @@
       for (x = 0; x < 500; x += 4) { q = 7 + Math.abs(Math.sin(x / 17) * Math.sin(x / 53)) * 22; w += '<rect x="' + x + '" y="' + (30 - q) + '" width="2" height="' + (q * 2) + '" fill="' + (x < 220 ? '#2f9bff' : '#1c4f8a') + '"/>'; }
       c2.insertAdjacentHTML('beforeend', w + '</svg>');
     }
+    if (orient === 'land' && mode === 'idle') { c1.appendChild(styleSel()); sys.insertBefore(dimSel(), sys.firstChild); }
     // tocco sull'orologio: cambia stile; tocco su CPU/RAM: luminosita'
     tap(c1, function () {
       theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
@@ -678,7 +728,7 @@
   /* ---- stato ---- */
   function render(s) {
     if (!$('cpuk')) { return; }
-    var pal = PAL[theme], sd = orient === 'land' ? (modeOf() === 'idle' ? 74 : 50) : 60;
+    var pal = PAL[theme], sd = orient === 'land' ? (modeOf() === 'idle' ? 54 : 50) : 60;
     $('cpuk').innerHTML = dial(s.stats.cpu, sd, 5, pal.acc, s.stats.cpu + '%', 13, 'CPU');
     $('ramk').innerHTML = dial(s.stats.ram, sd, 5, pal.acc, s.stats.ram + '%', 13, 'RAM');
     var sp = s.spotify, song, artist;

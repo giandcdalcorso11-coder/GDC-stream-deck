@@ -50,7 +50,7 @@ button { font-family: inherit; color: inherit; border: 0; outline: 0; -webkit-ap
   grid-template-areas: "c1 sys c2" "vol vol vol" "desk desk desk"; }
 #stage.land.idle #toprow { display: contents; }
 #stage.land.idle #c1, #stage.land.idle #sys, #stage.land.idle #c2, #stage.land.idle #vol, #stage.land.idle #deskrow { margin: 0; height: auto; width: auto; }
-#stage.land.idle #clock { font-size: 78px; } #stage.land.idle.t-dj #clock { font-size: 60px; } #stage.land.idle #date { font-size: 22px; } #stage.land.idle #clock small { font-size: 32px; }
+#stage.land.idle #clock { font-size: 90px; line-height: .95; white-space: nowrap; } #stage.land.idle #clock small { font-size: 34px; } #stage.land.idle.t-dj #clock { font-size: 66px; } #stage.land.idle #date { font-size: 22px; margin-top: 2px; white-space: nowrap; } #stage.land.idle.t-dj #date { font-size: 16px; }
 #stage.land.idle #art { width: 84px; height: 84px; } #stage.land.idle #song { font-size: 24px; } #stage.land.idle #artist { font-size: 16px; }
 #stage.land.idle .tb { height: 50px; } #stage.land.idle #tr { margin-top: 12px; }
 #stage.land.idle #vol { flex-direction: row; align-items: center; justify-content: flex-start; padding: 12px 18px; }
@@ -299,3 +299,22 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 #dim { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #000; opacity: 0; pointer-events: none; z-index: 5; }
 #offline { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.88); color: #cbd3e6; font-family: -apple-system,sans-serif; font-size: 24px; text-align: center; line-height: 1.5; align-items: center; justify-content: center; z-index: 9; }
 #offline.show { display: flex; }
+
+/* ===== selettori a riposo (stile e luminosita') ===== */
+.selw { width: 100%; -webkit-flex: none; flex: none; }
+.sell { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.sel { position: relative; display: flex; border-radius: 9px; background: rgba(128,128,128,.18); overflow: hidden; height: 28px; }
+.selhi { position: absolute; top: 2px; bottom: 2px; box-sizing: border-box; border-radius: 7px; background: rgba(128,128,128,.35); border: 1.5px solid var(--accent); -webkit-transition: left .32s cubic-bezier(.25,.8,.25,1); transition: left .32s cubic-bezier(.25,.8,.25,1); margin: 0; }
+.seli { position: relative; -webkit-flex: 1; flex: 1; min-width: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; }
+.seli.on { color: var(--text); font-weight: 600; }
+.seli svg.i { width: 18px; height: 18px; margin: 0; stroke-width: 1.8; }
+.t-neon .selhi { box-shadow: 0 0 8px var(--accent); background: rgba(0,240,255,.15); }
+.t-apple .selhi { background: rgba(255,255,255,.35); border-color: rgba(255,255,255,.85); }
+.t-apple .sel { background: rgba(255,255,255,.15); }
+.t-dj .selhi { background: rgba(255,157,0,.16); }
+#stage.land.idle #c1 { justify-content: space-between; padding: 10px 16px 12px; align-items: flex-start; }
+#stage.land.idle #c1 .selw { order: -1; }
+#stage.land.idle #sys { justify-content: flex-start; padding: 10px 10px 6px; }
+#stage.land.idle #sys .selw { margin-bottom: 0; }
+#stage.land.idle #sys .sell { text-align: center; }
+#stage.land.idle #sys #cpuk { margin-top: 8px; } #stage.land.idle #sys #ramk { margin-top: 6px; }
