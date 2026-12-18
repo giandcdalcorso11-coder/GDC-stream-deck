@@ -1459,7 +1459,7 @@ def main():
     tok = cfg["settings"].get("token", "")
     panel_url = "http://%s:%d/%s" % (local_ip(), port, ("?t=" + tok) if tok else "")
     log("Pannello attivo. Sull'iPad apri:  " + panel_url)
-    start_tray(panel_url)
+    threading.Thread(target=start_tray, args=(panel_url,), daemon=True).start()   # in secondo piano: l'eventuale installazione non deve far attendere il pannello
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
