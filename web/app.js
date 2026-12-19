@@ -795,7 +795,7 @@
     api('GET', '/api/state', null, function (err, s) {
       if (err || !s) {
         fails++;
-        if (fails >= 3) { $('offline').className = 'show'; }
+        if (fails >= 3) { $('offline').className = 'show'; $('offaddr').textContent = 'Indirizzo usato da questa pagina: ' + location.host; }
       } else {
         fails = 0; $('offline').className = '';
         lastState = s;

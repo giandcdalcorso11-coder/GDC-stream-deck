@@ -1327,6 +1327,14 @@ def _manual_update():
             SRV[0].shutdown()
 
 
+def name_url(port, tok=""):
+    try:
+        host = socket.gethostname()
+    except Exception:
+        host = "NOME-PC"
+    return "http://%s.local:%d/%s" % (host, port, ("?t=" + tok) if tok else "")
+
+
 def local_ip():
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -1351,7 +1359,7 @@ def _stop_server(restart):
         threading.Thread(target=SRV[0].shutdown, daemon=True).start()
 
 
-def start_tray(url):
+def start_tray(url, url2=None):
     """Icona vicino all'orologio (solo Windows, serve pystray + Pillow: se mancano il server parte lo stesso, senza icona)."""
     if not IS_WIN or os.environ.get("PANEL_DEMO"):
         return
@@ -1402,6 +1410,13 @@ def start_tray(url):
         except Exception:
             pass
 
+    def copy_url2(icon=None, item=None):
+        _copy_text(url2)
+        try:
+            icon.notify("Indirizzo copiato:\n" + url2, "GDC Stream Deck")
+        except Exception:
+            pass
+
     def show_log(icon=None, item=None):
         lp = os.path.join(BASE, "server.log")
         if os.path.exists(lp):
@@ -1418,6 +1433,7 @@ def start_tray(url):
     menu = pystray.Menu(
         pystray.MenuItem("Apri il pannello", open_panel, default=True),
         pystray.MenuItem("Copia indirizzo: " + url, copy_url),
+        pystray.MenuItem("Copia indirizzo con il nome del PC: " + url2, copy_url2, visible=bool(url2)),
         pystray.MenuItem("Mostra il registro", show_log),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Riavvia (installa gli aggiornamenti)", restart),
@@ -1459,7 +1475,8 @@ def main():
     tok = cfg["settings"].get("token", "")
     panel_url = "http://%s:%d/%s" % (local_ip(), port, ("?t=" + tok) if tok else "")
     log("Pannello attivo. Sull'iPad apri:  " + panel_url)
-    threading.Thread(target=start_tray, args=(panel_url,), daemon=True).start()   # in secondo piano: l'eventuale installazione non deve far attendere il pannello
+    log("Indirizzo con il nome del PC (non cambia se il router assegna un altro IP):  " + name_url(port, tok))
+    threading.Thread(target=start_tray, args=(panel_url, name_url(port, tok)), daemon=True).start()   # in secondo piano: l'eventuale installazione non deve far attendere il pannello
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
