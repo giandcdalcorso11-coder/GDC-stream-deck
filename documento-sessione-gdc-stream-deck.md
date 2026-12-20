@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 14
-**Ultimo aggiornamento:** 2026-11-30 17:30
+**Versione:** 15
+**Ultimo aggiornamento:** 2026-12-20 17:32
 
 ## Vision
 
@@ -65,6 +65,7 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-26] Pannello visto sull'iPad vero. Problemi: pagina vecchia da icona Home (cache; risolto aprendo da Safari) e rotazione errata (corretta, da confermare).
 - [2026-11-27] Layout nuovo (due modalita' in orizzontale) visto in foto con la versione 1-2; la versione 3 e' stata pubblicata ma non ancora commentata. Da confermare: rotazione, animazione tra le modalita', Blocco automatico e Accesso Guidato.
 - [2026-11-30] Pannello aggiunto alla Home dell'iPad (icona dedicata, nome 'Stream Deck'); trascinamento verso il basso per ricaricare e ricarica automatica quando il server si aggiorna. Confermato dall'utente: 'funziona tutto'. Transizioni morbide (scivolamento di schede e pulsanti, pagina che scorre di lato) e lista sessioni scorrevole col dito, confermate.
+- [2026-12-20] Collegamento Home rifatto con l'indirizzo `http://pcgiandc.local:8080/`: dopo un nuovo avvio del PC si collega correttamente (confermato dall'utente). Il pannello a riposo ha ora i selettori di stile e luminosita'.
 
 ### Step 4 — Copertina Spotify (opzionale)
 
@@ -94,10 +95,11 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-26] Pagine inserite con tasti provvisori; da verificare le scorciatoie reali e cosa usa l'utente di Claude (app, sito o Claude Code).
 - [2026-11-27] L'utente usa Claude Code sul sito in Edge: la pagina Claude diventa una vista con limiti e sessioni (vedi Step 8). Pagine DaVinci e Bambu ancora con tasti provvisori, da verificare nei programmi.
 - [2026-11-29] Pagina Bambu Studio ridisegnata: griglia 3x3 (Salva con nome con tendina 'Salva', Aggiungi logo, Slice; Taglia, Colore, Misura; Sposta, Ruota, Scala). Confermato dall'utente: tutti i pulsanti funzionano e il logo si inserisce. Trackpad e rotella provati e scartati (inutili rispetto al mouse); pulsanti Supporti/Cuciture/Testo/Disponi/Orienta/Appoggia/Annulla/Ripeti rimossi; viste scartate (tasti 0-6 non funzionanti dal pannello, cubo di vista troppo lungo da automatizzare). Pagina DaVinci ancora da verificare.
+- [2026-12-20] Pagina DaVinci ridisegnata (Seleziona, Lametta, Ritaglio = Trim; ghiere Timeline = Ctrl+rotella e Zoom = Alt+rotella; frecce fotogramma e Play/Pausa). Provata solo in simulazione: nessuna conferma dell'utente dentro DaVinci.
 
 ### Step 6 — Icona nell'area di notifica
 
-**Stato:** da fare
+**Stato:** in corso
 
 **Obiettivo:** il server gira senza finestra visibile, con un'icona vicino a Bluetooth/Ollama/Spotify e un menu (apri pannello, mostra indirizzo, esci).
 
@@ -108,6 +110,7 @@ perché finora è stata provata solo in modalità simulata su Linux.
 **Note (cronologia dello step):**
 - [2026-11-26] Richiesto dall'utente, non ancora iniziato.
 - [2026-11-30] Non iniziato. Nel frattempo l'avvio automatico senza finestra e' coperto da installa_avvio.bat + start_hidden.vbs (collegamento nella cartella Esecuzione automatica; registro in server.log). L'icona nell'area di notifica resta facoltativa (pystray + Pillow).
+- [2026-12-20] Realizzata (versioni 31-32): menu Apri il pannello, Copia indirizzo (IP e nome del PC), Mostra il registro, Riavvia, Esci; dipendenze installate da sole al primo avvio. Dal log l'icona risulta attiva; manca la conferma dell'utente di averla vista e usata.
 
 ### Step 7 — Aggiornamento automatico
 
@@ -124,6 +127,7 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-27] Indirizzi di GitHub verificati dal lato di Claude (funzionano). L'utente ha scritto "non si aggiorna da solo" e poi "ok, aggiornato" senza dire se l'aggiornamento e' avvenuto in automatico: non confermato.
 - [2026-11-28] Confermato dal PC dell'utente il problema di certificato (curl.exe come ripiego) e il ciclo di riavvii (corretto: si installa solo se la versione online e' piu' alta). Poi l'utente conferma 'aggiornato, funziona': l'aggiornamento automatico opera.
 - [2026-11-30] Aggiunto avvio automatico con Windows (installa_avvio.bat). L'utente conferma che tutto funziona e si aggiorna. Punti noti: le pagine di buttons.json sono prese dalla versione online (le impostazioni restano); gli aggiornamenti arrivano dal ramo claude/intelligent-goodall-uozwj8: da spostare sul ramo principale quando sara' il momento; dopo un aggiornamento dell'estensione una scheda di Claude puo' richiedere F5.
+- [2026-12-20] Aggiornamenti 25-35 arrivati da soli sul PC (visibili nel log). L'estensione va pero' ricaricata a mano da edge://extensions dopo ogni versione nuova della cartella edge-extension (+ F5 sulle schede di Claude).
 
 ### Step 8 — Estensione di Edge (limiti, contesto e sessioni di Claude)
 
@@ -141,6 +145,46 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-30] Riconoscimento di tutte le sezioni di claude.ai (Design, Artefatti, Pianificate, Progetti...) dall'indirizzo; le chat di Claude Design hanno indirizzo /chat/...#page-... e vengono riconosciute da quello; il titolo della riga segue il titolo della scheda e si aggiorna. Confermato dall'utente ('aggiornato e funziona').
 
 ## Storico sessioni
+
+### [2026-12-20 17:32] DaVinci con ghiere, icona nell'area di notifica, selettori a riposo e collegamento Home stabile (pannello versioni 25-35)
+
+**Riepilogo:** pagina DaVinci ridisegnata con due ghiere (timeline e zoom come rotella del mouse con Ctrl/Alt), icona vicino all'orologio, selettori di stile e luminosita' a riposo, lettura piu' robusta di contesto e gruppi delle sessioni Claude, e problema "il server ha smesso di rispondere" risolto usando il nome del PC (`pcgiandc.local`) al posto dell'indirizzo IP.
+
+**Cosa e' stato fatto:**
+- Pagina DaVinci (view `dials`): in alto Seleziona (A), Lametta (B), Ritaglio (T = modalita' Trim, scelta confermata dall'utente); sotto due ghiere infinite a gesto circolare: Timeline = Ctrl + rotella (12 gradi per scatto), Zoom = Alt + rotella (20 gradi per scatto); in basso fotogramma indietro / Play-Pausa / fotogramma avanti (frecce). Nuovo endpoint `/api/keys` con lista bianca di combinazioni e al massimo 40 ripetizioni. Icone Lametta e Trim ridisegnate sul modello della barra di DaVinci. Ghiere con lo stile dei pulsanti del tema. Prima versione (frecce sinistra/destra per la timeline e Ctrl+=/Ctrl+- per lo zoom) scartata: la ghiera muoveva il cursore e lo zoom non funzionava.
+- Pagina DaVinci provata solo in simulazione: dentro DaVinci non ancora verificata dall'utente (da controllare: direzione delle ghiere, Alt che non apra menu).
+
+**Bug: contesto delle sessioni non letto dopo un cambio del sito**
+
+**Sintomo:** l'utente riteneva che Claude avesse spostato il punto in cui si vede il contesto.
+**Causa:** non accertata (non e' stato possibile aprire claude.ai da qui); la lettura cercava solo il testo "Contesto NN%".
+**Fix applicato:** lettura estesa a frasi alternative, `aria-label`/`title` e barre di avanzamento, piu' diagnostica estesa (estensione 1.0.12). Non verificato dall'utente; nelle foto successive il contesto compariva (17, 11, 42).
+
+**Bug: gruppo sbagliato nelle sessioni dopo un cambio della barra laterale**
+
+**Sintomo:** le sessioni di "CIAK Stuff" comparivano sotto "153" e "UI".
+**Causa:** probabile (non accertata): il codice prendeva la riga piu' vicina con carattere piu' piccolo, e nella nuova barra laterale ci sono contatori e sigle piccole.
+**Fix applicato:** si preferisce l'intestazione apribile (`aria-expanded`) con carattere piu' piccolo; ripiego che ignora numeri e sigle di 1-2 lettere (estensione 1.0.13). Provato su una barra finta; conferma dell'utente non ricevuta.
+
+**Bug: "Safari non puo' aprire la pagina, il server ha smesso di rispondere" / "PC non raggiungibile" dopo l'accensione del PC**
+
+**Sintomo:** all'accensione del PC l'app sulla Home dell'iPad non si collegava; da Safari funzionava; rifare il collegamento sulla Home lo risolveva.
+**Causa:** non accertata. Ipotesi 1: connessioni HTTP tenute aperte e riusate dopo lo spegnimento. Ipotesi 2: indirizzo IP del PC cambiato (il log pero' mostrava sempre 192.168.1.8).
+**Fix applicato:** il server chiude la connessione a ogni risposta (versione 30); la schermata d'errore mostra l'indirizzo usato dalla pagina; log e icona mostrano anche l'indirizzo con il nome del PC (versione 35). L'utente ha rifatto il collegamento sulla Home con `http://pcgiandc.local:8080/` e riferisce che dopo un nuovo avvio del PC funziona. Causa esatta non determinata.
+
+**Icona nell'area di notifica (versioni 31-32):** menu con Apri il pannello (anche doppio clic), Copia indirizzo (IP) e Copia indirizzo con il nome del PC, Mostra il registro, Riavvia (installa gli aggiornamenti: all'avvio il server li controlla sempre), Esci. `pystray` e `Pillow` si installano da soli al primo avvio (una volta sola, marcatore `.tray_pip_tried`); l'icona compare dopo il riavvio successivo. Difetto corretto: l'installazione bloccava il pannello per qualche minuto, ora l'icona parte in un thread a parte. Dal log l'icona risulta attiva.
+
+**Selettori a riposo (versioni 33-34):** orologio e data piu' grandi (90 px), CPU e RAM piu' in basso e piu' piccoli; sopra l'orologio l'elenco Windows/Glass/Neon/DJ e sopra CPU/RAM tre cerchi (poca luce, media, piena), con il rettangolo che scivola. Prima versione scartata: i selettori erano pulsanti a se' e il tocco veniva letto anche dalla scheda (doppio cambio); ora sono solo indicatori e un tocco sulla scheda cambia un livello (come prima). Solo in modalita' a riposo.
+
+**Decisioni prese:**
+- Contesto: serviva dare un nome alla modalita' "ritaglio" di DaVinci. Decisione: Trim (T); alternativa Slip scartata dall'utente.
+- Contesto: l'indirizzo con IP del collegamento Home dava problemi. Decisione: usare il nome del PC (`.local`). Da rivedere se: il router o Windows smettono di risolvere i nomi `.local` sull'iPad.
+
+**File consegnati/modificati:** `server.py` (`/api/keys`, `jog_wheel`, `jog_keys`, connessioni chiuse, icona, `name_url`), `buttons.json` (pagina DaVinci), `web/app.js`, `web/style.css`, `web/index.html` (ghiere, selettori, icone, indirizzo nella schermata d'errore), `edge-extension/content.js` e `manifest.json` (1.0.13), `README.md`, `.gitignore`, `VERSION` = 35.
+
+**Impatto su Vision/Pipeline:** Step 5 (DaVinci), Step 6 (icona) e Step 8 aggiornati.
+
+---
 
 ### [2026-11-30 17:30] Sezione Design, avvio automatico, icona Home e scorrimento (pannello versioni 22-24)
 
