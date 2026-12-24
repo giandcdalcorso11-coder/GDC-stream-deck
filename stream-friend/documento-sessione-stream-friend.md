@@ -1,4 +1,4 @@
-# Compagno di giornata - documento di progetto
+# Compagno di giornata - documento di progetto (nome della conversazione: stream friend)
 
 24 dic 2026 · @Gianluca Dal corso
 
@@ -131,12 +131,12 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 ## Come ripartire in Claude Code
 
-1. Crea il repo git e salva questo documento come `documento-sessione-compagno-di-giornata.md`.
+1. Questo documento sta in `stream-friend/documento-sessione-stream-friend.md` nel repo GDC-stream-deck.
 2. Copia nel repo il codice del server Stream Deck, senza password né token.
 3. Apri Claude Code nella cartella e incolla il messaggio qui sotto.
 
 ```text
-Leggi documento-sessione-compagno-di-giornata.md. Analizza il server dello Stream Deck
+Leggi stream-friend/documento-sessione-stream-friend.md. Analizza il server dello Stream Deck
 senza modificarlo e proponi dove aggiungere l'endpoint /stato. Poi prepara il primo
 sketch per la Waveshare ESP32-C6-LCD-1.47: quattro schermate in orizzontale che
 cambiano in base all'ora presa via Wi-Fi. Credenziali in un file escluso da git.

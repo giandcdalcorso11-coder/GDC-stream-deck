@@ -1,11 +1,11 @@
-# Compagno di giornata
+# stream friend (Compagno di giornata)
 
 Schermetto da scrivania (Waveshare ESP32-C6-LCD-1.47) con frasi motivazionali e stato di Claude,
 stampa 3D, calendario, ora. Autonomo, solo tipografia, orizzontale.
 
 | Cartella / file | Contenuto |
 | --- | --- |
-| `documento-sessione-compagno-di-giornata.md` | Vision, architettura, pipeline a step, storico sessioni |
+| `documento-sessione-stream-friend.md` | Vision, architettura, pipeline a step, storico sessioni |
 | `firmware/` | Sketch per la scheda (credenziali in `secrets.h`, non nel repo) |
 | `design/` | Riferimenti grafici e palette |
 | `../server.py` | Server condiviso con il pannello iPad: qui andrà l'endpoint `/stato` (Step 2) |

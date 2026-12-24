@@ -14,7 +14,7 @@ si occupa di coordinarli; ogni progetto ha la sua cartella e la sua conversazion
 | Progetto | Cartella | Stato | Documento |
 | --- | --- | --- | --- |
 | stream deck (pannello iPad) | radice del repo (`server.py`, `web/`, `buttons.json`) | Step 2: verifica su Windows | `documento-sessione-gdc-stream-deck.md` |
-| stream friend (Compagno di giornata) | `compagno-di-giornata/` | Step 1: da fare | `compagno-di-giornata/documento-sessione-compagno-di-giornata.md` |
+| stream friend (Compagno di giornata) | `stream-friend/` | Step 1: da fare | `stream-friend/documento-sessione-stream-friend.md` |
 
 ## Decisioni trasversali
 
@@ -28,3 +28,10 @@ si occupa di coordinarli; ogni progetto ha la sua cartella e la sua conversazion
 1. Crea la cartella `nome-progetto/` con `README.md` e `documento-sessione-nome-progetto.md`.
 2. Aggiungi una riga alla tabella sopra.
 3. Apri una conversazione dedicata e indica quella madre come coordinamento.
+
+## Convenzioni di nome
+
+- Conversazioni e cartelle usano lo stesso nome breve: `stream friend` -> `stream-friend/`.
+- Documento di sessione di ogni progetto: `documento-sessione-<nome>.md` nella cartella del progetto
+  (per `stream deck`, ancora alla radice: `documento-sessione-gdc-stream-deck.md`).
+- Progetti futuri (es. orologio da scrivania): nome da decidere, poi cartella + riga nell'indice.
