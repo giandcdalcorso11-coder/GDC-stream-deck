@@ -2,45 +2,72 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Pannello</title>
+<title>Stream Deck</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Pannello">
+<meta name="apple-mobile-web-app-title" content="Stream Deck">
+<link rel="apple-touch-icon" href="icon.png">
 <meta name="format-detection" content="telephone=no">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app">
-  <section id="clockcard" class="card">
-    <div id="clock"><span id="hm">--:--</span><span id="ss">--</span></div>
-    <div id="date">&nbsp;</div>
-    <div id="stats">
-      <div class="stat"><span class="sl">CPU</span><span class="bar"><i id="cpubar"></i></span><span class="sv" id="cpuval">--</span></div>
-      <div class="stat"><span class="sl">RAM</span><span class="bar"><i id="rambar"></i></span><span class="sv" id="ramval">--</span></div>
-    </div>
-  </section>
-  <section id="music" class="card">
-    <div id="nowrow">
-      <div id="art">&#9835;</div>
-      <div id="meta">
-        <div id="song">Spotify</div>
-        <div id="artist">&nbsp;</div>
-      </div>
-    </div>
-    <div id="controls">
-      <button class="ctl small" data-cmd="voldown">&#128265;</button>
-      <button class="ctl" data-cmd="prev">&#9198;</button>
-      <button class="ctl big" data-cmd="playpause" id="ppbtn">&#9199;</button>
-      <button class="ctl" data-cmd="next">&#9197;</button>
-      <button class="ctl small" data-cmd="volup">&#128266;</button>
-      <button class="ctl small" data-cmd="mute">&#128263;</button>
-    </div>
-  </section>
-  <section id="deck"></section>
-</div>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs>
+<symbol id="ic-desk" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></symbol>
+<symbol id="ic-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="ic-shot" viewBox="0 0 24 24"><path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/></symbol>
+<symbol id="ic-task" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="ic-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2M16 12v4"/></symbol>
+<symbol id="ic-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></symbol>
+<symbol id="ic-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="ic-prev" viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></symbol>
+<symbol id="ic-next" viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></symbol>
+<symbol id="ic-pp" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></symbol>
+<symbol id="ic-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></symbol>
+<symbol id="ic-note" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+<symbol id="ic-saver" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M14.5 7.5a3 3 0 1 1-3.5-1.5 2.4 2.4 0 0 0 3.5 1.5z"/></symbol>
+<symbol id="ic-chk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+<symbol id="ic-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="ic-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="ic-overview" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></symbol>
+<symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="ic-xx" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="ic-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></symbol>
+<symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+<symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+<symbol id="ic-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+<symbol id="ic-blade" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 8l12 10M8 16L20 6"/></symbol>
+<symbol id="ic-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="ic-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol>
+<symbol id="ic-dvtrim" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1.5" opacity=".55"/><rect x="9.5" y="3" width="5" height="18" rx="2"/><path d="M6.5 9.5L4.5 12l2 2.5M17.5 9.5l2 2.5-2 2.5"/></symbol>
+<symbol id="ic-dvblade" viewBox="0 0 24 24"><path d="M3 6h18M3 18h18"/><path d="M3 9h18v6H3z"/><path d="M6 12h2M11 12h2M16 12h2"/><path d="M8 9v6M13 9v6" opacity=".6"/></symbol>
+<symbol id="ic-dvselect" viewBox="0 0 24 24"><path d="M6 3l12 9-5.5 1.2 3 6-2.6 1.3-3-6L6 18z"/></symbol>
+<symbol id="ic-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="ic-brush" viewBox="0 0 24 24"><path d="M4 20c3 0 5-1 5-3.5A2.5 2.5 0 0 0 6.5 14C4 14 4 17 4 20zM9 14l9-9a2 2 0 0 1 3 3l-9 9"/></symbol>
+<symbol id="ic-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></symbol>
+<symbol id="ic-ruler" viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2"/></symbol>
+<symbol id="ic-redo" viewBox="0 0 24 24"><path d="M20 8H9a5 5 0 0 0 0 10h6M16 4l4 4-4 4"/></symbol>
+<symbol id="ic-logo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-4 3 3 2-2 3 3M8 8.5h.01"/></symbol>
+<symbol id="ic-face" viewBox="0 0 24 24"><path d="M4 18h16M7 18V9l5-4 5 4v9"/></symbol>
+<symbol id="ic-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 3v6h8M8 21v-6h8v6"/></symbol>
+<symbol id="ic-markin" viewBox="0 0 24 24"><path d="M8 4v16M8 12h12M14 8l4 4-4 4"/></symbol>
+<symbol id="ic-markout" viewBox="0 0 24 24"><path d="M16 4v16M16 12H4M10 8L6 12l4 4"/></symbol>
+<symbol id="ic-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h12l-3 4 3 4H6"/></symbol>
+<symbol id="ic-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></symbol>
+<symbol id="ic-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+<symbol id="ic-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+<symbol id="ic-printer" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
+<symbol id="ic-arrange" viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="8" rx="1"/><rect x="15" y="3" width="6" height="8" rx="1"/><rect x="3" y="13" width="6" height="8" rx="1"/><rect x="11" y="13" width="10" height="8" rx="1"/></symbol>
+<symbol id="ic-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></symbol>
+<symbol id="ic-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+<symbol id="ic-scale" viewBox="0 0 24 24"><path d="M4 20L20 4M4 14v6h6M14 4h6v6"/></symbol>
+</defs></svg>
+<div id="stage" class="t-windows land"></div>
 <div id="dim"></div>
-<div id="offline"><div><b>PC non raggiungibile</b><br>Controlla che il server sia acceso. Riprovo...</div></div>
+<div id="offline"><div><b>PC non raggiungibile</b><br>Controlla che il server sia acceso. Riprovo...<br><small id="offaddr" style="font-size:15px;opacity:.7"></small></div></div>
 <script src="app.js"></script>
 </body>
 </html>

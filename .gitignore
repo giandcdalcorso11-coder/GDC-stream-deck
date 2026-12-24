@@ -16,3 +16,9 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# Pannello: file locali
+server.log
+server.log.old
+*.bak
+.tray_pip_tried
