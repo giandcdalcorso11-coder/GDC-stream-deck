@@ -70,7 +70,7 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 ### Step 1: Schermo e orario
 
-**Stato:** da fare\
+**Stato:** sketch scritto, da provare sulla scheda\
 **Obiettivo:** le quattro schermate si alternano da sole in base all’ora presa via Wi-Fi.\
 **Criterio di completamento:** testo leggibile dalla postazione e cambio corretto nei quattro momenti.
 
@@ -121,6 +121,18 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 | Un solo server per Stream Deck e scheda | Un secondo programma separato |
 
 **File consegnati:** render grafici, questo documento.
+
+### 2026-12-24: Sketch Step 1
+
+**Riepilogo:** scritto lo sketch con le quattro schermate in orizzontale e la scelta del momento in base all'ora NTP.
+
+**Cosa è stato fatto:** `progetti/stream-friend/software/stream_friend/` con sketch, `momento.h` (logica provata sul PC: tutti i cambi corretti) e `secrets.example.h` spostato lì. Orari 07:00, 10:30, 19:00, 23:00; ogni momento dura fino al successivo. Fuso Italia con ora legale. Wi-Fi con riconnessione non bloccante. LED a bassa luminosità.
+
+**Decisioni prese:** libreria GFX Library for Arduino; font integrato scalato (da valutare un font migliore dopo la prova); tra 10:30 e 19:00 resta "Allenamento".
+
+**Non verificato:** compilazione e pin/scostamento del display (presi dallo schema Waveshare, non provati). Lo step si chiude solo dopo la prova sulla scheda vera.
+
+**File consegnati:** sketch e README del software.
 
 ### Punti aperti
 
