@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 15
-**Ultimo aggiornamento:** 2026-12-20 17:32
+**Versione:** 16
+**Ultimo aggiornamento:** 2026-12-24 14:30
 
 ## Vision
 
@@ -145,6 +145,14 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-30] Riconoscimento di tutte le sezioni di claude.ai (Design, Artefatti, Pianificate, Progetti...) dall'indirizzo; le chat di Claude Design hanno indirizzo /chat/...#page-... e vengono riconosciute da quello; il titolo della riga segue il titolo della scheda e si aggiorna. Confermato dall'utente ('aggiornato e funziona').
 
 ## Storico sessioni
+
+### [2026-12-24 14:30] Ponte verso il repository riorganizzato (versione 36)
+
+**Riepilogo:** questo vecchio ramo contiene solo la versione 36, che porta il nuovo aggiornatore; da qui in poi si lavora e ci si aggiorna da `claude/affectionate-edison-tjv18y` (cartella `progetti/stream-deck-ipad/software/`), dove vive anche il documento di sessione aggiornato (`sviluppo/stream-deck/documento-sessione-stream-deck.md`, versione 16).
+
+**Cosa e' stato fatto:** aggiornatore con ramo e sottocartella configurabili, segnaposto `{logoPath}`; vedi la voce completa nel documento nuovo.
+
+---
 
 ### [2026-12-20 17:32] DaVinci con ghiere, icona nell'area di notifica, selettori a riposo e collegamento Home stabile (pannello versioni 25-35)
 

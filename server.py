@@ -65,7 +65,8 @@ def load_config():
 
 # ---------------------------------------------------------------- aggiornamento automatico
 # Controlla su GitHub (repository pubblico) se c'e' una versione piu' nuova, scarica i file, li sostituisce e si riavvia.
-UPDATE = {"repo": "giandcdalcorso11-coder/GDC-stream-deck", "branch": "claude/intelligent-goodall-uozwj8"}
+UPDATE = {"repo": "giandcdalcorso11-coder/GDC-stream-deck", "branch": "claude/affectionate-edison-tjv18y",
+          "subdir": "progetti/stream-deck-ipad/software"}   # nel repository i file del pannello stanno in questa cartella
 UPDATE_PATHS = ("server.py", "start.bat", "start_hidden.vbs", "installa_avvio.bat", "rimuovi_avvio.bat", "README.md", "VERSION", "buttons.json", "web/", "edge-extension/")
 RESTART_CODE = 75           # start.bat e start_hidden.vbs rilanciano il server quando esce con questo codice
 UPD = {"status": "mai controllato", "checked": 0}
@@ -105,7 +106,9 @@ def check_update():
     if settings.get("autoUpdate") is False:
         return "aggiornamento automatico disattivato"
     repo, branch = UPDATE["repo"], settings.get("updateBranch", UPDATE["branch"])
-    raw = os.environ.get("PANEL_UPDATE_RAW") or "https://raw.githubusercontent.com/%s/%s/VERSION" % (repo, branch)
+    subdir = settings.get("updateSubdir", UPDATE["subdir"]).strip("/")
+    sub = subdir + "/" if subdir else ""
+    raw = os.environ.get("PANEL_UPDATE_RAW") or "https://raw.githubusercontent.com/%s/%s/%sVERSION" % (repo, branch, sub)
     zurl = os.environ.get("PANEL_UPDATE_ZIP") or "https://codeload.github.com/%s/zip/refs/heads/%s" % (repo, branch)
     remote = _http_get(raw).decode("utf-8", "replace").strip()
     if not remote or len(remote) > 40:
@@ -118,7 +121,7 @@ def check_update():
         return "aggiornato"
     z = zipfile.ZipFile(io.BytesIO(_http_get(zurl, 90)))
     names = z.namelist()
-    prefix = names[0].split("/")[0] + "/"
+    prefix = names[0].split("/")[0] + "/" + sub
     files = {}
     for n in names:
         rel = n[len(prefix):] if n.startswith(prefix) else ""
@@ -135,6 +138,12 @@ def check_update():
             with open(CONFIG, encoding="utf-8") as f:
                 old = json.load(f)
             new.setdefault("settings", {}).update(old.get("settings", {}))
+            if not new["settings"].get("logoPath"):         # il percorso personale del logo non sta nel repository pubblico: si conserva dalla copia locale
+                for pg in old.get("pages", []):
+                    for bt in pg.get("buttons", []):
+                        for st in (bt.get("action") or {}).get("steps", []):
+                            if isinstance(st.get("text"), str) and st["text"].lower().endswith(".svg") and "\\" in st["text"]:
+                                new["settings"]["logoPath"] = st["text"]
             with open(CONFIG + ".bak", "w", encoding="utf-8") as f:
                 json.dump(old, f, ensure_ascii=False, indent=2)
         except (OSError, ValueError):
@@ -870,7 +879,7 @@ def run_sequence(steps):
             elif "key" in s:
                 send_keys(s["key"])
             elif "text" in s:
-                type_text(str(s["text"]))
+                type_text(str(s["text"]).replace("{logoPath}", str(load_config()[0]["settings"].get("logoPath", ""))))
             elif s.get("dump"):
                 _dump_menus()
             time.sleep(float(s.get("after", 150)) / 1000.0)
