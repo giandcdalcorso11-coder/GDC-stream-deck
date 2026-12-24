@@ -8,3 +8,7 @@
 #define SERVER_URL    "http://192.168.1.20:8080"
 // Se il server usa un token (settings.token in buttons.json)
 #define SERVER_TOKEN  ""
+
+// Aggiornamento via Wi-Fi (OTA). Scegli una password tua: il repo e' pubblico.
+#define OTA_HOSTNAME  "stream-friend"
+#define OTA_PASSWORD  "scegli-una-password"

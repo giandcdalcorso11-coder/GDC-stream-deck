@@ -17,3 +17,15 @@ Sketch Arduino in `stream_friend/` (Step 1: quattro schermate in orizzontale in 
 4. Carica lo sketch. Orari: 07:00 Risveglio, 10:30 Allenamento, 19:00 Sera, 23:00 Notte; ogni momento dura fino al successivo.
 
 Display 172×320 ST7789 usato a 320×172. Pin e scostamento (34 px) presi dallo schema Waveshare: da confermare sulla scheda.
+
+## Aggiornamento via Wi-Fi (OTA)
+
+Il **primo** caricamento con OTA va fatto via USB. Dopo, la scheda si aggiorna da sola in rete.
+
+1. In `secrets.h` imposta `OTA_PASSWORD` (e se vuoi `OTA_HOSTNAME`).
+2. Arduino IDE → Strumenti → **Partition Scheme**: scegli uno schema con due slot app (es. "Default 4MB with spiffs"), non "Huge APP" o "No OTA". Carica via USB.
+3. Quando la scheda è sul Wi-Fi, in Strumenti → **Porta** compare `stream-friend at <IP>` (porte di rete). Selezionala e carica come al solito; l'IDE chiede la password.
+4. Durante l'aggiornamento lo schermo mostra una barra di avanzamento; a fine caricamento la scheda si riavvia.
+
+Se la porta di rete non compare: PC e scheda devono essere sulla stessa rete (no rete ospiti), e il firewall di Windows deve consentire l'Arduino IDE (mDNS, UDP 5353) e la porta 3232. Alternativa dal terminale con arduino-cli: `arduino-cli upload -p <IP> --protocol network --upload-field password=<password> ...`.
+Se un caricamento OTA va storto, resta sempre la via USB.

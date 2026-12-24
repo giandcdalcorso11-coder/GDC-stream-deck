@@ -5,9 +5,18 @@
 
 #include <WiFi.h>
 #include <time.h>
+#include <ArduinoOTA.h>
 #include <Arduino_GFX_Library.h>
 #include "secrets.h"
 #include "momento.h"
+
+// Aggiornamento via Wi-Fi (OTA): nome e password stanno in secrets.h
+#ifndef OTA_HOSTNAME
+#define OTA_HOSTNAME "stream-friend"
+#endif
+#ifndef OTA_PASSWORD
+#error "Aggiungi OTA_PASSWORD a secrets.h (vedi secrets.example.h)"
+#endif
 
 // Pin della scheda (da schema Waveshare ESP32-C6-LCD-1.47)
 #define PIN_MOSI 6
@@ -28,6 +37,8 @@ Arduino_GFX *gfx = new Arduino_ST7789(bus, PIN_RST, 1 /*rotazione*/, true /*IPS*
 int momentoCorrente = -1;
 int minutoDisegnato = -1;
 bool wifiOk = false;
+bool otaAttivo = false;
+bool otaInCorso = false;
 
 uint16_t rgb565(uint32_t c) { return gfx->color565((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF); }
 
@@ -68,6 +79,36 @@ void connettiWifi() {
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 }
 
+// Schermata di avanzamento durante l'aggiornamento OTA
+void schermataOta(int percento) {
+  gfx->fillScreen(BLACK);
+  gfx->setTextColor(WHITE);
+  gfx->setTextSize(3);
+  gfx->setCursor(30, 40);
+  gfx->print("Aggiorno...");
+  gfx->drawRect(20, 100, gfx->width() - 40, 24, WHITE);
+  gfx->fillRect(22, 102, (gfx->width() - 44) * percento / 100, 20, WHITE);
+}
+
+void avviaOta() {
+  ArduinoOTA.setHostname(OTA_HOSTNAME);
+  ArduinoOTA.setPassword(OTA_PASSWORD);
+  ArduinoOTA.onStart([]() { otaInCorso = true; schermataOta(0); });
+  ArduinoOTA.onProgress([](unsigned int p, unsigned int tot) {
+    static int ultimo = -1;
+    int pc = p * 100 / tot;
+    if (pc != ultimo) { ultimo = pc; schermataOta(pc); }
+  });
+  ArduinoOTA.onEnd([]() { gfx->fillScreen(BLACK); });
+  ArduinoOTA.onError([](ota_error_t e) {
+    otaInCorso = false;
+    momentoCorrente = -1;  // ridisegna la schermata normale
+    Serial.printf("OTA errore %u\n", e);
+  });
+  ArduinoOTA.begin();
+  otaAttivo = true;
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_BL, OUTPUT);
@@ -91,6 +132,11 @@ void loop() {
     WiFi.disconnect();
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   }
+
+  // OTA: parte appena c'e' il Wi-Fi; durante l'aggiornamento non si ridisegna nulla
+  if (wifiOk && !otaAttivo) avviaOta();
+  if (otaAttivo) ArduinoOTA.handle();
+  if (otaInCorso) { delay(1); return; }
 
   tm t;
   // Ora valida solo dopo la prima sincronizzazione NTP (anno >= 2024)

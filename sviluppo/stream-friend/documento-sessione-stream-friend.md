@@ -134,6 +134,16 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 **File consegnati:** sketch e README del software.
 
+### 2026-12-24: Mockup e OTA
+
+**Riepilogo:** creati i mockup delle quattro schermate (`progetti/stream-friend/immagini/mockup-schermate.html`) e aggiunto l'aggiornamento via Wi-Fi.
+
+**Cosa è stato fatto:** mockup A (sketch attuale) e B (frase su due righe): emerso che le frasi lunghe scendono a dimensione 1, proposta B in attesa di conferma. Aggiunto ArduinoOTA con nome e password in `secrets.h`, barra di avanzamento sullo schermo, istruzioni nel README del software.
+
+**Decisioni prese:** il primo caricamento resta via USB, poi OTA; password OTA obbligatoria (errore di compilazione se manca).
+
+**Non verificato:** OTA non compilato né provato sulla scheda; serve schema di partizioni con due slot app.
+
 ### Punti aperti
 
 - Lo Stream Deck è un Elgato o è autocostruito? In che linguaggio è il server?
