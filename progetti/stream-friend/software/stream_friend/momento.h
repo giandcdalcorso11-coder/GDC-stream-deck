@@ -4,20 +4,21 @@
 #include <stdint.h>
 
 struct Momento {
-  const char *nome;
-  const char *parola;   // parola grande
-  const char *frase;
-  uint32_t sfondo;      // 0xRRGGBB
+  const char *etichetta;  // piccola, in alto a sinistra
+  const char *parola;     // parola grande
+  const char *frase;      // frase in corsivo (UTF-8, accenti ammessi)
+  uint32_t sfondo;        // 0xRRGGBB (palette brand book GDC)
   uint32_t testo;
+  uint32_t accento;       // le due lineette del marchio
   uint32_t led;
 };
 
 // Ogni momento dura fino all'inizio del successivo.
 static const Momento MOMENTI[] = {
-  {"Risveglio",   "SU, DAI",    "Un punto alla volta.",       0xFFE6C7, 0x2A1C10, 0xFFB14A},  // 07:00
-  {"Allenamento", "SPINGI",     "Fatica oggi, punto domani.", 0xB8321C, 0xFFFFFF, 0xFF3B1F},  // 10:30
-  {"Sera",        "BEL LAVORO", "Recuperare e' allenarsi.",   0x2E2350, 0xFFE9C2, 0xC77D2E},  // 19:00
-  {"Notte",       "z z z",      "A domani.",                  0x07090F, 0x8C96B3, 0x161B30},  // 23:00
+  {"01 / RISVEGLIO",   "SU, DAI",    "Un punto alla volta.",       0xF5F0E8, 0x1C1713, 0xE8C547, 0xE8C547},  // 07:00 Carta
+  {"02 / ALLENAMENTO", "SPINGI",     "Fatica oggi, punto domani.", 0x2B5F8E, 0xF5F0E8, 0xE8C547, 0x2B5F8E},  // 10:30 Blu (Athlete)
+  {"03 / SERA",        "BEL LAVORO", "Recuperare è allenarsi.",    0x4A7C59, 0xF5F0E8, 0xE8C547, 0x4A7C59},  // 19:00 Verde taglio (Maker)
+  {"04 / NOTTE",       "z z z",      "A domani.",                  0x1C1713, 0xC8A96E, 0x8B7355, 0x201808},  // 23:00 Nero caldo
 };
 
 // Minuti dalla mezzanotte in cui inizia ciascun momento.

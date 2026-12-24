@@ -1,7 +1,8 @@
-// stream friend - Step 1: quattro schermate tipografiche in orizzontale,
-// scelte in base all'ora presa via Wi-Fi (NTP).
+// stream friend - Step 1: quattro schermate tipografiche in orizzontale (stile brand book GDC),
+// scelte in base all'ora presa via Wi-Fi (NTP). Aggiornamento via Wi-Fi (OTA).
 // Scheda: Waveshare ESP32-C6-LCD-1.47. Libreria: "GFX Library for Arduino" (moononournation).
 // Credenziali: copia secrets.example.h in secrets.h (escluso da git).
+// Font e logo sono generati da strumenti/genera_font.py e strumenti/genera_logo.js.
 
 #include <WiFi.h>
 #include <time.h>
@@ -9,6 +10,15 @@
 #include <Arduino_GFX_Library.h>
 #include "secrets.h"
 #include "momento.h"
+#include "fontparola56.h"
+#include "fontparola50.h"
+#include "fontparola44.h"
+#include "fontparola40.h"
+#include "fontparola34.h"
+#include "fontfrase24.h"
+#include "fontfrase19.h"
+#include "fontpiccolo14.h"
+#include "logo.h"
 
 // Aggiornamento via Wi-Fi (OTA): nome e password stanno in secrets.h
 #ifndef OTA_HOSTNAME
@@ -31,7 +41,12 @@
 // RAGGIO_ANGOLO e' una stima (da misurare sulla scheda e correggere se serve).
 #define RAGGIO_ANGOLO 18
 #define MARGINE_X     20   // a sinistra e a destra
-#define MARGINE_Y     14   // sopra e sotto (orario compreso)
+#define MARGINE_Y     14   // sopra e sotto
+
+// Colori del brand book GDC (Nero caldo e Carta)
+#define COL_NERO  0x1C1713
+#define COL_CARTA 0xF5F0E8
+#define COL_SABBIA 0xC8A96E
 
 // Fuso orario: Italia (ora legale automatica)
 #define TZ_INFO "CET-1CEST,M3.5.0,M10.5.0/3"
@@ -48,54 +63,108 @@ bool otaInCorso = false;
 
 uint16_t rgb565(uint32_t c) { return gfx->color565((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF); }
 
-// Testo centrato in orizzontale, con la dimensione piu' grande che entra in maxLarghezza.
-void testoCentrato(const char *s, int y, int sizeMax, int sizeMin, int maxLarghezza) {
-  int len = strlen(s);
-  int size = sizeMax;
-  while (size > sizeMin && len * 6 * size > maxLarghezza) size--;
-  gfx->setTextSize(size);
-  int w = len * 6 * size;
-  gfx->setCursor((gfx->width() - w) / 2, y);
+// Miscela due colori: peso 0..255 del primo (per le etichette meno marcate)
+uint32_t miscela(uint32_t a, uint32_t b, int peso) {
+  uint32_t out = 0;
+  for (int sh = 16; sh >= 0; sh -= 8) {
+    int ca = (a >> sh) & 0xFF, cb = (b >> sh) & 0xFF;
+    out |= (uint32_t)((ca * peso + cb * (255 - peso)) / 255) << sh;
+  }
+  return out;
+}
+
+// I font hanno i caratteri Latin-1: converte gli accenti UTF-8 (2 byte) in 1 byte.
+String latin1(const char *s) {
+  String out;
+  for (; *s; s++) {
+    uint8_t c = *s;
+    if ((c == 0xC2 || c == 0xC3) && s[1]) { out += (char)(((c & 0x03) << 6) | (s[1] & 0x3F)); s++; }
+    else out += (char)c;
+  }
+  return out;
+}
+
+int larghezza(const String &s) {
+  int16_t x, y; uint16_t w, h;
+  gfx->getTextBounds(s.c_str(), 0, 0, &x, &y, &w, &h);
+  return w + x;  // dall'origine fino al bordo destro dell'ultimo carattere
+}
+
+// Testo centrato sulla linea di base y, con il primo font della lista che entra in maxL.
+void centrato(const char *utf8, int y, const GFXfont *const *fonts, int n, int maxL) {
+  String s = latin1(utf8);
+  for (int i = 0; i < n; i++) {
+    gfx->setFont(fonts[i]);
+    if (larghezza(s) <= maxL || i == n - 1) break;
+  }
+  int16_t x1, y1; uint16_t w, h;
+  gfx->getTextBounds(s.c_str(), 0, y, &x1, &y1, &w, &h);
+  gfx->setCursor((gfx->width() - (int)w) / 2 - x1, y);
   gfx->print(s);
+}
+
+// Etichetta con spaziatura larga (font piccolo)
+void etichetta(const char *s, int x, int y) {
+  gfx->setFont(&FontPiccolo14);
+  for (; *s; s++) {
+    gfx->setCursor(x, y);
+    gfx->print(*s);
+    x += FontPiccolo14.glyph[(uint8_t)*s - FontPiccolo14.first].xAdvance + 2;  // spaziatura larga
+  }
 }
 
 void disegnaOra(const Momento &m, const tm &t) {
   char buf[8];
   snprintf(buf, sizeof(buf), "%02d:%02d", t.tm_hour, t.tm_min);
-  const int w = 5 * 6 * 2;  // "HH:MM" a dimensione 2 = 60 px
-  int x = gfx->width() - MARGINE_X - w;
-  gfx->fillRect(x - 4, MARGINE_Y - 2, w + 8, 20, rgb565(m.sfondo));
+  gfx->setFont(&FontPiccolo14);
+  int16_t x1, y1; uint16_t w, h;
+  gfx->getTextBounds(buf, 0, 0, &x1, &y1, &w, &h);
+  const int baseline = MARGINE_Y + 16;
+  gfx->fillRect(gfx->width() - MARGINE_X - 70, MARGINE_Y - 2, 70 + 2, 24, rgb565(m.sfondo));
   gfx->setTextColor(rgb565(m.testo));
-  gfx->setTextSize(2);
-  gfx->setCursor(x, MARGINE_Y);
+  gfx->setCursor(gfx->width() - MARGINE_X - (int)w - x1, baseline);
   gfx->print(buf);
 }
 
 void disegnaMomento(int i, const tm &t) {
   const Momento &m = MOMENTI[i];
   gfx->fillScreen(rgb565(m.sfondo));
+
+  gfx->setTextColor(rgb565(miscela(m.testo, m.sfondo, 190)));
+  etichetta(m.etichetta, MARGINE_X, MARGINE_Y + 16);
+
   gfx->setTextColor(rgb565(m.testo));
-  testoCentrato(m.parola, 52, 8, 3, gfx->width() - 2 * MARGINE_X);
-  testoCentrato(m.frase, 128, 3, 1, gfx->width() - 2 * MARGINE_X);
+  static const GFXfont *const parole[] = {&FontParola56, &FontParola50, &FontParola44, &FontParola40, &FontParola34};
+  centrato(m.parola, 98, parole, 5, gfx->width() - 2 * MARGINE_X);
+  static const GFXfont *const frasi[] = {&FontFrase24, &FontFrase19};
+  centrato(m.frase, 132, frasi, 2, gfx->width() - 2 * MARGINE_X);
+
+  // le due lineette del marchio
+  gfx->fillRect(gfx->width() / 2 - 34, 147, 28, 4, rgb565(m.accento));
+  gfx->fillRect(gfx->width() / 2 + 6, 147, 28, 4, rgb565(m.accento));
+
   // LED a bassa luminosita' con il colore del momento
   neopixelWrite(PIN_LED, ((m.led >> 16) & 0xFF) / 8, ((m.led >> 8) & 0xFF) / 8, (m.led & 0xFF) / 8);
   disegnaOra(m, t);
 }
 
-void connettiWifi() {
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+// Schermata di avvio: logo GDC STUFF (Carta su Nero caldo)
+void schermataAvvio() {
+  gfx->fillScreen(rgb565(COL_NERO));
+  gfx->drawBitmap((gfx->width() - LOGO_W) / 2, (gfx->height() - LOGO_H) / 2, LOGO_BITMAP,
+                  LOGO_W, LOGO_H, rgb565(COL_CARTA), rgb565(COL_NERO));
 }
 
 // Schermata di avanzamento durante l'aggiornamento OTA
 void schermataOta(int percento) {
-  gfx->fillScreen(BLACK);
-  gfx->setTextColor(WHITE);
-  gfx->setTextSize(3);
-  gfx->setCursor(30, 40);
+  gfx->fillScreen(rgb565(COL_NERO));
+  gfx->setTextColor(rgb565(COL_CARTA));
+  gfx->setFont(&FontFrase24);
+  gfx->setCursor(MARGINE_X + 10, 80);
   gfx->print("Aggiorno...");
-  gfx->drawRect(20, 100, gfx->width() - 40, 24, WHITE);
-  gfx->fillRect(22, 102, (gfx->width() - 44) * percento / 100, 20, WHITE);
+  const int x = MARGINE_X + 10, w = gfx->width() - 2 * (MARGINE_X + 10);
+  gfx->drawRect(x, 100, w, 14, rgb565(COL_SABBIA));
+  gfx->fillRect(x + 2, 102, (w - 4) * percento / 100, 10, rgb565(COL_SABBIA));
 }
 
 void avviaOta() {
@@ -122,14 +191,12 @@ void setup() {
   pinMode(PIN_BL, OUTPUT);
   digitalWrite(PIN_BL, HIGH);
   gfx->begin();
-  gfx->fillScreen(BLACK);
-  gfx->setTextColor(WHITE);
-  gfx->setTextSize(2);
-  gfx->setCursor(10, 70);
-  gfx->print("Connessione...");
+  schermataAvvio();
 
-  connettiWifi();
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   configTzTime(TZ_INFO, "pool.ntp.org", "time.google.com");
+  delay(2000);  // il logo resta visibile mentre la scheda si collega
 }
 
 void loop() {
