@@ -17,7 +17,7 @@ Credenziali, token e password restano comunque fuori (file `secrets`/`.env` igno
 | Progetto | Sviluppo (qui) | Pubblico | Stato |
 | --- | --- | --- | --- |
 | stream deck | `stream-deck/` | `../progetti/stream-deck-ipad/` | Step 2: verifica su Windows |
-| stream friend | `stream-friend/` | `../progetti/stream-friend/` | Step 1: da fare |
+| stream friend | `stream-friend/` | `../progetti/stream-friend/` | Step 1: sketch scritto, da provare |
 
 Ogni cartella di sviluppo ha `documento-sessione-<nome>.md` e `note/`.
 

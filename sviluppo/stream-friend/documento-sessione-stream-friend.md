@@ -70,7 +70,7 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 ### Step 1: Schermo e orario
 
-**Stato:** da fare\
+**Stato:** sketch scritto, da provare sulla scheda\
 **Obiettivo:** le quattro schermate si alternano da sole in base all’ora presa via Wi-Fi.\
 **Criterio di completamento:** testo leggibile dalla postazione e cambio corretto nei quattro momenti.
 
@@ -121,6 +121,30 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 | Un solo server per Stream Deck e scheda | Un secondo programma separato |
 
 **File consegnati:** render grafici, questo documento.
+
+### 2026-12-24: Sketch Step 1
+
+**Riepilogo:** scritto lo sketch con le quattro schermate in orizzontale e la scelta del momento in base all'ora NTP.
+
+**Cosa è stato fatto:** `progetti/stream-friend/software/stream_friend/` con sketch, `momento.h` (logica provata sul PC: tutti i cambi corretti) e `secrets.example.h` spostato lì. Orari 07:00, 10:30, 19:00, 23:00; ogni momento dura fino al successivo. Fuso Italia con ora legale. Wi-Fi con riconnessione non bloccante. LED a bassa luminosità.
+
+**Decisioni prese:** libreria GFX Library for Arduino; font integrato scalato (da valutare un font migliore dopo la prova); tra 10:30 e 19:00 resta "Allenamento".
+
+**Non verificato:** compilazione e pin/scostamento del display (presi dallo schema Waveshare, non provati). Lo step si chiude solo dopo la prova sulla scheda vera.
+
+**File consegnati:** sketch e README del software.
+
+### 2026-12-24: Mockup e OTA
+
+**Riepilogo:** creati i mockup delle quattro schermate (`progetti/stream-friend/immagini/mockup-schermate.html`) e aggiunto l'aggiornamento via Wi-Fi.
+
+**Cosa è stato fatto:** mockup A (sketch attuale) e B (frase su due righe): emerso che le frasi lunghe scendono a dimensione 1, proposta B in attesa di conferma. Aggiunto ArduinoOTA con nome e password in `secrets.h`, barra di avanzamento sullo schermo, istruzioni nel README del software.
+
+**Decisioni prese:** il primo caricamento resta via USB, poi OTA; password OTA obbligatoria (errore di compilazione se manca).
+
+**Angoli arrotondati:** lo schermo ha gli angoli arrotondati. Nello sketch margini `MARGINE_X`=20, `MARGINE_Y`=14 e `RAGGIO_ANGOLO`=18 (stima, da misurare sulla scheda); l'orario è stato spostato dentro l'area sicura. Mockup aggiornati con angoli e area sicura. La nitidezza dipenderà dalla scheda vera: giudizio rimandato alla prova.
+
+**Non verificato:** OTA non compilato né provato sulla scheda; serve schema di partizioni con due slot app.
 
 ### Punti aperti
 
