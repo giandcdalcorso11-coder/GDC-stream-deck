@@ -131,12 +131,12 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 ## Come ripartire in Claude Code
 
-1. Questo documento sta in `stream-friend/documento-sessione-stream-friend.md` nel repo GDC-stream-deck.
-2. Copia nel repo il codice del server Stream Deck, senza password né token.
+1. Questo documento sta in `sviluppo/stream-friend/documento-sessione-stream-friend.md` nel repo GDC-stream-deck.
+2. Il server Stream Deck è già nel repo: `progetti/stream-deck-ipad/software/server.py`.
 3. Apri Claude Code nella cartella e incolla il messaggio qui sotto.
 
 ```text
-Leggi stream-friend/documento-sessione-stream-friend.md. Analizza il server dello Stream Deck
+Leggi sviluppo/stream-friend/documento-sessione-stream-friend.md. Analizza il server dello Stream Deck
 senza modificarlo e proponi dove aggiungere l'endpoint /stato. Poi prepara il primo
 sketch per la Waveshare ESP32-C6-LCD-1.47: quattro schermate in orizzontale che
 cambiano in base all'ora presa via Wi-Fi. Credenziali in un file escluso da git.

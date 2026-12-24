@@ -1,4 +1,4 @@
-# Design
+# Immagini e design
 
 Solo tipografia, orizzontale (direzione C). I render sono nell'artifact "Orizzontale":
 https://claude.ai/artifact/Nm4bYsvnEYJ9UzSzBoinbQ
