@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>stream friend: mockup schermate</title>
+<meta name="claude:search" content="Mockup delle quattro schermate di uno schermetto da scrivania 320x172: Risveglio, Allenamento, Sera e Notte, solo tipografia con parola grande, frase e orario. Mostra sia il layout dello sketch attuale sia una proposta con frase più grande su due righe.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:system-ui,sans-serif;background:#16181d;color:#e8e8ea;margin:0;padding:24px}
+  h1{font-size:20px;margin:0 0 4px} h2{font-size:15px;margin:28px 0 4px;color:#b9bdc8}
+  p{margin:0 0 12px;color:#9aa0ad;font-size:14px;max-width:720px}
+  .grid{display:flex;flex-wrap:wrap;gap:20px}
+  figure{margin:0} figcaption{font-size:13px;color:#9aa0ad;margin-top:6px}
+  canvas{display:block;border:6px solid #000;border-radius:10px;width:640px;max-width:100%;height:auto;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<h1>stream friend: mockup delle schermate</h1>
+<p>Schermo 320×172, scala 2×. Testo disegnato come lo sketch: caratteri a griglia 6×8 px moltiplicati per la dimensione. Il font vero della scheda è a pixel più squadrati.</p>
+
+<h2>A. Sketch attuale</h2>
+<p>Frase su una riga: se non entra in 300 px la dimensione scende fino a 1, quindi le frasi lunghe diventano minuscole.</p>
+<div class="grid" id="a"></div>
+
+<h2>B. Proposta: frase più grande su due righe</h2>
+<p>Stessi colori e parola grande; la frase va a capo e resta a dimensione 2.</p>
+<div class="grid" id="b"></div>
+
+<script>
+const M=[
+ {n:"Risveglio · 07:00",w:"SU, DAI",f:"Un punto alla volta.",bg:"#FFE6C7",fg:"#2A1C10",led:"#FFB14A",t:"07:00"},
+ {n:"Allenamento · 10:30",w:"SPINGI",f:"Fatica oggi, punto domani.",bg:"#B8321C",fg:"#FFFFFF",led:"#FF3B1F",t:"10:30"},
+ {n:"Sera · 19:00",w:"BEL LAVORO",f:"Recuperare e' allenarsi.",bg:"#2E2350",fg:"#FFE9C2",led:"#C77D2E",t:"19:00"},
+ {n:"Notte · 23:00",w:"z z z",f:"A domani.",bg:"#07090F",fg:"#8C96B3",led:"#161B30",t:"23:00"}];
+const W=320,H=172;
+function text(c,s,x,y,size){ // griglia 6x8 come Adafruit GFX
+  c.font=`bold ${8*size}px "DejaVu Sans Mono",Menlo,Consolas,monospace`;c.textBaseline="top";c.textAlign="left";
+  [...s].forEach((ch,i)=>{c.save();c.translate(x+i*6*size,y);
+    const w=c.measureText(ch).width||1;c.scale(Math.min(1,(5.4*size)/w),1);c.fillText(ch,0,-size*0.5);c.restore();});
+}
+function fit(s,max,mn,mx){let z=mx;while(z>mn&&s.length*6*z>max)z--;return z}
+function centered(c,s,y,z){text(c,s,Math.round((W-s.length*6*z)/2),y,z)}
+function wrap(s,per){const out=[];let l="";for(const w of s.split(" ")){if((l+" "+w).trim().length>per){out.push(l);l=w}else l=(l+" "+w).trim()}out.push(l);return out}
+function draw(m,v){
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+  c.fillStyle=m.bg;c.fillRect(0,0,W,H);c.fillStyle=m.fg;
+  centered(c,m.w,v=="a"?52:34,fit(m.w,W-20,3,8));
+  if(v=="a"){const z=fit(m.f,W-20,1,3);centered(c,m.f,128,z)}
+  else{const ls=wrap(m.f,25);ls.forEach((l,i)=>centered(c,l,112+i*22,2))}
+  text(c,m.t,W-70,6,2);
+  // LED
+  c.fillStyle=m.led;c.beginPath();c.arc(12,12,5,0,7);c.fill();
+  return cv;
+}
+for(const v of["a","b"]){const g=document.getElementById(v);
+  M.forEach(m=>{const f=document.createElement("figure");f.append(draw(m,v));
+    const cap=document.createElement("figcaption");cap.textContent=m.n+" (punto in alto a sinistra = colore del LED)";f.append(cap);g.append(f)})}
+</script>
+</body>
+</html>
