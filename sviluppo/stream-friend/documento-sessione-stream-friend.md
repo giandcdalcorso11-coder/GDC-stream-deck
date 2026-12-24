@@ -144,6 +144,8 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 **Angoli arrotondati:** lo schermo ha gli angoli arrotondati. Nello sketch margini `MARGINE_X`=20, `MARGINE_Y`=14 e `RAGGIO_ANGOLO`=18 (stima, da misurare sulla scheda); l'orario è stato spostato dentro l'area sicura. Mockup aggiornati con angoli e area sicura. La nitidezza dipenderà dalla scheda vera: giudizio rimandato alla prova.
 
+**Brand book GDC:** ricevuti brand book e logo (`progetti/stream-friend/immagini/logo_gdc_master.svg`). Mockup C: palette del brand (Carta #F5F0E8, Nero caldo #1C1713, Blu #2B5F8E, Verde taglio #4A7C59, Sabbia #C8A96E, Giallo sole #E8C547), parola in grottesca bold, frase in serif corsivo, etichetta spaziata, due lineette del marchio. Associazione proposta: Risveglio=Carta, Allenamento=Blu (Athlete), Sera=Verde (Maker), Notte=Nero caldo; il Rosso (Life) resta per allarmi come "TOCCA A TE". Mockup D: schermata di avvio con logo. In attesa di scelta tra A, B e C; per C servono font convertiti per il display (FreeSans/FreeSerif o Jost).
+
 **Non verificato:** OTA non compilato né provato sulla scheda; serve schema di partizioni con due slot app.
 
 ### Punti aperti
