@@ -1,12 +1,20 @@
-# Scrivania: progetti
+# GDC desk accessorize: progetti
 
-Indice di tutti i progetti per la scrivania. La conversazione madre si occupa di coordinarli;
-ogni progetto ha la sua cartella e la sua conversazione.
+Indice di tutti i progetti per la scrivania. La conversazione madre ("GDC desk accessorize - gestione")
+si occupa di coordinarli; ogni progetto ha la sua cartella e la sua conversazione annidata sotto di lei.
+
+## Conversazioni
+
+| Conversazione | Ruolo |
+| --- | --- |
+| GDC desk accessorize - gestione | Madre: indice, decisioni trasversali |
+| stream deck | Progetto pannello iPad |
+| stream friend | Progetto Compagno di giornata (schermetto ESP32-C6) |
 
 | Progetto | Cartella | Stato | Documento |
 | --- | --- | --- | --- |
-| Pannello iPad (Stream Deck) | radice del repo (`server.py`, `web/`, `buttons.json`) | Step 2: verifica su Windows | `documento-sessione-gdc-stream-deck.md` |
-| Compagno di giornata | `compagno-di-giornata/` | Step 1: da fare | `compagno-di-giornata/documento-sessione-compagno-di-giornata.md` |
+| stream deck (pannello iPad) | radice del repo (`server.py`, `web/`, `buttons.json`) | Step 2: verifica su Windows | `documento-sessione-gdc-stream-deck.md` |
+| stream friend (Compagno di giornata) | `compagno-di-giornata/` | Step 1: da fare | `compagno-di-giornata/documento-sessione-compagno-di-giornata.md` |
 
 ## Decisioni trasversali
 
