@@ -27,6 +27,12 @@
 #define PIN_BL   22
 #define PIN_LED  8   // LED RGB WS2812
 
+// Lo schermo ha gli angoli arrotondati: tutto il testo resta dentro questi margini.
+// RAGGIO_ANGOLO e' una stima (da misurare sulla scheda e correggere se serve).
+#define RAGGIO_ANGOLO 18
+#define MARGINE_X     20   // a sinistra e a destra
+#define MARGINE_Y     14   // sopra e sotto (orario compreso)
+
 // Fuso orario: Italia (ora legale automatica)
 #define TZ_INFO "CET-1CEST,M3.5.0,M10.5.0/3"
 
@@ -56,10 +62,12 @@ void testoCentrato(const char *s, int y, int sizeMax, int sizeMin, int maxLarghe
 void disegnaOra(const Momento &m, const tm &t) {
   char buf[8];
   snprintf(buf, sizeof(buf), "%02d:%02d", t.tm_hour, t.tm_min);
-  gfx->fillRect(gfx->width() - 80, 4, 76, 20, rgb565(m.sfondo));
+  const int w = 5 * 6 * 2;  // "HH:MM" a dimensione 2 = 60 px
+  int x = gfx->width() - MARGINE_X - w;
+  gfx->fillRect(x - 4, MARGINE_Y - 2, w + 8, 20, rgb565(m.sfondo));
   gfx->setTextColor(rgb565(m.testo));
   gfx->setTextSize(2);
-  gfx->setCursor(gfx->width() - 70, 6);
+  gfx->setCursor(x, MARGINE_Y);
   gfx->print(buf);
 }
 
@@ -67,8 +75,8 @@ void disegnaMomento(int i, const tm &t) {
   const Momento &m = MOMENTI[i];
   gfx->fillScreen(rgb565(m.sfondo));
   gfx->setTextColor(rgb565(m.testo));
-  testoCentrato(m.parola, 52, 8, 3, gfx->width() - 20);
-  testoCentrato(m.frase, 128, 3, 1, gfx->width() - 20);
+  testoCentrato(m.parola, 52, 8, 3, gfx->width() - 2 * MARGINE_X);
+  testoCentrato(m.frase, 128, 3, 1, gfx->width() - 2 * MARGINE_X);
   // LED a bassa luminosita' con il colore del momento
   neopixelWrite(PIN_LED, ((m.led >> 16) & 0xFF) / 8, ((m.led >> 8) & 0xFF) / 8, (m.led & 0xFF) / 8);
   disegnaOra(m, t);

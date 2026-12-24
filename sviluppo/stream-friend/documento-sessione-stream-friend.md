@@ -142,6 +142,8 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 **Decisioni prese:** il primo caricamento resta via USB, poi OTA; password OTA obbligatoria (errore di compilazione se manca).
 
+**Angoli arrotondati:** lo schermo ha gli angoli arrotondati. Nello sketch margini `MARGINE_X`=20, `MARGINE_Y`=14 e `RAGGIO_ANGOLO`=18 (stima, da misurare sulla scheda); l'orario è stato spostato dentro l'area sicura. Mockup aggiornati con angoli e area sicura. La nitidezza dipenderà dalla scheda vera: giudizio rimandato alla prova.
+
 **Non verificato:** OTA non compilato né provato sulla scheda; serve schema di partizioni con due slot app.
 
 ### Punti aperti

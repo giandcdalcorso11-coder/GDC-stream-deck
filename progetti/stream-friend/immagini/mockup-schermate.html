@@ -11,13 +11,14 @@
   p{margin:0 0 12px;color:#9aa0ad;font-size:14px;max-width:720px}
   .grid{display:flex;flex-wrap:wrap;gap:20px}
   figure{margin:0} figcaption{font-size:13px;color:#9aa0ad;margin-top:6px}
-  canvas{display:block;border:6px solid #000;border-radius:10px;width:640px;max-width:100%;height:auto;image-rendering:pixelated}
+  canvas{display:block;border:6px solid #000;border-radius:14px;background:#000;width:640px;max-width:100%;height:auto;image-rendering:pixelated}
 </style>
 </head>
 <body>
 <h1>stream friend: mockup delle schermate</h1>
-<p>Schermo 320×172, scala 2×. Testo disegnato come lo sketch: caratteri a griglia 6×8 px moltiplicati per la dimensione. Il font vero della scheda è a pixel più squadrati.</p>
+<p>Schermo 320×172 con angoli arrotondati (raggio stimato 18 px), scala 2×. Testo disegnato come lo sketch: caratteri a griglia 6×8 px moltiplicati per la dimensione. Il font vero della scheda è a pixel più squadrati.</p>
 
+<p><label><input type="checkbox" id="guida" checked> mostra area sicura (margini 20 px ai lati, 14 px sopra e sotto)</label></p>
 <h2>A. Sketch attuale</h2>
 <p>Frase su una riga: se non entra in 300 px la dimensione scende fino a 1, quindi le frasi lunghe diventano minuscole.</p>
 <div class="grid" id="a"></div>
@@ -44,17 +45,23 @@ function wrap(s,per){const out=[];let l="";for(const w of s.split(" ")){if((l+" 
 function draw(m,v){
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
   c.fillStyle=m.bg;c.fillRect(0,0,W,H);c.fillStyle=m.fg;
-  centered(c,m.w,v=="a"?52:34,fit(m.w,W-20,3,8));
-  if(v=="a"){const z=fit(m.f,W-20,1,3);centered(c,m.f,128,z)}
-  else{const ls=wrap(m.f,25);ls.forEach((l,i)=>centered(c,l,112+i*22,2))}
-  text(c,m.t,W-70,6,2);
+  centered(c,m.w,v=="a"?52:42,fit(m.w,W-40,3,8));
+  if(v=="a"){const z=fit(m.f,W-40,1,3);centered(c,m.f,128,z)}
+  else{const ls=wrap(m.f,23);ls.forEach((l,i)=>centered(c,l,112+i*22,2))}
+  text(c,m.t,W-20-60,14,2);
   // LED
-  c.fillStyle=m.led;c.beginPath();c.arc(12,12,5,0,7);c.fill();
+  c.fillStyle=m.led;c.beginPath();c.arc(34,26,4,0,7);c.fill();
+  // angoli arrotondati (raggio stimato 18 px) e area sicura
+  const R=18;c.save();c.globalCompositeOperation="destination-out";c.fillStyle="#000";
+  [[0,0],[1,0],[0,1],[1,1]].forEach(([ix,iy])=>{const x0=ix?W-R:0,y0=iy?H-R:0,cx=ix?W-R:R,cy=iy?H-R:R;
+    c.save();c.beginPath();c.rect(x0,y0,R,R);c.clip();c.beginPath();c.rect(x0,y0,R,R);c.moveTo(cx+R,cy);c.arc(cx,cy,R,0,Math.PI*2);c.fill("evenodd");c.restore()});c.restore();
+  if(document.getElementById("guida").checked){c.strokeStyle="rgba(0,200,255,.8)";c.setLineDash([4,3]);c.strokeRect(20,14,W-40,H-28)}
   return cv;
 }
 for(const v of["a","b"]){const g=document.getElementById(v);
   M.forEach(m=>{const f=document.createElement("figure");f.append(draw(m,v));
     const cap=document.createElement("figcaption");cap.textContent=m.n+" (punto in alto a sinistra = colore del LED)";f.append(cap);g.append(f)})}
+document.getElementById('guida').onchange=()=>{for(const v of['a','b']){const g=document.getElementById(v);g.innerHTML='';M.forEach(m=>{const f=document.createElement('figure');f.append(draw(m,v));const cap=document.createElement('figcaption');cap.textContent=m.n;f.append(cap);g.append(f)})}};
 </script>
 </body>
 </html>
