@@ -1,0 +1,18 @@
+# Credenziali e segreti: mai nel repo
+secrets.h
+*.secret
+.env
+.env.*
+!.env.example
+
+# Build firmware
+.pio/
+build/
+*.bin
+*.elf
+
+# Python / sistema
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
