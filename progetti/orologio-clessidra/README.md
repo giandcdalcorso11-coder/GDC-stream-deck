@@ -28,7 +28,7 @@ Un orologio da scrivania a forma di clessidra (un "8"): due matrici LED 8×8 fan
 | Sketch Arduino | [software/v1](software/v1/README.md) | [software/v2](software/v2/README.md) |
 | Modelli 3D (STL) | [base](modelli-3d/v1/stl/base.stl), [copertura](modelli-3d/v1/stl/copertura.stl) | [base](modelli-3d/v2/stl/base.stl), [copertura](modelli-3d/v2/stl/copertura.stl) |
 | Modelli 3D (sorgenti) | [base.step](modelli-3d/v1/sorgenti/base.step), [copertura 3MF](modelli-3d/v1/sorgenti/copertura_0.2.3mf) | [3MF base + copertura](modelli-3d/v2/sorgenti/clessidra_stampa.3mf) |
-| Schema elettrico / PCB | [schema collegamenti](hardware/schemi/v1-schema-elettrico.png) (nessuna PCB) | [PCB KiCad](hardware/pcb/README.md) |
+| Schema elettrico / PCB | [schema collegamenti](hardware/schemi/v1-schema-elettrico.png) (nessuna PCB) | [PCB KiCad e Gerber](hardware/pcb/README.md) |
 | Foto e video | [immagini](immagini/) | (foto non ancora disponibili) |
 
 Altri documenti: [CHANGELOG](CHANGELOG.md).

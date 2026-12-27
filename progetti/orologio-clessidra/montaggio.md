@@ -21,7 +21,7 @@ Parole usate qui: **base** = il piano su cui si fissano i moduli; **copertura** 
 **Passi**
 
 1. **Stampa** base e copertura ([impostazioni](modelli-3d/stampa.md)).
-2. **PCB:** fai realizzare la scheda dai file KiCad e salda gli header femmina (4 × 1x15, 2 × 1x10, 2 × 1x04, 1 × 1x02, passo 2,54 mm). Innesta l'Arduino Nano Every sulla scheda. I pin 5V e GND sono ripetuti più volte: servono a collegare tutti i moduli senza saldare i cavi tra loro.
+2. **PCB:** fai realizzare la scheda con i [Gerber](hardware/pcb/shield_per_arduino_nano_every-gerber.zip) (controlla prima le note nel [README della PCB](hardware/pcb/README.md)) e salda gli header femmina (4 × 1x15, 2 × 1x10, 2 × 1x04, 1 × 1x02, passo 2,54 mm). Innesta l'Arduino Nano Every sulla scheda. I pin 5V e GND sono ripetuti più volte: servono a collegare tutti i moduli senza saldare i cavi tra loro.
 3. **Pulsanti:** su una scheda millefori monta i tre pulsanti (un capo di ognuno a GND, l'altro al pin: SU, GIÙ, MENU). Avvita la millefori, con viti piccole, nella parte in alto a destra della base.
 4. **Fissa i moduli** sui distanziali stampati della base: le due matrici LED, il display e l'RTC. Metti la PCB con il Nano sulla base.
 5. **Collega** con cavetti dupont secondo la tabella qui sotto.
