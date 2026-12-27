@@ -14,3 +14,4 @@ Da definire con i file e le informazioni dell'utente (documentare v1, v2, PCB, m
 
 ## Storico sessioni
 - 2026-12-27: creata la struttura del progetto.
+- 2026-12-27 (sessione orologio clessidra): ricevuti i modelli 3D v1 (base STEP, copertura 3MF), archiviati in `modelli-3d/v1/sorgenti/`. Bug v1 descritto dall'utente: allo stacco della corrente l'orologio non ritrova l'ora corretta e serve modificare il codice; ipotesi: batteria del modulo RTC scarica (da verificare con lo sketch). Fori per magneti sul bordo della base per chiudere la copertura. In attesa di sketch, PCB/schemi e foto della v1.
