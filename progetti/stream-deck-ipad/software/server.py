@@ -153,6 +153,13 @@ def check_update():
     for rel in order:
         path = os.path.join(BASE, *rel.split("/"))
         os.makedirs(os.path.dirname(path), exist_ok=True)
+        if rel != "VERSION" and os.path.exists(path):          # i file identici non si toccano (Edge non deve vedere l'estensione cambiare per niente)
+            try:
+                with open(path, "rb") as f:
+                    if f.read() == files[rel]:
+                        continue
+            except OSError:
+                pass
         if rel == "server.py" and os.path.exists(path):
             with open(path, "rb") as f, open(path + ".bak", "wb") as g:
                 g.write(f.read())

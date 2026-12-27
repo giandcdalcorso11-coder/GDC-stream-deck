@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 16
-**Ultimo aggiornamento:** 2026-12-24 14:30
+**Versione:** 17
+**Ultimo aggiornamento:** 2026-12-27 15:00
 
 ## Vision
 
@@ -146,6 +146,22 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-30] Riconoscimento di tutte le sezioni di claude.ai (Design, Artefatti, Pianificate, Progetti...) dall'indirizzo; le chat di Claude Design hanno indirizzo /chat/...#page-... e vengono riconosciute da quello; il titolo della riga segue il titolo della scheda e si aggiorna. Confermato dall'utente ('aggiornato e funziona').
 
 ## Storico sessioni
+
+### [2026-12-27 15:00] Estensione di Edge spenta dopo l'aggiornamento (pannello versione 38)
+
+**Riepilogo:** dopo gli aggiornamenti 36-37 il pannello mostrava "Estensione di Edge non collegata" perche' l'estensione risultava disattivata in Edge; riattivata dall'utente, ora funziona; l'aggiornatore non riscrive piu' i file identici.
+
+**Cosa e' stato fatto:**
+
+**Bug: estensione di Edge disattivata**
+
+**Sintomo:** la pagina Claude del pannello diceva "Apri Edge con l'estensione installata" con due sessioni aperte.
+**Causa:** non accertata. Ipotesi 1 (piu' probabile): l'aggiornamento ha riscritto anche i file dell'estensione e Edge, leggendoli a meta', l'ha spenta. Ipotesi 2: Edge disattiva da solo le estensioni in modalita' sviluppatore (dopo un suo aggiornamento o un riavvio).
+**Fix applicato:** l'utente ha riattivato l'estensione in edge://extensions (funziona). In piu', l'aggiornatore salta i file il cui contenuto e' gia' identico (verificato con un'installazione simulata: manifest e web non toccati). Da rivedere se si ripresenta: leggere l'eventuale errore rosso sotto l'estensione in edge://extensions.
+
+**File consegnati/modificati:** `progetti/stream-deck-ipad/software/server.py`, `VERSION` (38), questo documento.
+
+---
 
 ### [2026-12-24 14:30] Riorganizzazione del repository e aggiornamento automatico dalla nuova cartella (pannello versioni 36-37)
 
