@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stream Deck - impostazione guidata</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1b1b1d; color: #f3f3f3; font: 16px/1.5 "Segoe UI", -apple-system, "Helvetica Neue", sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: #9a9aa2; margin: 0 0 24px; }
+  .ok { color: #4cc2a0; font-weight: 600; }
+  .card { background: #262629; border-radius: 10px; padding: 20px 22px; margin-bottom: 16px; }
+  .card h2 { font-size: 18px; margin: 0 0 10px; display: flex; align-items: center; }
+  .n { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: #0078d4; color: #fff; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; margin-right: 12px; flex: none; }
+  .opt { font-size: 12px; color: #9a9aa2; margin-left: 10px; font-weight: 400; border: 1px solid #55555c; border-radius: 10px; padding: 1px 8px; }
+  .row { display: flex; align-items: flex-start; }
+  .qr { width: 190px; height: 190px; flex: none; border-radius: 8px; overflow: hidden; margin-right: 24px; background: #fff; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  code, .addr { background: #1b1b1d; border-radius: 6px; padding: 3px 9px; font-family: Consolas, monospace; font-size: 15px; word-break: break-all; }
+  ol { margin: 6px 0 0; padding-left: 22px; } li { margin: 4px 0; }
+  button { background: #0078d4; color: #fff; border: 0; border-radius: 6px; padding: 9px 18px; font: inherit; cursor: pointer; }
+  button.sec { background: #3a3a40; }
+  button:disabled { opacity: .5; cursor: default; }
+  .muted { color: #9a9aa2; font-size: 14px; }
+  .sw { display: inline-block; vertical-align: middle; width: 46px; height: 26px; border-radius: 13px; background: #55555c; position: relative; cursor: pointer; margin-right: 12px; }
+  .sw:after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .sw.on { background: #0078d4; } .sw.on:after { left: 23px; }
+  .done { text-align: center; margin-top: 26px; }
+  @media (max-width: 640px) { .row { flex-direction: column; } .qr { margin: 0 0 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Stream Deck per iPad</h1>
+  <p class="sub"><span class="ok" id="srv">Il server &egrave; attivo</span> &middot; versione <span id="ver">-</span>. Pochi passi e il pannello &egrave; pronto.</p>
+
+  <div class="card">
+    <h2><span class="n">1</span>Apri il pannello sull'iPad</h2>
+    <div class="row">
+      <div class="qr" id="qr"></div>
+      <div>
+        <ol>
+          <li>Collega l'iPad alla <b>stessa Wi-Fi</b> di questo PC.</li>
+          <li>Apri la fotocamera dell'iPad e inquadra il codice: tocca il collegamento che compare.</li>
+          <li>Il pannello si apre in Safari.</li>
+        </ol>
+        <p class="muted">Se il codice non si legge, scrivi questo indirizzo in Safari:<br><span class="addr" id="urlIp">-</span></p>
+        <p class="muted">Oppure, pi&ugrave; stabile (non cambia se il router assegna un altro numero al PC):<br><span class="addr" id="urlName">-</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>Aggiungilo alla schermata Home</h2>
+    <ol>
+      <li>In Safari tocca il pulsante <b>Condividi</b> (il quadrato con la freccia).</li>
+      <li>Scegli <b>Aggiungi a Home</b> e conferma: il pannello si apre a schermo intero, come un'app.</li>
+      <li>Consigliato: <b>Impostazioni &rarr; Schermo e luminosit&agrave; &rarr; Blocco automatico: Mai</b>, e lascia l'iPad in carica.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>Avvia il pannello con Windows</h2>
+    <p><span class="sw" id="sw"></span><span id="swt">Controllo...</span></p>
+    <p class="muted">Quando accendi il PC il server parte da solo, senza finestre. Un'icona vicino all'orologio permette di riaprire questa guida, copiare l'indirizzo, riavviare o uscire.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span>Estensione di Edge<span class="opt">facoltativa</span></h2>
+    <p>Serve solo per la pagina <b>Claude</b> (limiti di utilizzo, sessioni, contesto). Senza, il resto funziona uguale.</p>
+    <ol>
+      <li>In Edge apri <code>edge://extensions</code> e attiva <b>Modalit&agrave; sviluppatore</b>.</li>
+      <li>Tocca <b>Carica estensione decompressa</b> e scegli questa cartella:</li>
+    </ol>
+    <p><span class="addr" id="ext">-</span> <button class="sec" id="cpext">Copia percorso</button></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">5</span>Personalizza i pulsanti</h2>
+    <p>Le tue modifiche stanno nel file <code>buttons.user.json</code>: gli aggiornamenti non lo toccano. Puoi cambiare stile e impostazioni, aggiungere pagine, sostituirle o nasconderle (vedi il README). Un editor visuale arriver&agrave; in una prossima versione.</p>
+    <p><button class="sec" id="folder">Apri la cartella del pannello</button></p>
+  </div>
+
+  <div class="done"><button id="done">Ho finito, chiudi la guida</button>
+    <p class="muted" id="again">Puoi riaprirla dall'icona vicino all'orologio: &laquo;Impostazione guidata&raquo;.</p></div>
+</div>
+<script>
+  var tok = (/[?&]t=([^&]*)/.exec(location.search) || [])[1] || '';
+  function url(p) { return p + (tok ? '?t=' + tok : ''); }
+  function call(method, path, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open(method, url(path)); x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} cb && cb(x.status, j); };
+    x.onerror = function () { cb && cb(0, null); };
+    x.send(body ? JSON.stringify(body) : null);
+  }
+  function $(id) { return document.getElementById(id); }
+  var auto = false;
+  function paintAuto() { $('sw').className = 'sw' + (auto ? ' on' : ''); $('swt').textContent = auto ? 'Attivo: parte da solo quando accedi a Windows' : 'Spento: dovrai avviarlo a mano'; }
+  call('GET', '/api/setup/info', null, function (st, d) {
+    if (!d) { $('srv').textContent = 'Il server non risponde'; return; }
+    $('ver').textContent = d.version; $('qr').innerHTML = d.qr; $('urlIp').textContent = d.urlIp; $('urlName').textContent = d.urlName;
+    $('ext').textContent = d.extPath; auto = d.autostart; paintAuto();
+    if (!d.windows) { $('swt').textContent = 'Disponibile solo su Windows'; }
+  });
+  $('sw').onclick = function () {
+    auto = !auto; paintAuto();
+    call('POST', '/api/setup/autostart', { on: auto }, function (st) { if (st !== 200) { auto = !auto; paintAuto(); $('swt').textContent = 'Non riuscito (apri questa pagina dal PC)'; } });
+  };
+  $('cpext').onclick = function () { call('POST', '/api/setup/copy', { what: 'ext' }, function (st) { $('cpext').textContent = st === 200 ? 'Copiato' : 'Non riuscito'; }); };
+  $('folder').onclick = function () { call('POST', '/api/setup/folder', {}); };
+  $('done').onclick = function () { call('POST', '/api/setup/done', {}, function () { $('done').textContent = 'Fatto - puoi chiudere questa scheda'; $('done').disabled = true; }); };
+</script>
+</body>
+</html>

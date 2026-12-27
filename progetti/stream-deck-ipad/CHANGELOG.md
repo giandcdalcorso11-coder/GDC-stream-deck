@@ -1,5 +1,14 @@
 # Changelog
 
+## v41
+- `installa.bat`: installatore guidato (Python, componenti dell'icona, firewall sulle reti private, avvio con Windows, prima partenza con la guida).
+
+## v40
+- Pagina di primo avvio `/setup.html` con codice QR, passi per la Home, avvio con Windows, estensione di Edge; voce nel menu dell'icona.
+
+## v39
+- Impostazioni e modifiche dell'utente in `buttons.user.json`: gli aggiornamenti sostituiscono solo `buttons.json` (pagine di fabbrica). Migrazione automatica delle impostazioni esistenti.
+
 ## v37
 - Aggiornamento automatico dalla cartella `software/` del ramo condiviso; percorso del logo di Bambu in `settings.logoPath`.
 

@@ -44,11 +44,69 @@ def log(*a):
 _cfg = {"mtime": None, "data": DEFAULT_CFG}
 
 
-def load_config():
+USER_CONFIG = os.path.join(BASE, "buttons.user.json")
+
+
+def _mtime(path):
     try:
-        m = os.path.getmtime(CONFIG)
+        return os.path.getmtime(path)
     except OSError:
-        m = 0
+        return 0
+
+
+def _legacy_logo(pages):
+    """Vecchie copie di buttons.json avevano il percorso del logo scritto nel pulsante: lo si recupera."""
+    for pg in pages:
+        for bt in pg.get("buttons", []):
+            for st in (bt.get("action") or {}).get("steps", []):
+                if isinstance(st.get("text"), str) and st["text"].lower().endswith(".svg") and "\\" in st["text"]:
+                    return st["text"]
+    return ""
+
+
+def _write_user_from(old):
+    """Primo avvio con la separazione dei file: le impostazioni che stavano in buttons.json passano in buttons.user.json."""
+    if os.path.exists(USER_CONFIG):
+        return
+    st = dict(old.get("settings", {}))
+    if not st.get("logoPath"):
+        lp = _legacy_logo(old.get("pages", []))
+        if lp:
+            st["logoPath"] = lp
+    if os.path.exists(CONFIG + ".bak") or os.path.exists(os.path.join(BASE, "server.log")):
+        st.setdefault("setupDone", True)                    # installazione gia' in uso: niente guida di primo avvio
+    try:
+        with open(USER_CONFIG, "w", encoding="utf-8") as f:
+            json.dump({"settings": st}, f, ensure_ascii=False, indent=2)
+    except OSError as e:
+        log("impossibile creare buttons.user.json:", e)
+
+
+def merge_config(base, user):
+    """buttons.json = pagine di fabbrica (si aggiornano); buttons.user.json = impostazioni e modifiche dell'utente (non si toccano mai).
+    L'utente puo': cambiare le impostazioni, sostituire 'desktop' o 'volumeApps', sostituire una pagina (stesso id), aggiungerne,
+    nasconderne ('hidePages': [id...])."""
+    data = dict(base)
+    data["settings"] = dict(base.get("settings", {}))
+    data["settings"].update(user.get("settings", {}))
+    for k in ("desktop", "volumeApps"):
+        if isinstance(user.get(k), list):
+            data[k] = user[k]
+    pages = list(base.get("pages", []))
+    for up in user.get("pages", []):
+        for i, p in enumerate(pages):
+            if p.get("id") == up.get("id"):
+                pages[i] = up
+                break
+        else:
+            pages.append(up)
+    hide = set(user.get("hidePages", []))
+    data["pages"] = [p for p in pages if p.get("id") not in hide]
+    return data
+
+
+def load_config():
+    m = max(_mtime(CONFIG), _mtime(USER_CONFIG))
     if m != _cfg["mtime"]:
         try:
             with open(CONFIG, encoding="utf-8") as f:
@@ -56,9 +114,17 @@ def load_config():
             data.setdefault("settings", {})
             for k in ("volumeApps", "desktop", "pages"):
                 data.setdefault(k, [])
-            _cfg["data"] = data
+            if not os.path.exists(USER_CONFIG):
+                _write_user_from(data)
+            user = {}
+            try:
+                with open(USER_CONFIG, encoding="utf-8") as f:
+                    user = json.load(f)
+            except OSError:
+                pass
+            _cfg["data"] = merge_config(data, user)
         except Exception as e:
-            log("buttons.json non valido, tengo la versione precedente:", e)
+            log("buttons.json o buttons.user.json non valido, tengo la versione precedente:", e)
         _cfg["mtime"] = m
     return _cfg["data"], _cfg["mtime"]
 
@@ -67,7 +133,7 @@ def load_config():
 # Controlla su GitHub (repository pubblico) se c'e' una versione piu' nuova, scarica i file, li sostituisce e si riavvia.
 UPDATE = {"repo": "giandcdalcorso11-coder/GDC-stream-deck", "branch": "claude/affectionate-edison-tjv18y",
           "subdir": "progetti/stream-deck-ipad/software"}   # nel repository i file del pannello stanno in questa cartella
-UPDATE_PATHS = ("server.py", "start.bat", "start_hidden.vbs", "installa_avvio.bat", "rimuovi_avvio.bat", "README.md", "VERSION", "buttons.json", "web/", "edge-extension/")
+UPDATE_PATHS = ("server.py", "qr.py", "start.bat", "start_hidden.vbs", "installa.bat", "installa_avvio.bat", "rimuovi_avvio.bat", "README.md", "VERSION", "buttons.json", "web/", "edge-extension/")
 RESTART_CODE = 75           # start.bat e start_hidden.vbs rilanciano il server quando esce con questo codice
 UPD = {"status": "mai controllato", "checked": 0}
 SRV = [None]
@@ -132,23 +198,15 @@ def check_update():
     if "server.py" not in files or "web/index.html" not in files or "VERSION" not in files:
         raise ValueError("pacchetto incompleto")
     compile(files["server.py"], "server.py", "exec")           # sintassi valida prima di sostituire
-    if "buttons.json" in files:                                 # si tengono le impostazioni (porta, token, stile...)
-        new = json.loads(files["buttons.json"].decode("utf-8"))
+    if "buttons.json" in files:                                 # pagine di fabbrica: si sostituiscono; impostazioni e modifiche stanno in buttons.user.json
         try:
             with open(CONFIG, encoding="utf-8") as f:
                 old = json.load(f)
-            new.setdefault("settings", {}).update(old.get("settings", {}))
-            if not new["settings"].get("logoPath"):         # il percorso personale del logo non sta nel repository pubblico: si conserva dalla copia locale
-                for pg in old.get("pages", []):
-                    for bt in pg.get("buttons", []):
-                        for st in (bt.get("action") or {}).get("steps", []):
-                            if isinstance(st.get("text"), str) and st["text"].lower().endswith(".svg") and "\\" in st["text"]:
-                                new["settings"]["logoPath"] = st["text"]
+            _write_user_from(old)                               # se serve, prima di sovrascrivere si salvano le impostazioni
             with open(CONFIG + ".bak", "w", encoding="utf-8") as f:
                 json.dump(old, f, ensure_ascii=False, indent=2)
         except (OSError, ValueError):
             pass
-        files["buttons.json"] = json.dumps(new, ensure_ascii=False, indent=2).encode("utf-8")
     order = [r for r in files if r != "VERSION"] + ["VERSION"]   # VERSION per ultimo: se qualcosa si interrompe, riprova
     for rel in order:
         path = os.path.join(BASE, *rel.split("/"))
@@ -1198,6 +1256,59 @@ def public_button(b):
             "pos": b.get("pos", ""), "menu": [public_button(m) for m in b.get("menu", [])], "flex": b.get("flex", 1), "appOrder": b.get("appOrder", 0), "appSpan": b.get("appSpan", 2)}
 
 
+# ---------------------------------------------------------------- impostazione guidata (pagina /setup.html)
+STARTUP_LNK = os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "GDC Stream Deck.lnk")
+
+
+def save_user_settings(changes):
+    try:
+        with open(USER_CONFIG, encoding="utf-8") as f:
+            u = json.load(f)
+    except (OSError, ValueError):
+        u = {}
+    u.setdefault("settings", {}).update(changes)
+    with open(USER_CONFIG, "w", encoding="utf-8") as f:
+        json.dump(u, f, ensure_ascii=False, indent=2)
+
+
+def autostart_on():
+    return IS_WIN and os.path.exists(STARTUP_LNK)
+
+
+def set_autostart(on):
+    if not IS_WIN:
+        log("[simulato] avvio con Windows:", on)
+        return
+    if on:
+        ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:GDC_LNK); $s.TargetPath=$env:GDC_TARGET; "
+              "$s.WorkingDirectory=$env:GDC_DIR; $s.Save()")
+        env = dict(os.environ, GDC_LNK=STARTUP_LNK, GDC_TARGET=os.path.join(BASE, "start_hidden.vbs"), GDC_DIR=BASE)
+        subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], env=env,
+                       creationflags=0x08000000, timeout=30)
+    elif os.path.exists(STARTUP_LNK):
+        os.remove(STARTUP_LNK)
+
+
+def setup_info(port):
+    import qr
+    tok = load_config()[0]["settings"].get("token", "")
+    suffix = ("?t=" + tok) if tok else ""
+    url_ip = "http://%s:%d/%s" % (local_ip(), port, suffix)
+    return {"urlIp": url_ip, "urlName": name_url(port, tok), "qr": qr.qr_svg(url_ip), "autostart": autostart_on(),
+            "extPath": os.path.join(BASE, "edge-extension"), "version": local_version(), "windows": IS_WIN,
+            "done": bool(load_config()[0]["settings"].get("setupDone"))}
+
+
+def open_setup(port):
+    if not IS_WIN or DEMO:
+        return
+    tok = load_config()[0]["settings"].get("token", "")
+    try:
+        os.startfile("http://localhost:%d/setup.html%s" % (port, ("?t=" + tok) if tok else ""))
+    except OSError as e:
+        log("impossibile aprire la guida:", e)
+
+
 class Server(ThreadingHTTPServer):
     def handle_error(self, request, client_address):
         pass          # l'iPad chiude spesso le connessioni: non e' un errore da mostrare
@@ -1242,6 +1353,8 @@ class Handler(BaseHTTPRequestHandler):
                     "pages": [{"id": p.get("id"), "name": p.get("name", ""), "view": p.get("view", ""), "icon": p.get("icon", ""),
                                "dials": p.get("dials", []),
                                "buttons": [public_button(b) for b in p.get("buttons", [])]} for p in data["pages"]]})
+            if u.path == "/api/setup/info":
+                return self._send(200, setup_info(self.server.server_address[1]))
             if u.path == "/api/state":
                 cl = dict(CLAUDE)
                 cl["age"] = round(time.time() - cl["ts"], 1) if cl["ts"] else None
@@ -1321,6 +1434,21 @@ class Handler(BaseHTTPRequestHandler):
                 pad_action(body)
             elif u.path == "/api/wheel":
                 wheel_action(body)
+            elif u.path.startswith("/api/setup/"):
+                if self.client_address[0] not in ("127.0.0.1", "::1"):        # queste azioni cambiano il PC: solo da questo PC
+                    return self._send(403, {"error": "solo dal PC"})
+                act = u.path[len("/api/setup/"):]
+                if act == "autostart":
+                    set_autostart(bool(body.get("on")))
+                elif act == "done":
+                    save_user_settings({"setupDone": True})
+                elif act == "copy":
+                    _copy_text(setup_info(self.server.server_address[1])["urlIp" if body.get("what") == "url" else "extPath"])
+                elif act == "folder":
+                    if IS_WIN:
+                        os.startfile(BASE)
+                else:
+                    return self._send(404, {"error": "not found"})
             elif u.path == "/api/volume":
                 target = body.get("target")
                 if target != "master" and target not in [a["id"] for a in cfg["volumeApps"]] + [d["id"] for d in DYN]:
@@ -1375,7 +1503,7 @@ def _stop_server(restart):
         threading.Thread(target=SRV[0].shutdown, daemon=True).start()
 
 
-def start_tray(url, url2=None):
+def start_tray(url, url2=None, port=8080):
     """Icona vicino all'orologio (solo Windows, serve pystray + Pillow: se mancano il server parte lo stesso, senza icona)."""
     if not IS_WIN or os.environ.get("PANEL_DEMO"):
         return
@@ -1448,6 +1576,7 @@ def start_tray(url, url2=None):
 
     menu = pystray.Menu(
         pystray.MenuItem("Apri il pannello", open_panel, default=True),
+        pystray.MenuItem("Impostazione guidata (QR per l'iPad)", lambda icon=None, item=None: open_setup(port)),
         pystray.MenuItem("Copia indirizzo: " + url, copy_url),
         pystray.MenuItem("Copia indirizzo con il nome del PC: " + url2, copy_url2, visible=bool(url2)),
         pystray.MenuItem("Mostra il registro", show_log),
@@ -1492,7 +1621,9 @@ def main():
     panel_url = "http://%s:%d/%s" % (local_ip(), port, ("?t=" + tok) if tok else "")
     log("Pannello attivo. Sull'iPad apri:  " + panel_url)
     log("Indirizzo con il nome del PC (non cambia se il router assegna un altro IP):  " + name_url(port, tok))
-    threading.Thread(target=start_tray, args=(panel_url, name_url(port, tok)), daemon=True).start()   # in secondo piano: l'eventuale installazione non deve far attendere il pannello
+    if not cfg["settings"].get("setupDone"):
+        threading.Timer(3, open_setup, args=(port,)).start()       # primo avvio: si apre la guida sul PC
+    threading.Thread(target=start_tray, args=(panel_url, name_url(port, tok), port), daemon=True).start()   # in secondo piano: l'eventuale installazione non deve far attendere il pannello
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

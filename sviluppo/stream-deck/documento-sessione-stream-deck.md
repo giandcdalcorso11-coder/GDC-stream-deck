@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 17
-**Ultimo aggiornamento:** 2026-12-27 15:00
+**Versione:** 20
+**Ultimo aggiornamento:** 2026-12-27 19:30
 
 ## Vision
 
@@ -146,6 +146,51 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-30] Riconoscimento di tutte le sezioni di claude.ai (Design, Artefatti, Pianificate, Progetti...) dall'indirizzo; le chat di Claude Design hanno indirizzo /chat/...#page-... e vengono riconosciute da quello; il titolo della riga segue il titolo della scheda e si aggiorna. Confermato dall'utente ('aggiornato e funziona').
 
 ## Storico sessioni
+
+### [2026-12-27 19:30] Installatore guidato (pannello versione 41)
+
+**Riepilogo:** terzo passo del piano per altri utenti: `installa.bat` porta un PC Windows dal solo download della cartella al pannello funzionante, aprendo alla fine la guida con il codice QR.
+
+**Cosa e' stato fatto:** `installa.bat` in quattro passi: 1) Python 3 (controllo con `py -3`/`python`; se manca propone winget o apre la pagina di download), 2) `pystray` e `Pillow` con pip (facoltativo, se fallisce il pannello parte senza icona), 3) regola del firewall `GDC-StreamDeck` per la porta 8080 solo sulle reti private (conferma come amministratore, saltabile), 4) collegamento di avvio con Windows e prima partenza di `start_hidden.vbs`; la guida di primo avvio si apre da sola. Aggiunto a `UPDATE_PATHS`; README con la nuova procedura. **Non provato su Windows** (scritto e controllato solo a lettura: quoting del file batch, passaggi e messaggi da verificare su un PC pulito).
+
+**Decisioni prese:**
+- Contesto: l'installazione deve essere possibile a chi non conosce Python, firewall e cartelle di avvio.
+- Decisione: un unico file batch (nessun programma da compilare) con messaggi in italiano senza accenti per evitare problemi di codifica; nome regola del firewall senza spazi per non complicare il passaggio dei virgolettati a PowerShell.
+- Alternative scartate: programma unico `.exe` (per ora; rimandato a quando si distribuira' a molte persone).
+- Da rivedere se: la porta viene cambiata dalle impostazioni (la regola del firewall e' fissa sulla 8080).
+
+**File consegnati/modificati:** `software/installa.bat` (nuovo), `software/server.py` (`UPDATE_PATHS`), `software/VERSION` (41), README e CHANGELOG del progetto, questo documento.
+
+---
+
+### [2026-12-27 18:00] Pagina di primo avvio con codice QR (pannello versione 40)
+
+**Riepilogo:** secondo passo del piano per altri utenti: al primo avvio il server apre sul PC una guida (`/setup.html`) con codice QR per l'iPad, passi per la Home, interruttore dell'avvio con Windows, percorso dell'estensione di Edge e cartella delle personalizzazioni.
+
+**Cosa e' stato fatto:**
+- `qr.py`: generatore di codici QR con la sola libreria standard (byte, correzione M, versioni 1-6, fino a 106 caratteri); verificato decodificando con OpenCV sei indirizzi di lunghezza diversa (da 1 a 104 caratteri).
+- Server: `/api/setup/info` (indirizzi con IP e con nome del PC, QR in SVG, stato dell'avvio automatico, percorso dell'estensione), `/api/setup/autostart`, `/api/setup/copy`, `/api/setup/folder`, `/api/setup/done`: le azioni che cambiano il PC rispondono solo a richieste dal PC stesso (127.0.0.1). La guida si apre da sola una volta (impostazione `setupDone` in `buttons.user.json`); le installazioni gia' in uso risultano gia' completate (nessuna guida a sorpresa per chi ha gia' il pannello). Nuova voce nel menu dell'icona: "Impostazione guidata (QR per l'iPad)".
+- Provato in simulazione (pagina, QR, attivazione e chiusura della guida); l'apertura automatica, l'avvio con Windows e la copia negli appunti non provati su Windows.
+
+**File consegnati/modificati:** `software/qr.py` (nuovo), `software/web/setup.html` (nuovo), `software/server.py` (nuovi comandi, `qr.py` aggiunto agli aggiornamenti), `software/VERSION` (40), README e CHANGELOG del progetto, questo documento.
+
+---
+
+### [2026-12-27 16:30] Prodotto per altri utenti: impostazioni separate dalle pagine di fabbrica (pannello versione 39)
+
+**Riepilogo:** discusso come rendere il pannello usabile da altri (pagine personalizzabili con schermate fisse, editor dei pulsanti, installazione guidata) e fatto il primo passo: le impostazioni e le modifiche dell'utente stanno ora in `buttons.user.json`, che gli aggiornamenti non toccano.
+
+**Decisioni prese:**
+- Contesto: il repository e' pubblico e altri potrebbero usare il pannello; oggi l'aggiornamento sovrascrive le pagine e l'installazione richiede molti passaggi manuali.
+- Decisione: schermate fisse (orologio, CPU/RAM, Spotify, volumi, desktop, stili) e pagine per programma personalizzabili; moduli speciali (Claude con estensione, ghiere DaVinci, sequenza logo Bambu) come modelli pronti. Ordine di lavoro: 1) separazione file di fabbrica / file utente (fatto), 2) pagina di primo avvio con codice QR, 3) installatore guidato (`installa.bat`: Python, componenti, firewall sulle reti private, avvio automatico), 4) editor dei pulsanti su `/editor` solo dal PC, con token attivo di default (l'azione "avvia programma" permette di eseguire programmi), 5) in seguito un programma unico senza Python.
+- Alternative scartate: versione con pagine tutte fisse e solo configurabile (troppo rigida); estensione di Edge sullo store (richiede una verifica; resta facoltativa e spiegata a parte).
+- Da rivedere se: si decide di distribuire il pannello a molte persone (allora programma unico e store).
+
+**Cosa e' stato fatto:** `buttons.user.json` con `settings`, `pages` (stesso id = sostituisce, nuovo id = aggiunge), `hidePages`, `desktop`/`volumeApps`; migrazione automatica delle impostazioni gia' presenti in `buttons.json` (porta, token, stile, percorso del logo); l'aggiornatore sostituisce `buttons.json` e conserva `buttons.json.bak`. Provato con un'installazione simulata (pagina nascosta, pagina sostituita, pagina aggiunta, aggiornamento che mantiene tutto).
+
+**File consegnati/modificati:** `software/server.py`, `software/VERSION` (39), `README.md` del progetto (sezione "Personalizzare"), `CHANGELOG.md`, `.gitignore`, questo documento.
+
+---
 
 ### [2026-12-27 15:00] Estensione di Edge spenta dopo l'aggiornamento (pannello versione 38)
 
