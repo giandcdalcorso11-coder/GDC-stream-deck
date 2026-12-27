@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stream Deck - editor dei pulsanti</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1b1b1d; color: #f3f3f3; font: 15px/1.45 "Segoe UI", -apple-system, "Helvetica Neue", sans-serif; }
+  header { display: flex; align-items: center; padding: 12px 20px; background: #262629; position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; flex: 1; }
+  #msg { margin-right: 16px; color: #9a9aa2; font-size: 14px; } #msg.err { color: #ff7b80; } #msg.ok { color: #4cc2a0; } #msg.dirty { color: #ffc861; }
+  button { font: inherit; color: #fff; background: #0078d4; border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+  button.sec { background: #3a3a40; } button.dng { background: #7a2b2f; } button:disabled { opacity: .45; cursor: default; }
+  button.sm { padding: 4px 10px; font-size: 13px; }
+  main { display: flex; gap: 16px; padding: 16px 20px 40px; align-items: flex-start; flex-wrap: wrap; }
+  .col { background: #262629; border-radius: 10px; padding: 14px; }
+  #pages { flex: 0 0 230px; } #center { flex: 1 1 420px; min-width: 300px; } #props { flex: 0 0 300px; }
+  h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #9a9aa2; margin: 0 0 10px; font-weight: 600; }
+  .pg { display: flex; align-items: center; background: #1b1b1d; border-radius: 8px; padding: 9px 12px; margin-bottom: 6px; cursor: pointer; }
+  .pg.on { background: #0078d4; } .pg .nm { flex: 1; } .pg .tag { font-size: 11px; color: #c8c8d0; opacity: .8; margin-left: 6px; }
+  .pg.hid .nm { opacity: .5; text-decoration: line-through; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; background: #1b1b1d; border-radius: 10px; padding: 12px; }
+  .tile { background: #2f2f33; border-radius: 8px; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; text-align: center; padding: 8px 6px; cursor: pointer; gap: 6px; position: relative; }
+  .tile.sel { box-shadow: 0 0 0 2px #0078d4; } .tile.over { box-shadow: 0 0 0 2px #ffc861; }
+  .tile svg { width: 26px; height: 26px; }
+  .tile.add { border: 1px dashed #55555c; background: transparent; color: #b4b4bc; }
+  .c-sys svg { color: #4ca8ff; } .c-audio svg { color: #4cc2ff; } .c-work svg { color: #8e8cd8; } .c-danger svg { color: #ff6b70; }
+  label { display: block; font-size: 12px; color: #9a9aa2; margin: 12px 0 4px; }
+  input, select { width: 100%; background: #1b1b1d; color: #f3f3f3; border: 1px solid #3a3a40; border-radius: 6px; padding: 8px 10px; font: inherit; }
+  .icons { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-height: 170px; overflow: auto; background: #1b1b1d; border-radius: 6px; padding: 6px; }
+  .icons span { display: flex; align-items: center; justify-content: center; height: 34px; border-radius: 6px; cursor: pointer; color: #cfcfd6; }
+  .icons span.on { background: #0078d4; color: #fff; } .icons svg { width: 20px; height: 20px; }
+  .note { font-size: 13px; color: #b4b4bc; background: #1b1b1d; border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  pre { margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; word-break: break-all; color: #cfcfd6; }
+</style>
+</head>
+<body>
+<header><h1>Editor dei pulsanti</h1><span id="msg">Caricamento...</span><button id="save" disabled>Salva</button></header>
+<main>
+  <div class="col" id="pages"></div>
+  <div class="col" id="center"></div>
+  <div class="col" id="props"></div>
+</main>
+<script>
+(function () {
+  var tok = (/[?&]t=([^&]*)/.exec(location.search) || [])[1] || '';
+  function url(p) { return p + (tok ? '?t=' + tok : ''); }
+  function call(method, path, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open(method, url(path)); x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} cb(x.status, j); };
+    x.onerror = function () { cb(0, null); };
+    x.send(body ? JSON.stringify(body) : null);
+  }
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (html != null) { e.innerHTML = html; } return e; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+  var D = null, pages = [], hidden = {}, fmap = {}, pi = 0, bi = -1, dirty = false, icons = {}, dragFrom = -1;
+  var ICON_LIST = [];
+  var ACTIONS = [['hotkey', 'Scorciatoia da tastiera'], ['media', 'Tasto multimediale'], ['url', 'Apri un indirizzo web'], ['run', 'Avvia un programma'], ['lock', 'Blocca Windows']];
+  var MEDIA_LAB = { playpause: 'Play / Pausa', next: 'Brano successivo', prev: 'Brano precedente', stop: 'Stop', mute: 'Muto', voldown: 'Volume -', volup: 'Volume +' };
+
+  function icon(name) {
+    var inner = icons[name];
+    return inner ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>' : '<svg viewBox="0 0 24 24"></svg>';
+  }
+  function setMsg(t, c) { var m = $('msg'); m.textContent = t; m.className = c || ''; }
+  function touch() { dirty = true; $('save').disabled = false; setMsg('Modifiche non salvate', 'dirty'); }
+
+  function load() {
+    call('GET', '/api/editor/data', null, function (st, d) {
+      if (!d) { setMsg('Il server non risponde', 'err'); return; }
+      D = d; icons = d.icons; ICON_LIST = Object.keys(icons).sort();
+      fmap = {}; d.factory.forEach(function (p) { fmap[p.id] = p; });
+      pages = clone(d.factory);
+      d.user.pages.forEach(function (up) {
+        var k = -1; pages.forEach(function (p, i) { if (p.id === up.id) { k = i; } });
+        if (k >= 0) { pages[k] = clone(up); } else { pages.push(clone(up)); }
+      });
+      hidden = {}; d.user.hidePages.forEach(function (h) { hidden[h] = true; });
+      pi = 0; bi = -1; dirty = false; $('save').disabled = true; setMsg('Tutto salvato');
+      draw();
+    });
+  }
+
+  function slug(s) { return (s || 'pagina').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'pagina'; }
+  function uniq(base, taken) { var id = base, n = 2; while (taken(id)) { id = base + '-' + n++; } return id; }
+
+  /* ---- pagine ---- */
+  function drawPages() {
+    var box = $('pages'); box.innerHTML = '<h2>Pagine</h2>';
+    pages.forEach(function (p, i) {
+      var tag = !fmap[p.id] ? 'tua' : same(p, fmap[p.id]) ? '' : 'modificata';
+      var r = el('div', 'pg' + (i === pi ? ' on' : '') + (hidden[p.id] ? ' hid' : ''), '<span class="nm">' + esc(p.name || p.id) + '</span><span class="tag">' + (hidden[p.id] ? 'nascosta' : tag) + '</span>');
+      r.onclick = function () { pi = i; bi = -1; draw(); };
+      box.appendChild(r);
+    });
+    var add = el('div', 'pg', '<span class="nm" style="color:#b4b4bc;text-align:center">+ Nuova pagina</span>');
+    add.style.border = '1px dashed #55555c'; add.style.background = 'transparent';
+    add.onclick = function () {
+      var id = uniq('mia', function (x) { return pages.some(function (p) { return p.id === x; }); });
+      pages.push({ id: id, name: 'Nuova pagina', match: [], icon: 'desk', buttons: [] }); pi = pages.length - 1; bi = -1; touch(); draw();
+    };
+    box.appendChild(add);
+  }
+
+  /* ---- anteprima ---- */
+  function drawCenter() {
+    var p = pages[pi], box = $('center'); box.innerHTML = '';
+    if (!p) { return; }
+    var h = el('div', '', '<h2>Pagina: ' + esc(p.name) + '</h2>'); box.appendChild(h);
+    if (p.view) { box.appendChild(el('div', 'note', 'Pagina speciale (vista &laquo;' + esc(p.view) + '&raquo;): la disposizione la decide il pannello; qui cambi i pulsanti e il loro ordine.' + (p.view === 'claude' ? ' Questa pagina mostra le sessioni di Claude e non ha pulsanti.' : ''))); }
+    var g = el('div', 'grid');
+    p.buttons.forEach(function (b, i) {
+      var t = el('div', 'tile c-' + (b.cat || 'sys') + (i === bi ? ' sel' : ''), icon(b.icon) + '<span>' + esc(b.label) + '</span>');
+      if ((b.span || 1) > 1) { t.style.gridColumn = 'span ' + Math.min(b.span, 4); }
+      t.draggable = true;
+      t.onclick = function () { bi = i; draw(); };
+      t.ondragstart = function (e) { dragFrom = i; e.dataTransfer.setData('text', String(i)); };
+      t.ondragover = function (e) { e.preventDefault(); t.classList.add('over'); };
+      t.ondragleave = function () { t.classList.remove('over'); };
+      t.ondrop = function (e) {
+        e.preventDefault();
+        if (dragFrom < 0 || dragFrom === i) { return; }
+        var m = p.buttons.splice(dragFrom, 1)[0]; p.buttons.splice(i, 0, m); bi = i; dragFrom = -1; touch(); draw();
+      };
+      g.appendChild(t);
+    });
+    var add = el('div', 'tile add', '<span style="font-size:22px">+</span><span>Aggiungi pulsante</span>');
+    add.onclick = function () {
+      var id = uniq('b', function (x) { return p.buttons.some(function (b) { return b.id === x; }); });
+      p.buttons.push({ id: id, label: 'Nuovo', icon: 'play', cat: 'sys', action: { type: 'hotkey', keys: 'f13' } }); bi = p.buttons.length - 1; touch(); draw();
+    };
+    g.appendChild(add);
+    box.appendChild(g);
+    box.appendChild(el('div', 'note', 'Trascina un pulsante su un altro per cambiarne la posizione.'));
+
+    var ops = el('div', 'row');
+    var hide = el('button', 'sec sm', hidden[p.id] ? 'Mostra la pagina' : 'Nascondi la pagina');
+    hide.onclick = function () { if (hidden[p.id]) { delete hidden[p.id]; } else { hidden[p.id] = true; } touch(); draw(); };
+    ops.appendChild(hide);
+    if (fmap[p.id] && !same(p, fmap[p.id])) {
+      var rs = el('button', 'sec sm', 'Ripristina l\'originale');
+      rs.onclick = function () { if (confirm('Annullare le tue modifiche a questa pagina?')) { pages[pi] = clone(fmap[p.id]); bi = -1; touch(); draw(); } };
+      ops.appendChild(rs);
+    }
+    if (!fmap[p.id]) {
+      var del = el('button', 'dng sm', 'Elimina la pagina');
+      del.onclick = function () { if (confirm('Eliminare la pagina "' + p.name + '"?')) { delete hidden[p.id]; pages.splice(pi, 1); pi = 0; bi = -1; touch(); draw(); } };
+      ops.appendChild(del);
+    }
+    box.appendChild(ops);
+  }
+
+  /* ---- proprieta' ---- */
+  function field(label, node) { var w = el('div'); w.appendChild(el('label', '', label)); w.appendChild(node); return w; }
+  function input(val, on, ph) { var i = el('input'); i.value = val == null ? '' : val; if (ph) { i.placeholder = ph; } i.oninput = function () { on(i.value); touch(); }; return i; }
+
+  function drawProps() {
+    var box = $('props'); box.innerHTML = ''; var p = pages[pi];
+    if (!p) { return; }
+    if (bi < 0 || !p.buttons[bi]) {
+      box.appendChild(el('h2', '', 'Pagina'));
+      box.appendChild(field('Nome', input(p.name, function (v) { p.name = v; drawPages(); })));
+      box.appendChild(field('Si apre quando e\' in primo piano (programmi, separati da virgola)', input((p.match || []).join(', '), function (v) { p.match = v.split(',').map(function (s) { return s.trim(); }).filter(Boolean); }, 'resolve.exe, bambu-studio.exe')));
+      box.appendChild(el('div', 'note', 'Lascia vuoto per una pagina che scegli tu a mano. Il nome del programma lo vedi in Gestione attivit&agrave; (scheda Dettagli).'));
+      box.appendChild(el('div', 'note', 'Seleziona un pulsante per modificarlo.'));
+      return;
+    }
+    var b = p.buttons[bi];
+    box.appendChild(el('h2', '', 'Pulsante'));
+    box.appendChild(field('Nome', input(b.label, function (v) { b.label = v; drawCenter(); })));
+    var ig = el('div', 'icons');
+    ICON_LIST.forEach(function (n) {
+      var s = el('span', n === b.icon ? 'on' : '', icon(n)); s.title = n;
+      s.onclick = function () { b.icon = n; touch(); draw(); };
+      ig.appendChild(s);
+    });
+    box.appendChild(field('Icona', ig));
+    var cat = el('select'); [['sys', 'Blu (sistema)'], ['audio', 'Azzurro (audio)'], ['work', 'Viola (lavoro)'], ['danger', 'Rosso (attenzione)']].forEach(function (c) { var o = el('option', '', c[1]); o.value = c[0]; if ((b.cat || 'sys') === c[0]) { o.selected = true; } cat.appendChild(o); });
+    cat.onchange = function () { b.cat = cat.value; touch(); drawCenter(); };
+    box.appendChild(field('Colore dell\'icona', cat));
+
+    var a = b.action || { type: 'hotkey', keys: '' };
+    var adv = ['sequence', 'saver'].indexOf(a.type) > -1;
+    var sel = el('select');
+    ACTIONS.forEach(function (c) { var o = el('option', '', c[1]); o.value = c[0]; if (a.type === c[0]) { o.selected = true; } sel.appendChild(o); });
+    if (adv) { var o = el('option', '', a.type === 'saver' ? 'Salvaschermo' : 'Azione avanzata (non modificabile qui)'); o.value = a.type; o.selected = true; sel.appendChild(o); }
+    sel.onchange = function () {
+      var t = sel.value; if (t === a.type) { return; }
+      b.action = t === 'hotkey' ? { type: t, keys: '' } : t === 'media' ? { type: t, cmd: 'playpause' } : t === 'url' ? { type: t, url: 'https://' } : t === 'run' ? { type: t, path: '', args: [] } : { type: t };
+      touch(); draw();
+    };
+    box.appendChild(field('Cosa fa', sel));
+    if (a.type === 'hotkey') { box.appendChild(field('Tasti (separati da +)', input(a.keys, function (v) { a.keys = v; }, 'ctrl+shift+m'))); box.appendChild(el('div', 'note', 'Tasti: lettere, cifre, f1-f24, ctrl, shift, alt, win, enter, esc, space, tab, frecce, delete, home, end.')); }
+    else if (a.type === 'media') {
+      var ms = el('select'); D.media.forEach(function (m) { var o = el('option', '', MEDIA_LAB[m] || m); o.value = m; if (a.cmd === m) { o.selected = true; } ms.appendChild(o); });
+      ms.onchange = function () { a.cmd = ms.value; touch(); }; box.appendChild(field('Tasto', ms));
+    } else if (a.type === 'url') { box.appendChild(field('Indirizzo', input(a.url, function (v) { a.url = v; }, 'https://...'))); }
+    else if (a.type === 'run') {
+      box.appendChild(field('Programma (percorso completo)', input(a.path, function (v) { a.path = v; }, 'C:\\Programmi\\App\\app.exe')));
+      box.appendChild(field('Argomenti (uno per riga... separati da virgola)', input((a.args || []).join(', '), function (v) { a.args = v.split(',').map(function (s) { return s.trim(); }).filter(Boolean); })));
+      box.appendChild(el('div', 'note', 'Un pulsante che avvia un programma lo pu&ograve; fare chiunque tocchi il pannello: usalo solo con programmi di cui ti fidi.'));
+    } else if (adv) { box.appendChild(el('div', 'note', 'Questa azione (menu, mouse, finestre in sequenza) si conserva ma non si crea dall\'editor.<pre>' + esc(JSON.stringify(a, null, 1)) + '</pre>')); }
+
+    var ops = el('div', 'row');
+    var left = el('button', 'sec sm', '&larr; Sposta'); left.onclick = function () { if (bi > 0) { var m = p.buttons.splice(bi, 1)[0]; p.buttons.splice(--bi, 0, m); touch(); draw(); } };
+    var right = el('button', 'sec sm', 'Sposta &rarr;'); right.onclick = function () { if (bi < p.buttons.length - 1) { var m = p.buttons.splice(bi, 1)[0]; p.buttons.splice(++bi, 0, m); touch(); draw(); } };
+    var del = el('button', 'dng sm', 'Elimina'); del.onclick = function () { if (confirm('Eliminare il pulsante "' + b.label + '"?')) { p.buttons.splice(bi, 1); bi = -1; touch(); draw(); } };
+    ops.appendChild(left); ops.appendChild(right); ops.appendChild(del); box.appendChild(ops);
+  }
+
+  function draw() { drawPages(); drawCenter(); drawProps(); }
+
+  $('save').onclick = function () {
+    var over = pages.filter(function (p) { return !fmap[p.id] || !same(p, fmap[p.id]); });
+    var hide = Object.keys(hidden);
+    $('save').disabled = true; setMsg('Salvataggio...');
+    call('POST', '/api/editor/save', { pages: over, hidePages: hide }, function (st, r) {
+      if (st === 200) { dirty = false; setMsg('Salvato: il pannello si aggiorna da solo', 'ok'); }
+      else if (st === 403) { $('save').disabled = false; setMsg('Per salvare apri l\'editor dal PC (non dall\'iPad)', 'err'); }
+      else { $('save').disabled = false; setMsg((r && r.error) || 'Salvataggio non riuscito', 'err'); }
+    });
+  };
+  window.onbeforeunload = function () { return dirty ? 'Modifiche non salvate' : undefined; };
+  load();
+})();
+</script>
+</body>
+</html>

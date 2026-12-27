@@ -130,3 +130,13 @@ un codice QR da inquadrare con l'iPad, i passi per aggiungere il pannello alla H
 il percorso dell'estensione di Edge e il collegamento alla cartella con `buttons.user.json`. Le azioni che cambiano il PC
 (avvio con Windows, copia, apertura cartella) funzionano solo dal PC stesso, non dall'iPad. Il codice QR e' generato dal server
 (`qr.py`, solo libreria standard).
+
+
+## Editor dei pulsanti
+
+Dal PC apri `http://localhost:8080/editor.html` (o dall'icona vicino all'orologio: "Editor dei pulsanti"). A sinistra le pagine
+(nuova, nascondi, ripristina l'originale, elimina quelle tue), al centro i pulsanti (trascina per cambiare posizione, "Aggiungi
+pulsante"), a destra nome, icona, colore e azione del pulsante scelto. Azioni: scorciatoia da tastiera, tasto multimediale,
+indirizzo web, avvio di un programma, blocco di Windows. Le sequenze avanzate (menu, mouse, finestre) si conservano ma non si creano
+dall'editor. "Salva" scrive in `buttons.user.json` (copia di sicurezza `.bak`): il pannello si aggiorna da solo e gli aggiornamenti
+del programma non toccano le tue pagine. Salvare e' possibile solo dal PC, non dall'iPad.

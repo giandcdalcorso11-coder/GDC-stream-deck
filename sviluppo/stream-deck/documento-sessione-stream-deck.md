@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 20
-**Ultimo aggiornamento:** 2026-12-27 19:30
+**Versione:** 21
+**Ultimo aggiornamento:** 2026-12-27 21:00
 
 ## Vision
 
@@ -146,6 +146,22 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-30] Riconoscimento di tutte le sezioni di claude.ai (Design, Artefatti, Pianificate, Progetti...) dall'indirizzo; le chat di Claude Design hanno indirizzo /chat/...#page-... e vengono riconosciute da quello; il titolo della riga segue il titolo della scheda e si aggiorna. Confermato dall'utente ('aggiornato e funziona').
 
 ## Storico sessioni
+
+### [2026-12-27 21:00] Editor dei pulsanti (pannello versione 42)
+
+**Riepilogo:** ultimo passo del piano per altri utenti: una pagina `/editor.html` per creare, modificare, spostare e nascondere pagine e pulsanti senza toccare i file; il salvataggio e' possibile solo dal PC.
+
+**Cosa e' stato fatto:** `web/editor.html` a tre colonne (pagine, pulsanti con trascinamento, proprieta': nome, icona dalle icone del pannello, colore, azione: scorciatoia, tasto multimediale, indirizzo web, avvio programma, blocco Windows). Il server espone `/api/editor/data` e `/api/editor/save`: il salvataggio accetta solo da 127.0.0.1, valida pagine e pulsanti (identificativi, tasti riconosciuti, comandi multimediali, indirizzi http/https, programma indicato) e scrive in `buttons.user.json` (pagine di fabbrica modificate = sostituzioni, pagine nuove = aggiunte, `hidePages`), con copia `.bak`. Le sequenze avanzate (menu/mouse/finestre) si conservano se identiche a quelle esistenti, ma non si possono creare dall'editor (rifiutate dal server). Voce "Editor dei pulsanti" nel menu dell'icona e pulsante nella guida di primo avvio. Provato in simulazione con il browser: modifica del nome, aggiunta di un pulsante e di una pagina, salvataggio (file utente corretto), rifiuto di un tasto sconosciuto e di una sequenza nuova.
+
+**Decisioni prese:**
+- Contesto: l'azione "avvia programma" permette di far partire qualunque programma a chi tocca il pannello.
+- Decisione: l'editor scrive solo dal PC stesso; l'avviso nel campo dell'azione lo ricorda. Le pagine speciali (Claude, ghiere DaVinci, griglia Bambu) restano modificabili nei pulsanti ma non nella disposizione.
+- Da rivedere se: servono ghiere o sequenze create dall'utente (richiederebbe un editor dedicato) o se l'editor deve funzionare anche dall'iPad (richiederebbe un token obbligatorio).
+- Non provato su Windows e sull'iPad con un salvataggio reale; la configurazione si ricarica da sola (comportamento esistente).
+
+**File consegnati/modificati:** `software/web/editor.html` (nuovo), `software/web/setup.html`, `software/server.py`, `software/VERSION` (42), README e CHANGELOG del progetto, questo documento.
+
+---
 
 ### [2026-12-27 19:30] Installatore guidato (pannello versione 41)
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v42
+- Editor dei pulsanti (`/editor.html`): pagine, pulsanti, icone, azioni; salva in `buttons.user.json`; voce nel menu dell'icona e nella guida di primo avvio.
+
 ## v41
 - `installa.bat`: installatore guidato (Python, componenti dell'icona, firewall sulle reti private, avvio con Windows, prima partenza con la guida).
 
