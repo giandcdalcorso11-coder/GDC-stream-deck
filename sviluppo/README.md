@@ -11,6 +11,7 @@ Credenziali, token e password restano comunque fuori (file `secrets`/`.env` igno
 | GDC desk accessorize - gestione | Madre: indice e decisioni trasversali |
 | stream deck | Progetto pannello iPad |
 | stream friend | Progetto Compagno di giornata (schermetto ESP32-C6) |
+| orologio clessidra | Progetto orologio da scrivania a clessidra (Arduino Nano) |
 
 ## Progetti
 
@@ -18,6 +19,7 @@ Credenziali, token e password restano comunque fuori (file `secrets`/`.env` igno
 | --- | --- | --- | --- |
 | stream deck | `stream-deck/` | `../progetti/stream-deck-ipad/` | In uso: pannello versione 37, pagine per programma, estensione di Edge, aggiornamento automatico |
 | stream friend | `stream-friend/` | `../progetti/stream-friend/` | Step 1: sketch scritto, da provare |
+| orologio clessidra | `orologio-clessidra/` | `../progetti/orologio-clessidra/` | v1 e v2: da documentare |
 
 Ogni cartella di sviluppo ha `documento-sessione-<nome>.md` e `note/`.
 
