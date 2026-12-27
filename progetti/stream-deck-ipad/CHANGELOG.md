@@ -1,5 +1,8 @@
 # Changelog
 
+## v40
+- Pagina di primo avvio `/setup.html` con codice QR, passi per la Home, avvio con Windows, estensione di Edge; voce nel menu dell'icona.
+
 ## v39
 - Impostazioni e modifiche dell'utente in `buttons.user.json`: gli aggiornamenti sostituiscono solo `buttons.json` (pagine di fabbrica). Migrazione automatica delle impostazioni esistenti.
 

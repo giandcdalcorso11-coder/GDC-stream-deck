@@ -73,6 +73,8 @@ def _write_user_from(old):
         lp = _legacy_logo(old.get("pages", []))
         if lp:
             st["logoPath"] = lp
+    if os.path.exists(CONFIG + ".bak") or os.path.exists(os.path.join(BASE, "server.log")):
+        st.setdefault("setupDone", True)                    # installazione gia' in uso: niente guida di primo avvio
     try:
         with open(USER_CONFIG, "w", encoding="utf-8") as f:
             json.dump({"settings": st}, f, ensure_ascii=False, indent=2)
@@ -131,7 +133,7 @@ def load_config():
 # Controlla su GitHub (repository pubblico) se c'e' una versione piu' nuova, scarica i file, li sostituisce e si riavvia.
 UPDATE = {"repo": "giandcdalcorso11-coder/GDC-stream-deck", "branch": "claude/affectionate-edison-tjv18y",
           "subdir": "progetti/stream-deck-ipad/software"}   # nel repository i file del pannello stanno in questa cartella
-UPDATE_PATHS = ("server.py", "start.bat", "start_hidden.vbs", "installa_avvio.bat", "rimuovi_avvio.bat", "README.md", "VERSION", "buttons.json", "web/", "edge-extension/")
+UPDATE_PATHS = ("server.py", "qr.py", "start.bat", "start_hidden.vbs", "installa_avvio.bat", "rimuovi_avvio.bat", "README.md", "VERSION", "buttons.json", "web/", "edge-extension/")
 RESTART_CODE = 75           # start.bat e start_hidden.vbs rilanciano il server quando esce con questo codice
 UPD = {"status": "mai controllato", "checked": 0}
 SRV = [None]
@@ -1254,6 +1256,59 @@ def public_button(b):
             "pos": b.get("pos", ""), "menu": [public_button(m) for m in b.get("menu", [])], "flex": b.get("flex", 1), "appOrder": b.get("appOrder", 0), "appSpan": b.get("appSpan", 2)}
 
 
+# ---------------------------------------------------------------- impostazione guidata (pagina /setup.html)
+STARTUP_LNK = os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "GDC Stream Deck.lnk")
+
+
+def save_user_settings(changes):
+    try:
+        with open(USER_CONFIG, encoding="utf-8") as f:
+            u = json.load(f)
+    except (OSError, ValueError):
+        u = {}
+    u.setdefault("settings", {}).update(changes)
+    with open(USER_CONFIG, "w", encoding="utf-8") as f:
+        json.dump(u, f, ensure_ascii=False, indent=2)
+
+
+def autostart_on():
+    return IS_WIN and os.path.exists(STARTUP_LNK)
+
+
+def set_autostart(on):
+    if not IS_WIN:
+        log("[simulato] avvio con Windows:", on)
+        return
+    if on:
+        ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:GDC_LNK); $s.TargetPath=$env:GDC_TARGET; "
+              "$s.WorkingDirectory=$env:GDC_DIR; $s.Save()")
+        env = dict(os.environ, GDC_LNK=STARTUP_LNK, GDC_TARGET=os.path.join(BASE, "start_hidden.vbs"), GDC_DIR=BASE)
+        subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], env=env,
+                       creationflags=0x08000000, timeout=30)
+    elif os.path.exists(STARTUP_LNK):
+        os.remove(STARTUP_LNK)
+
+
+def setup_info(port):
+    import qr
+    tok = load_config()[0]["settings"].get("token", "")
+    suffix = ("?t=" + tok) if tok else ""
+    url_ip = "http://%s:%d/%s" % (local_ip(), port, suffix)
+    return {"urlIp": url_ip, "urlName": name_url(port, tok), "qr": qr.qr_svg(url_ip), "autostart": autostart_on(),
+            "extPath": os.path.join(BASE, "edge-extension"), "version": local_version(), "windows": IS_WIN,
+            "done": bool(load_config()[0]["settings"].get("setupDone"))}
+
+
+def open_setup(port):
+    if not IS_WIN or DEMO:
+        return
+    tok = load_config()[0]["settings"].get("token", "")
+    try:
+        os.startfile("http://localhost:%d/setup.html%s" % (port, ("?t=" + tok) if tok else ""))
+    except OSError as e:
+        log("impossibile aprire la guida:", e)
+
+
 class Server(ThreadingHTTPServer):
     def handle_error(self, request, client_address):
         pass          # l'iPad chiude spesso le connessioni: non e' un errore da mostrare
@@ -1298,6 +1353,8 @@ class Handler(BaseHTTPRequestHandler):
                     "pages": [{"id": p.get("id"), "name": p.get("name", ""), "view": p.get("view", ""), "icon": p.get("icon", ""),
                                "dials": p.get("dials", []),
                                "buttons": [public_button(b) for b in p.get("buttons", [])]} for p in data["pages"]]})
+            if u.path == "/api/setup/info":
+                return self._send(200, setup_info(self.server.server_address[1]))
             if u.path == "/api/state":
                 cl = dict(CLAUDE)
                 cl["age"] = round(time.time() - cl["ts"], 1) if cl["ts"] else None
@@ -1377,6 +1434,21 @@ class Handler(BaseHTTPRequestHandler):
                 pad_action(body)
             elif u.path == "/api/wheel":
                 wheel_action(body)
+            elif u.path.startswith("/api/setup/"):
+                if self.client_address[0] not in ("127.0.0.1", "::1"):        # queste azioni cambiano il PC: solo da questo PC
+                    return self._send(403, {"error": "solo dal PC"})
+                act = u.path[len("/api/setup/"):]
+                if act == "autostart":
+                    set_autostart(bool(body.get("on")))
+                elif act == "done":
+                    save_user_settings({"setupDone": True})
+                elif act == "copy":
+                    _copy_text(setup_info(self.server.server_address[1])["urlIp" if body.get("what") == "url" else "extPath"])
+                elif act == "folder":
+                    if IS_WIN:
+                        os.startfile(BASE)
+                else:
+                    return self._send(404, {"error": "not found"})
             elif u.path == "/api/volume":
                 target = body.get("target")
                 if target != "master" and target not in [a["id"] for a in cfg["volumeApps"]] + [d["id"] for d in DYN]:
@@ -1431,7 +1503,7 @@ def _stop_server(restart):
         threading.Thread(target=SRV[0].shutdown, daemon=True).start()
 
 
-def start_tray(url, url2=None):
+def start_tray(url, url2=None, port=8080):
     """Icona vicino all'orologio (solo Windows, serve pystray + Pillow: se mancano il server parte lo stesso, senza icona)."""
     if not IS_WIN or os.environ.get("PANEL_DEMO"):
         return
@@ -1504,6 +1576,7 @@ def start_tray(url, url2=None):
 
     menu = pystray.Menu(
         pystray.MenuItem("Apri il pannello", open_panel, default=True),
+        pystray.MenuItem("Impostazione guidata (QR per l'iPad)", lambda icon=None, item=None: open_setup(port)),
         pystray.MenuItem("Copia indirizzo: " + url, copy_url),
         pystray.MenuItem("Copia indirizzo con il nome del PC: " + url2, copy_url2, visible=bool(url2)),
         pystray.MenuItem("Mostra il registro", show_log),
@@ -1548,7 +1621,9 @@ def main():
     panel_url = "http://%s:%d/%s" % (local_ip(), port, ("?t=" + tok) if tok else "")
     log("Pannello attivo. Sull'iPad apri:  " + panel_url)
     log("Indirizzo con il nome del PC (non cambia se il router assegna un altro IP):  " + name_url(port, tok))
-    threading.Thread(target=start_tray, args=(panel_url, name_url(port, tok)), daemon=True).start()   # in secondo piano: l'eventuale installazione non deve far attendere il pannello
+    if not cfg["settings"].get("setupDone"):
+        threading.Timer(3, open_setup, args=(port,)).start()       # primo avvio: si apre la guida sul PC
+    threading.Thread(target=start_tray, args=(panel_url, name_url(port, tok), port), daemon=True).start()   # in secondo piano: l'eventuale installazione non deve far attendere il pannello
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

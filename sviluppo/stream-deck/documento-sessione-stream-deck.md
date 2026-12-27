@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 18
-**Ultimo aggiornamento:** 2026-12-27 16:30
+**Versione:** 19
+**Ultimo aggiornamento:** 2026-12-27 18:00
 
 ## Vision
 
@@ -146,6 +146,19 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-30] Riconoscimento di tutte le sezioni di claude.ai (Design, Artefatti, Pianificate, Progetti...) dall'indirizzo; le chat di Claude Design hanno indirizzo /chat/...#page-... e vengono riconosciute da quello; il titolo della riga segue il titolo della scheda e si aggiorna. Confermato dall'utente ('aggiornato e funziona').
 
 ## Storico sessioni
+
+### [2026-12-27 18:00] Pagina di primo avvio con codice QR (pannello versione 40)
+
+**Riepilogo:** secondo passo del piano per altri utenti: al primo avvio il server apre sul PC una guida (`/setup.html`) con codice QR per l'iPad, passi per la Home, interruttore dell'avvio con Windows, percorso dell'estensione di Edge e cartella delle personalizzazioni.
+
+**Cosa e' stato fatto:**
+- `qr.py`: generatore di codici QR con la sola libreria standard (byte, correzione M, versioni 1-6, fino a 106 caratteri); verificato decodificando con OpenCV sei indirizzi di lunghezza diversa (da 1 a 104 caratteri).
+- Server: `/api/setup/info` (indirizzi con IP e con nome del PC, QR in SVG, stato dell'avvio automatico, percorso dell'estensione), `/api/setup/autostart`, `/api/setup/copy`, `/api/setup/folder`, `/api/setup/done`: le azioni che cambiano il PC rispondono solo a richieste dal PC stesso (127.0.0.1). La guida si apre da sola una volta (impostazione `setupDone` in `buttons.user.json`); le installazioni gia' in uso risultano gia' completate (nessuna guida a sorpresa per chi ha gia' il pannello). Nuova voce nel menu dell'icona: "Impostazione guidata (QR per l'iPad)".
+- Provato in simulazione (pagina, QR, attivazione e chiusura della guida); l'apertura automatica, l'avvio con Windows e la copia negli appunti non provati su Windows.
+
+**File consegnati/modificati:** `software/qr.py` (nuovo), `software/web/setup.html` (nuovo), `software/server.py` (nuovi comandi, `qr.py` aggiunto agli aggiornamenti), `software/VERSION` (40), README e CHANGELOG del progetto, questo documento.
+
+---
 
 ### [2026-12-27 16:30] Prodotto per altri utenti: impostazioni separate dalle pagine di fabbrica (pannello versione 39)
 

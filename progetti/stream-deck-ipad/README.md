@@ -114,3 +114,12 @@ Al primo avvio il server installa da solo `pystray` e `Pillow`; se non ci riesce
 - `hidePages`: elenco di `id` di pagine da nascondere.
 - `desktop` e `volumeApps`: se presenti sostituiscono quelli di fabbrica.
 Ogni pulsante usa la stessa forma descritta sopra. Il file si ricarica da solo.
+
+
+## Primo avvio: impostazione guidata
+
+Al primo avvio il server apre sul PC la pagina `/setup.html` (si riapre dall'icona vicino all'orologio, voce "Impostazione guidata"):
+un codice QR da inquadrare con l'iPad, i passi per aggiungere il pannello alla Home, l'interruttore per l'avvio con Windows,
+il percorso dell'estensione di Edge e il collegamento alla cartella con `buttons.user.json`. Le azioni che cambiano il PC
+(avvio con Windows, copia, apertura cartella) funzionano solo dal PC stesso, non dall'iPad. Il codice QR e' generato dal server
+(`qr.py`, solo libreria standard).
