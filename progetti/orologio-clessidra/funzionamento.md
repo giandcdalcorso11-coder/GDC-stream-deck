@@ -34,7 +34,7 @@ Non ha funzionato: l'ora veniva persa comunque. Questo indica che il problema **
 3. Molti moduli DS3231 economici hanno un circuito di ricarica pensato per pile ricaricabili (LIR2032): con una CR2032 normale, non ricaricabile, la pila si scarica o si rovina in fretta. Soluzioni: usare una LIR2032, oppure togliere il diodo/la resistenza di ricarica del modulo.
 4. Alcuni moduli sono cloni con un DS3231 non originale o poco affidabile.
 
-*Stato: causa non ancora confermata sul dispositivo. Da riportare qui dopo la prova (cambio pila / modifica del modulo).*
+*Stato: la v1 non verrà più modificata né provata su questo punto. Il problema resta noto e aperto nella v1; per costruire si consiglia la v2.*
 
 ## v2
 
