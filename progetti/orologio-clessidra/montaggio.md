@@ -2,7 +2,7 @@
 
 ## v1: collegamenti
 
-Cablaggio diretto sull'Arduino Nano (schema: `hardware/schemi/v1-schema-elettrico.png`, il file sorgente KiCad non è ancora archiviato).
+Cablaggio diretto sull'Arduino Nano Every, con i moduli appoggiati su distanziali stampati nella base (vedi `immagini/v1-interno-montaggio.jpg` e i video in `immagini/`) (schema: `hardware/schemi/v1-schema-elettrico.png`, il file sorgente KiCad non è ancora archiviato).
 
 | Modulo | Pin del modulo | Pin Arduino Nano |
 | --- | --- | --- |
@@ -11,6 +11,8 @@ Cablaggio diretto sull'Arduino Nano (schema: `hardware/schemi/v1-schema-elettric
 | Display TM1637 | CLK / DIO | D2 / D3 |
 | RTC DS3231 (I2C) | SDA / SCL | A4 / A5 |
 | Potenziometro (cursore) | | A0 |
+
+Il potenziometro è montato sul lato della base.
 
 Tutti i moduli e il potenziometro vanno alimentati a **5V** e collegati a **GND**.
 

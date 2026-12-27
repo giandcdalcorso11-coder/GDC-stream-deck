@@ -4,4 +4,4 @@ Sketch Arduino: `orologio_clessidra_v1/` (apri `orologio_clessidra_v1.ino` con l
 
 Librerie da installare (Gestore librerie): **LedControl**, **TM1637** (TM1637Display), **RTClib** (Adafruit).
 
-**Attenzione, bug noto:** a ogni avvio lo sketch scrive nell'RTC una data fissa (`rtc.adjust(DateTime(...))` in `setup()`). Dopo ogni mancanza di corrente l'orologio riparte da quella data. Vedi `../../funzionamento.md`. Risolto nella v2.
+**Nota sul bug:** a ogni avvio lo sketch scrive nell'RTC una data fissa (`rtc.adjust(DateTime(...))` in `setup()`): è un rimedio, non una correzione, perché la versione con `rtc.lostPower()` non teneva l'ora. La causa probabile è la pila di backup del modulo RTC. Vedi `../../funzionamento.md`.

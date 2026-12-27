@@ -10,27 +10,31 @@
 
 ## Il bug della v1
 
-**Sintomo.** Dopo uno stacco di corrente, o ogni volta che l'Arduino si riavvia, l'orologio mostra un'ora sbagliata e per correggerla bisogna modificare il codice e ricaricarlo.
+**Sintomo.** Dopo uno stacco di corrente l'orologio non ritrova da solo l'ora giusta: per correggerla bisogna modificare nel codice la data fissa e ricaricare lo sketch.
 
-**Causa.** Non è (solo) la pila del modulo RTC. In `setup()` c'è:
+**Come è stato aggirato nella v1.** In `setup()` lo sketch scrive nell'RTC una data fissa a ogni avvio:
 
 ```cpp
 rtc.adjust(DateTime(2026, 12, 22, 19, 00, 00));
 ```
 
-Questa riga scrive **a ogni avvio** una data e un'ora fisse nel DS3231. Il DS3231, grazie alla sua pila, avrebbe continuato a contare il tempo anche senza corrente, ma allo riaccensione lo sketch gli sovrascrive l'ora con quella fissa. L'orologio quindi riparte sempre dalle 19:00 del 22/12/2026.
+Non è una correzione: è un rimedio. Ogni riavvio riparte da quella data, quindi dopo uno stacco si cambia la data nel codice e si riflasha.
 
-**Soluzione (v2).** Impostare l'ora solo quando il DS3231 l'ha davvero persa (pila scarica o assente), cioè quando `rtc.lostPower()` è vero, e usare come riferimento l'ora di compilazione dello sketch:
+**Cosa è già stato provato.** Una versione precedente usava il metodo standard, cioè impostare l'ora solo quando l'RTC l'ha persa:
 
 ```cpp
-if (rtc.lostPower()) {
-  rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
-}
+if (rtc.lostPower()) rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
 ```
 
-Così, con la pila a bottone in buono stato, l'ora sopravvive agli stacchi di corrente e non serve più riflashare. Se la pila si scarica, alla prima riaccensione l'ora ripartirà da quella di compilazione e andrà reimpostata (con questa riga si ricompila e si ricarica lo sketch). Se dopo la correzione l'ora si perde ancora, sostituire la pila CR2032 del modulo.
+Non ha funzionato: l'ora veniva persa comunque. Questo indica che il problema **non è nel software**: il DS3231 non conserva l'ora quando manca l'alimentazione, cioè la sua alimentazione di backup non regge. (Nota: con questa riga, dopo una perdita l'ora riparte da quella di compilazione, che è vecchia, quindi andava comunque reimpostata.)
 
-*(Questa correzione è la soluzione prevista: va confermata sullo sketch v2 e provata sul dispositivo.)*
+**Causa probabile (da verificare).** Il backup del DS3231 dipende dalla pila a bottone del modulo (nelle foto si vede una pila a bottone sul modulo RTC). Controlli da fare:
+1. Misurare la tensione della pila con un tester: una CR2032 buona è circa 3 V, sotto 2,5 V è da cambiare.
+2. Verificare che la pila sia ben a contatto nel supporto.
+3. Molti moduli DS3231 economici hanno un circuito di ricarica pensato per pile ricaricabili (LIR2032): con una CR2032 normale, non ricaricabile, la pila si scarica o si rovina in fretta. Soluzioni: usare una LIR2032, oppure togliere il diodo/la resistenza di ricarica del modulo.
+4. Alcuni moduli sono cloni con un DS3231 non originale o poco affidabile.
+
+*Stato: causa non ancora confermata sul dispositivo. Da riportare qui dopo la prova (cambio pila / modifica del modulo).*
 
 ## v2
 

@@ -20,5 +20,5 @@ La PCB custom (v2) porta l'Arduino Nano con accesso comodo ai pin e moltiplica l
 | `hardware/pcb/` | File della PCB custom (v2): gerber, sorgenti |
 | `hardware/schemi/` | Schemi elettrici e di cablaggio |
 | `modelli-3d/v1/`, `modelli-3d/v2/` | STL e sorgenti per versione (diversi tra loro) |
-| `immagini/` | Foto e render |
+| `immagini/` | Foto e video (`v1-finito.jpg`, `v1-interno-montaggio.jpg`) |
 | `CHANGELOG.md` | Aggiornamenti |
