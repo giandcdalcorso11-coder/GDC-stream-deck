@@ -7,7 +7,7 @@ Orologio da scrivania a clessidra costruito con Arduino Nano. Due versioni:
 | **v1** | Prima versione, con un piccolo bug | superata |
 | **v2** | Bug risolto, 3 pulsanti in più, PCB personalizzata per l'Arduino Nano, modelli 3D di stampa diversi | consigliata |
 
-**Stato:** da documentare. **Difficoltà / tempo / costo:** da definire.
+**Stato:** v1 e v2 documentate (mancano foto della v2, Gerber ed elenco costi). **Difficoltà / tempo / costo:** da definire.
 
 La PCB custom (v2) porta l'Arduino Nano con accesso comodo ai pin e moltiplica le uscite 5V e GND.
 

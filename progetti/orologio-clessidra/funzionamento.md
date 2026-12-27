@@ -38,4 +38,23 @@ Non ha funzionato: l'ora veniva persa comunque. Questo indica che il problema **
 
 ## v2
 
-Da scrivere: pulsanti, funzioni nuove.
+Funziona come la v1 (clessidra con le due matrici, ora sul display, potenziometro per la luminosità) e aggiunge tre pulsanti per **impostare l'ora senza ricaricare lo sketch**: questa è la soluzione al bug della v1.
+
+| Pulsante | Funzione |
+| --- | --- |
+| MENU | Entra nell'impostazione ora; poi passa da ore a minuti; all'ultima pressione salva |
+| SU | Aumenta il valore (ore o minuti) |
+| GIÙ | Diminuisce il valore |
+
+Come si imposta l'ora:
+1. Premi **MENU**: le cifre delle **ore** lampeggiano.
+2. Con **SU** e **GIÙ** scegli l'ora (si torna a 0 dopo 23).
+3. Premi **MENU**: ora lampeggiano i **minuti**; scegli con SU e GIÙ.
+4. Premi **MENU** ancora: l'ora è salvata (secondi a zero) e l'orologio torna normale.
+
+Altre differenze dello sketch:
+- Se l'RTC ha perso l'alimentazione, all'avvio imposta l'ora di compilazione (`rtc.lostPower()`); poi si corregge con i pulsanti.
+- La data non viene più scritta a ogni avvio: l'ora resta quella dell'RTC.
+- Il display è capovolto di 180°; le matrici mostrano un frame al secondo (0-59).
+- Niente `#define` dell'ora legale: l'ora si regola dal menu.
+- La luminosità è filtrata per evitare sfarfallii.

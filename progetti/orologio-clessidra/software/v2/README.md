@@ -1,0 +1,14 @@
+# Software v2
+
+Sketch Arduino: `orologio_clessidra_v2/` (apri `orologio_clessidra_v2.ino`; `matrici.h` e `matrici2.h` nella stessa cartella, uguali a quelli della v1).
+
+Librerie da installare: **LedControl**, **TM1637** (TM1637Display), **RTClib** (Adafruit).
+
+Novità rispetto alla v1:
+- 3 pulsanti (SU, GIÙ, MENU) per impostare l'ora senza modificare e ricaricare lo sketch.
+- Se l'RTC ha perso l'alimentazione (`rtc.lostPower()`), l'ora viene impostata all'orario di compilazione.
+- Display TM1637 montato capovolto di 180° (funzione `flip180`).
+- Luminosità con filtro anti-sfarfallio sul potenziometro, lettura dei pulsanti con anti-rimbalzo, nessun `delay` lungo.
+- Rimosso il supporto all'ora legale con `#define`: l'ora si regola dal menu.
+
+Dettagli in `../../funzionamento.md`.
