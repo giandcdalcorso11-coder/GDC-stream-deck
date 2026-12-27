@@ -1,27 +1,41 @@
 # Orologio da scrivania a clessidra (fai da te)
 
-Orologio da scrivania a clessidra costruito con Arduino Nano. Due versioni:
+Un orologio da scrivania a forma di clessidra (un "8"): due matrici LED 8×8 fanno scendere la "sabbia" in un minuto, sotto un piccolo display mostra l'ora. Si costruisce con un Arduino Nano Every, parti stampate in 3D e pochi moduli economici.
+
+![Orologio v1 finito](immagini/v1-finito.jpg)
+
+## Quale versione costruire
 
 | Versione | Cosa cambia | Stato |
 | --- | --- | --- |
-| **v1** | Prima versione, con un piccolo bug | superata |
-| **v2** | Bug risolto, 3 pulsanti in più, PCB personalizzata per l'Arduino Nano, modelli 3D di stampa diversi | consigliata |
+| **v2** | Ora impostabile con 3 pulsanti, PCB personalizzata (shield per Nano Every), modelli 3D nuovi | **consigliata** |
+| **v1** | Prima versione: cablaggio con fili saldati, ora impostata nello sketch | superata, con un bug noto (vedi [funzionamento](funzionamento.md#il-bug-della-v1)) |
 
-**Stato:** v1 e v2 documentate (mancano foto della v2, Gerber ed elenco costi). **Difficoltà / tempo / costo:** da definire.
+**Difficoltà / tempo / costo:** da definire.
 
-La PCB custom (v2) porta l'Arduino Nano con accesso comodo ai pin e moltiplica le uscite 5V e GND.
+## Da dove cominciare
 
-| File / cartella | Contenuto |
-| --- | --- |
-| `componenti.md` | Lista componenti (v1 e v2) |
-| `montaggio.md` | Montaggio e collegamenti |
-| `funzionamento.md` | Come funziona, pulsanti, bug della v1 |
-| `software/v1/`, `software/v2/` | Sketch Arduino per versione |
-| `hardware/pcb/` | File della PCB custom (v2): gerber, sorgenti |
-| `hardware/schemi/` | Schemi elettrici e di cablaggio |
-| `modelli-3d/v1/`, `modelli-3d/v2/` | STL e sorgenti per versione (diversi tra loro) |
-| `immagini/` | Foto e video (`v1-finito.jpg`, `v1-interno-montaggio.jpg`) |
-| `CHANGELOG.md` | Aggiornamenti |
+1. [Componenti](componenti.md): cosa serve.
+2. [Stampa 3D](modelli-3d/stampa.md): base e copertura (STL pronti).
+3. [Montaggio](montaggio.md): collegamenti e passi, con link ai file.
+4. [Software](software/v2/README.md): sketch da caricare (v2).
+5. [Funzionamento](funzionamento.md): come si usa e come si imposta l'ora.
+
+## Tutti i file
+
+| Cosa | v1 | v2 |
+| --- | --- | --- |
+| Sketch Arduino | [software/v1](software/v1/README.md) | [software/v2](software/v2/README.md) |
+| Modelli 3D (STL) | [base](modelli-3d/v1/stl/base.stl), [copertura](modelli-3d/v1/stl/copertura.stl) | [base](modelli-3d/v2/stl/base.stl), [copertura](modelli-3d/v2/stl/copertura.stl) |
+| Modelli 3D (sorgenti) | [base.step](modelli-3d/v1/sorgenti/base.step), [copertura 3MF](modelli-3d/v1/sorgenti/copertura_0.2.3mf) | [3MF base + copertura](modelli-3d/v2/sorgenti/clessidra_stampa.3mf) |
+| Schema elettrico / PCB | [schema collegamenti](hardware/schemi/v1-schema-elettrico.png) (nessuna PCB) | [PCB KiCad](hardware/pcb/README.md) |
+| Foto e video | [immagini](immagini/) | (foto non ancora disponibili) |
+
+Altri documenti: [CHANGELOG](CHANGELOG.md).
+
+## Licenze
+
+Codice: MIT ([LICENSE](../../LICENSE)). Modelli 3D, immagini e guide: CC BY-NC-SA 4.0 ([LICENSE-CONTENUTI.md](../../LICENSE-CONTENUTI.md)).
 
 ## Contatti
 

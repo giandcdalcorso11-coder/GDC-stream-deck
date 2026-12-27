@@ -1,30 +1,35 @@
 # Montaggio
 
-## v1: collegamenti
+Prima di cominciare: stampa le parti ([Stampa 3D](modelli-3d/stampa.md)) e procurati i moduli ([Componenti](componenti.md)).
+Il progetto ha due versioni; la v2 è consigliata. La v1 è descritta per completezza.
 
-Cablaggio diretto sull'Arduino Nano Every, con i moduli appoggiati su distanziali stampati nella base (vedi `immagini/v1-interno-montaggio.jpg` e i video in `immagini/`) (schema dei collegamenti: `hardware/schemi/v1-schema-elettrico.png`, disegnato in KiCad solo per documentare i collegamenti: la v1 non ha PCB).
+Parole usate qui: **base** = il piano su cui si fissano i moduli; **copertura** = il guscio che si chiude sopra.
 
-| Modulo | Pin del modulo | Pin Arduino Nano |
-| --- | --- | --- |
-| Matrice LED 1 (MAX7219) | DIN / CS / CLK | D8 / D9 / D10 |
-| Matrice LED 2 (MAX7219) | DIN / CS / CLK | D4 / D5 / D6 |
-| Display TM1637 | CLK / DIO | D2 / D3 |
-| RTC DS3231 (I2C) | SDA / SCL | A4 / A5 |
-| Potenziometro (cursore) | | A0 |
+---
 
-Il potenziometro è montato sul lato della base.
+## v2 (consigliata)
 
-Tutti i moduli e il potenziometro vanno alimentati a **5V** e collegati a **GND**. Nella v1 non c'è PCB: i 5V e i GND per tutti i moduli sono stati ottenuti **saldando i cavi tra loro** (è proprio ciò che la PCB della v2 risolve).
+**File che servono**
 
-Note:
-- Le due matrici sono montate con orientamento diverso: lo sketch ruota di 90° i frame della seconda (`showRotatedFrame`).
-- Base e copertura si stampano in 3D (`modelli-3d/v1/`); la copertura si chiude con dei magneti inseriti nei fori sul bordo della base.
+| Cosa | File |
+| --- | --- |
+| Base e copertura da stampare | [base.stl](modelli-3d/v2/stl/base.stl), [copertura.stl](modelli-3d/v2/stl/copertura.stl) (oppure il [3MF](modelli-3d/v2/sorgenti/clessidra_stampa.3mf)) |
+| PCB (shield per Nano Every) | [schema, circuito e progetto KiCad](hardware/pcb/README.md) |
+| Sketch da caricare | [software/v2](software/v2/README.md) |
+| Come si usa | [funzionamento.md](funzionamento.md) |
 
-## v2
+**Passi**
 
-La v2 usa la PCB `hardware/pcb/` (shield per Arduino Nano Every): il Nano si innesta sulla scheda e i moduli si collegano agli header, con 5V e GND ripetuti, senza fili saldati tra loro.
+1. **Stampa** base e copertura ([impostazioni](modelli-3d/stampa.md)).
+2. **PCB:** fai realizzare la scheda dai file KiCad e salda gli header femmina (4 × 1x15, 2 × 1x10, 2 × 1x04, 1 × 1x02, passo 2,54 mm). Innesta l'Arduino Nano Every sulla scheda. I pin 5V e GND sono ripetuti più volte: servono a collegare tutti i moduli senza saldare i cavi tra loro.
+3. **Pulsanti:** su una scheda millefori monta i tre pulsanti (un capo di ognuno a GND, l'altro al pin: SU, GIÙ, MENU). Avvita la millefori, con viti piccole, nella parte in alto a destra della base.
+4. **Fissa i moduli** sui distanziali stampati della base: le due matrici LED, il display e l'RTC. Metti la PCB con il Nano sulla base.
+5. **Collega** con cavetti dupont secondo la tabella qui sotto.
+6. **Carica lo sketch** ([software/v2](software/v2/README.md)) dall'Arduino IDE, collegando il Nano al computer con un cavo micro USB.
+7. **Prova** a copertura aperta: le matrici devono animarsi e il display mostrare l'ora. Imposta l'ora con i pulsanti ([funzionamento.md](funzionamento.md#v2)).
+8. **Chiudi** con la copertura.
 
-Pin (come nello sketch):
+**Collegamenti v2**
 
 | Modulo | Pin del modulo | Pin Arduino Nano Every |
 | --- | --- | --- |
@@ -37,6 +42,39 @@ Pin (come nello sketch):
 | Pulsante GIÙ | altro capo a GND | D7 |
 | Pulsante MENU | altro capo a GND | A1 |
 
-I pulsanti usano la resistenza di pull-up interna: un capo al pin, l'altro a GND. Sono montati su una scheda millefori avvitata nella parte in alto a destra della base.
-Il display TM1637 è montato capovolto di 180° (lo sketch lo gestisce).
-Base e copertura: `modelli-3d/v2/`.
+Tutti i moduli e il potenziometro si alimentano a **5V** e **GND** (dagli header ripetuti della PCB). I pulsanti usano la resistenza di pull-up interna dell'Arduino.
+Il display è montato capovolto di 180°: lo sketch lo tiene in conto.
+
+---
+
+## v1
+
+**File che servono**
+
+| Cosa | File |
+| --- | --- |
+| Base e copertura da stampare | [base.stl](modelli-3d/v1/stl/base.stl), [copertura.stl](modelli-3d/v1/stl/copertura.stl) |
+| Schema dei collegamenti | [v1-schema-elettrico.png](hardware/schemi/v1-schema-elettrico.png) |
+| Sketch da caricare | [software/v1](software/v1/README.md) |
+| Foto e video del montaggio | [v1-interno-montaggio.jpg](immagini/v1-interno-montaggio.jpg), [v1-finito.jpg](immagini/v1-finito.jpg), [video componenti](immagini/v1-componenti-sulla-base.mp4), [video cablaggio](immagini/v1-cablaggio-e-copertura.mp4) |
+
+**Passi**
+
+1. **Stampa** base e copertura.
+2. **Magneti:** inserisci i magneti piccoli nei fori sul bordo della base (14 fori da circa 3 mm): servono a chiudere la copertura. Controlla la polarità prima di incollarli.
+3. **Fissa i moduli** sui distanziali stampati della base (vedi la [foto](immagini/v1-interno-montaggio.jpg)): matrici, display, RTC e Nano Every. Il potenziometro va sul lato della base.
+4. **Collega** con cavi secondo lo schema e la tabella. Nella v1 non c'è PCB: per distribuire 5V e GND ai moduli i cavi vanno **saldati tra loro**.
+5. **Carica lo sketch** ([software/v1](software/v1/README.md)). Attenzione al bug noto dell'ora ([funzionamento.md](funzionamento.md#il-bug-della-v1)).
+6. **Chiudi** con la copertura.
+
+**Collegamenti v1**
+
+| Modulo | Pin del modulo | Pin Arduino Nano Every |
+| --- | --- | --- |
+| Matrice LED 1 (MAX7219) | DIN / CS / CLK | D8 / D9 / D10 |
+| Matrice LED 2 (MAX7219) | DIN / CS / CLK | D4 / D5 / D6 |
+| Display TM1637 | CLK / DIO | D2 / D3 |
+| RTC DS3231 (I2C) | SDA / SCL | A4 / A5 |
+| Potenziometro (cursore) | | A0 |
+
+Le due matrici sono montate con orientamento diverso: lo sketch ruota di 90° i frame della seconda.
