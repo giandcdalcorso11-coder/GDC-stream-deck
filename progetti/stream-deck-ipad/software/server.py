@@ -1299,14 +1299,123 @@ def setup_info(port):
             "done": bool(load_config()[0]["settings"].get("setupDone"))}
 
 
-def open_setup(port):
+def open_page(port, page):
     if not IS_WIN or DEMO:
         return
     tok = load_config()[0]["settings"].get("token", "")
     try:
-        os.startfile("http://localhost:%d/setup.html%s" % (port, ("?t=" + tok) if tok else ""))
+        os.startfile("http://localhost:%d/%s%s" % (port, page, ("?t=" + tok) if tok else ""))
     except OSError as e:
-        log("impossibile aprire la guida:", e)
+        log("impossibile aprire la pagina:", e)
+
+
+def open_setup(port):
+    open_page(port, "setup.html")
+
+
+# ---------------------------------------------------------------- editor dei pulsanti (pagina /editor.html)
+_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+SIMPLE_ACTIONS = ("hotkey", "media", "url", "run", "lock", "saver")
+
+
+def _factory_config():
+    with open(CONFIG, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _user_config():
+    try:
+        with open(USER_CONFIG, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def editor_icons():
+    """Le icone disponibili: i <symbol id="ic-nome"> di web/index.html (nome -> contenuto SVG)."""
+    try:
+        with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+    except OSError:
+        return {}
+    return {m.group(1): m.group(2) for m in re.finditer(r'<symbol id="ic-([a-z0-9]+)"[^>]*>(.*?)</symbol>', html, re.S)}
+
+
+def editor_data():
+    factory = _factory_config()
+    user = _user_config()
+    return {"factory": factory.get("pages", []), "user": {"pages": user.get("pages", []), "hidePages": user.get("hidePages", [])},
+            "merged": load_config()[0]["pages"], "icons": editor_icons(), "media": sorted(MEDIA)}
+
+
+def _check_action(a, known):
+    if not isinstance(a, dict) or a.get("type") not in SIMPLE_ACTIONS + ("sequence",):
+        raise ValueError("azione non valida")
+    t = a["type"]
+    if t == "sequence":
+        if a not in known:                              # le sequenze (menu, mouse, finestre) non si creano da qui: solo si conservano
+            raise ValueError("le sequenze non si possono creare dall'editor")
+    elif t == "hotkey":
+        keys = str(a.get("keys", ""))
+        if not keys:
+            raise ValueError("scorciatoia vuota")
+        for part in keys.split("+"):
+            vk_for(part)
+    elif t == "media":
+        if a.get("cmd") not in MEDIA:
+            raise ValueError("comando multimediale non valido")
+    elif t == "url":
+        if not str(a.get("url", "")).startswith(("http://", "https://")):
+            raise ValueError("l'indirizzo deve iniziare con http:// o https://")
+    elif t == "run":
+        if not str(a.get("path", "")).strip() or not isinstance(a.get("args", []), list):
+            raise ValueError("programma non valido")
+    return a
+
+
+def _check_button(b, known):
+    if not isinstance(b, dict) or not _ID_RE.match(str(b.get("id", ""))):
+        raise ValueError("identificativo del pulsante non valido")
+    if len(str(b.get("label", ""))) > 60:
+        raise ValueError("nome troppo lungo")
+    b["action"] = _check_action(b.get("action"), known)
+    for m in b.get("menu", []) or []:
+        _check_button(m, known)
+    return b
+
+
+def editor_save(body):
+    pages = body.get("pages", [])
+    hide = body.get("hidePages", [])
+    if not isinstance(pages, list) or not isinstance(hide, list) or len(pages) > 40:
+        raise ValueError("dati non validi")
+    known = [b.get("action") for p in _factory_config().get("pages", []) + _user_config().get("pages", []) for b in p.get("buttons", [])]
+    seen = set()
+    for p in pages:
+        if not isinstance(p, dict) or not _ID_RE.match(str(p.get("id", ""))) or p["id"] in seen:
+            raise ValueError("identificativo della pagina non valido o doppio")
+        seen.add(p["id"])
+        if len(str(p.get("name", ""))) > 40 or not isinstance(p.get("match", []), list):
+            raise ValueError("pagina non valida")
+        ids = set()
+        for b in p.get("buttons", []):
+            _check_button(b, known)
+            if b["id"] in ids:
+                raise ValueError("pulsante doppio nella pagina '%s': %s" % (p["id"], b["id"]))
+            ids.add(b["id"])
+    u = _user_config()
+    u["pages"] = pages
+    u["hidePages"] = [str(h) for h in hide if _ID_RE.match(str(h))]
+    if os.path.exists(USER_CONFIG):
+        try:
+            with open(USER_CONFIG, encoding="utf-8") as f, open(USER_CONFIG + ".bak", "w", encoding="utf-8") as g:
+                g.write(f.read())
+        except OSError:
+            pass
+    tmp = USER_CONFIG + ".new"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(u, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, USER_CONFIG)
 
 
 class Server(ThreadingHTTPServer):
@@ -1353,6 +1462,8 @@ class Handler(BaseHTTPRequestHandler):
                     "pages": [{"id": p.get("id"), "name": p.get("name", ""), "view": p.get("view", ""), "icon": p.get("icon", ""),
                                "dials": p.get("dials", []),
                                "buttons": [public_button(b) for b in p.get("buttons", [])]} for p in data["pages"]]})
+            if u.path == "/api/editor/data":
+                return self._send(200, editor_data())
             if u.path == "/api/setup/info":
                 return self._send(200, setup_info(self.server.server_address[1]))
             if u.path == "/api/state":
@@ -1404,7 +1515,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(415, {"error": "serve application/json"})
         try:
             n = int(self.headers.get("Content-Length", 0))
-            if n < 0 or n > (65536 if u.path == "/api/ext/state" else 4096):
+            if n < 0 or n > (262144 if u.path == "/api/editor/save" else 65536 if u.path == "/api/ext/state" else 4096):
                 return self._send(413, {"error": "richiesta troppo grande"})
             body = json.loads(self.rfile.read(n) or b"{}")
             cfg = load_config()[0]
@@ -1434,6 +1545,13 @@ class Handler(BaseHTTPRequestHandler):
                 pad_action(body)
             elif u.path == "/api/wheel":
                 wheel_action(body)
+            elif u.path == "/api/editor/save":
+                if self.client_address[0] not in ("127.0.0.1", "::1"):        # l'editor puo' creare pulsanti che avviano programmi: solo da questo PC
+                    return self._send(403, {"error": "solo dal PC"})
+                try:
+                    editor_save(body)
+                except ValueError as e:
+                    return self._send(400, {"error": str(e)})
             elif u.path.startswith("/api/setup/"):
                 if self.client_address[0] not in ("127.0.0.1", "::1"):        # queste azioni cambiano il PC: solo da questo PC
                     return self._send(403, {"error": "solo dal PC"})
@@ -1577,6 +1695,7 @@ def start_tray(url, url2=None, port=8080):
     menu = pystray.Menu(
         pystray.MenuItem("Apri il pannello", open_panel, default=True),
         pystray.MenuItem("Impostazione guidata (QR per l'iPad)", lambda icon=None, item=None: open_setup(port)),
+        pystray.MenuItem("Editor dei pulsanti", lambda icon=None, item=None: open_page(port, "editor.html")),
         pystray.MenuItem("Copia indirizzo: " + url, copy_url),
         pystray.MenuItem("Copia indirizzo con il nome del PC: " + url2, copy_url2, visible=bool(url2)),
         pystray.MenuItem("Mostra il registro", show_log),

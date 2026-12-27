@@ -79,8 +79,8 @@
 
   <div class="card">
     <h2><span class="n">5</span>Personalizza i pulsanti</h2>
-    <p>Le tue modifiche stanno nel file <code>buttons.user.json</code>: gli aggiornamenti non lo toccano. Puoi cambiare stile e impostazioni, aggiungere pagine, sostituirle o nasconderle (vedi il README). Un editor visuale arriver&agrave; in una prossima versione.</p>
-    <p><button class="sec" id="folder">Apri la cartella del pannello</button></p>
+    <p>Le tue modifiche stanno nel file <code>buttons.user.json</code>: gli aggiornamenti non lo toccano. Con l'editor cambi nome, icona e azione dei pulsanti, li sposti, aggiungi pagine nuove e nascondi quelle che non ti servono.</p>
+    <p><a href="editor.html" id="ed"><button>Apri l'editor dei pulsanti</button></a> <button class="sec" id="folder">Apri la cartella del pannello</button></p>
   </div>
 
   <div class="done"><button id="done">Ho finito, chiudi la guida</button>
@@ -88,6 +88,7 @@
 </div>
 <script>
   var tok = (/[?&]t=([^&]*)/.exec(location.search) || [])[1] || '';
+  if (tok) { document.getElementById('ed').href = 'editor.html?t=' + tok; }
   function url(p) { return p + (tok ? '?t=' + tok : ''); }
   function call(method, path, body, cb) {
     var x = new XMLHttpRequest();
