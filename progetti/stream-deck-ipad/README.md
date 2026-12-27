@@ -91,3 +91,26 @@ Con il server attivo compare un'icona nell'area di notifica (freccetta "icone na
 Tasto destro: Apri il pannello, Copia indirizzo (per darlo ad altri dispositivi), Mostra il registro,
 Riavvia (all'avvio il server controlla gli aggiornamenti e li installa), Esci. Doppio clic: apre il pannello.
 Al primo avvio il server installa da solo `pystray` e `Pillow`; se non ci riesce parte lo stesso, senza icona.
+
+
+## Personalizzare pulsanti e pagine (senza perdere le modifiche negli aggiornamenti)
+
+`buttons.json` contiene le pagine di fabbrica e viene sostituito a ogni aggiornamento: non modificarlo. Le tue scelte stanno in
+`buttons.user.json` (creato da solo al primo avvio con le tue impostazioni: porta, token, stile, percorso del logo) e non viene mai toccato:
+
+```json
+{
+  "settings": { "port": 8080, "token": "", "theme": "neon" },
+  "hidePages": ["bambu"],
+  "pages": [
+    { "id": "resolve", "name": "DaVinci mio", "match": ["resolve.exe"], "buttons": [ ... ] },
+    { "id": "mia", "name": "Mia pagina", "buttons": [ { "id": "x", "label": "Salva", "icon": "save", "action": { "type": "hotkey", "keys": "ctrl+s" } } ] }
+  ]
+}
+```
+
+- `settings`: sovrascrive le impostazioni di fabbrica.
+- `pages`: una pagina con lo stesso `id` di una di fabbrica la sostituisce, le altre si aggiungono.
+- `hidePages`: elenco di `id` di pagine da nascondere.
+- `desktop` e `volumeApps`: se presenti sostituiscono quelli di fabbrica.
+Ogni pulsante usa la stessa forma descritta sopra. Il file si ricarica da solo.

@@ -44,11 +44,67 @@ def log(*a):
 _cfg = {"mtime": None, "data": DEFAULT_CFG}
 
 
-def load_config():
+USER_CONFIG = os.path.join(BASE, "buttons.user.json")
+
+
+def _mtime(path):
     try:
-        m = os.path.getmtime(CONFIG)
+        return os.path.getmtime(path)
     except OSError:
-        m = 0
+        return 0
+
+
+def _legacy_logo(pages):
+    """Vecchie copie di buttons.json avevano il percorso del logo scritto nel pulsante: lo si recupera."""
+    for pg in pages:
+        for bt in pg.get("buttons", []):
+            for st in (bt.get("action") or {}).get("steps", []):
+                if isinstance(st.get("text"), str) and st["text"].lower().endswith(".svg") and "\\" in st["text"]:
+                    return st["text"]
+    return ""
+
+
+def _write_user_from(old):
+    """Primo avvio con la separazione dei file: le impostazioni che stavano in buttons.json passano in buttons.user.json."""
+    if os.path.exists(USER_CONFIG):
+        return
+    st = dict(old.get("settings", {}))
+    if not st.get("logoPath"):
+        lp = _legacy_logo(old.get("pages", []))
+        if lp:
+            st["logoPath"] = lp
+    try:
+        with open(USER_CONFIG, "w", encoding="utf-8") as f:
+            json.dump({"settings": st}, f, ensure_ascii=False, indent=2)
+    except OSError as e:
+        log("impossibile creare buttons.user.json:", e)
+
+
+def merge_config(base, user):
+    """buttons.json = pagine di fabbrica (si aggiornano); buttons.user.json = impostazioni e modifiche dell'utente (non si toccano mai).
+    L'utente puo': cambiare le impostazioni, sostituire 'desktop' o 'volumeApps', sostituire una pagina (stesso id), aggiungerne,
+    nasconderne ('hidePages': [id...])."""
+    data = dict(base)
+    data["settings"] = dict(base.get("settings", {}))
+    data["settings"].update(user.get("settings", {}))
+    for k in ("desktop", "volumeApps"):
+        if isinstance(user.get(k), list):
+            data[k] = user[k]
+    pages = list(base.get("pages", []))
+    for up in user.get("pages", []):
+        for i, p in enumerate(pages):
+            if p.get("id") == up.get("id"):
+                pages[i] = up
+                break
+        else:
+            pages.append(up)
+    hide = set(user.get("hidePages", []))
+    data["pages"] = [p for p in pages if p.get("id") not in hide]
+    return data
+
+
+def load_config():
+    m = max(_mtime(CONFIG), _mtime(USER_CONFIG))
     if m != _cfg["mtime"]:
         try:
             with open(CONFIG, encoding="utf-8") as f:
@@ -56,9 +112,17 @@ def load_config():
             data.setdefault("settings", {})
             for k in ("volumeApps", "desktop", "pages"):
                 data.setdefault(k, [])
-            _cfg["data"] = data
+            if not os.path.exists(USER_CONFIG):
+                _write_user_from(data)
+            user = {}
+            try:
+                with open(USER_CONFIG, encoding="utf-8") as f:
+                    user = json.load(f)
+            except OSError:
+                pass
+            _cfg["data"] = merge_config(data, user)
         except Exception as e:
-            log("buttons.json non valido, tengo la versione precedente:", e)
+            log("buttons.json o buttons.user.json non valido, tengo la versione precedente:", e)
         _cfg["mtime"] = m
     return _cfg["data"], _cfg["mtime"]
 
@@ -132,23 +196,15 @@ def check_update():
     if "server.py" not in files or "web/index.html" not in files or "VERSION" not in files:
         raise ValueError("pacchetto incompleto")
     compile(files["server.py"], "server.py", "exec")           # sintassi valida prima di sostituire
-    if "buttons.json" in files:                                 # si tengono le impostazioni (porta, token, stile...)
-        new = json.loads(files["buttons.json"].decode("utf-8"))
+    if "buttons.json" in files:                                 # pagine di fabbrica: si sostituiscono; impostazioni e modifiche stanno in buttons.user.json
         try:
             with open(CONFIG, encoding="utf-8") as f:
                 old = json.load(f)
-            new.setdefault("settings", {}).update(old.get("settings", {}))
-            if not new["settings"].get("logoPath"):         # il percorso personale del logo non sta nel repository pubblico: si conserva dalla copia locale
-                for pg in old.get("pages", []):
-                    for bt in pg.get("buttons", []):
-                        for st in (bt.get("action") or {}).get("steps", []):
-                            if isinstance(st.get("text"), str) and st["text"].lower().endswith(".svg") and "\\" in st["text"]:
-                                new["settings"]["logoPath"] = st["text"]
+            _write_user_from(old)                               # se serve, prima di sovrascrivere si salvano le impostazioni
             with open(CONFIG + ".bak", "w", encoding="utf-8") as f:
                 json.dump(old, f, ensure_ascii=False, indent=2)
         except (OSError, ValueError):
             pass
-        files["buttons.json"] = json.dumps(new, ensure_ascii=False, indent=2).encode("utf-8")
     order = [r for r in files if r != "VERSION"] + ["VERSION"]   # VERSION per ultimo: se qualcosa si interrompe, riprova
     for rel in order:
         path = os.path.join(BASE, *rel.split("/"))

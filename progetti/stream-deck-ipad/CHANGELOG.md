@@ -1,5 +1,8 @@
 # Changelog
 
+## v39
+- Impostazioni e modifiche dell'utente in `buttons.user.json`: gli aggiornamenti sostituiscono solo `buttons.json` (pagine di fabbrica). Migrazione automatica delle impostazioni esistenti.
+
 ## v37
 - Aggiornamento automatico dalla cartella `software/` del ramo condiviso; percorso del logo di Bambu in `settings.logoPath`.
 

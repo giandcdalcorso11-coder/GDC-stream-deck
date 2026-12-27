@@ -22,3 +22,4 @@ server.log
 server.log.old
 *.bak
 .tray_pip_tried
+buttons.user.json

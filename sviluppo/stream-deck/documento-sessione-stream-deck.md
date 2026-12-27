@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 17
-**Ultimo aggiornamento:** 2026-12-27 15:00
+**Versione:** 18
+**Ultimo aggiornamento:** 2026-12-27 16:30
 
 ## Vision
 
@@ -146,6 +146,22 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-30] Riconoscimento di tutte le sezioni di claude.ai (Design, Artefatti, Pianificate, Progetti...) dall'indirizzo; le chat di Claude Design hanno indirizzo /chat/...#page-... e vengono riconosciute da quello; il titolo della riga segue il titolo della scheda e si aggiorna. Confermato dall'utente ('aggiornato e funziona').
 
 ## Storico sessioni
+
+### [2026-12-27 16:30] Prodotto per altri utenti: impostazioni separate dalle pagine di fabbrica (pannello versione 39)
+
+**Riepilogo:** discusso come rendere il pannello usabile da altri (pagine personalizzabili con schermate fisse, editor dei pulsanti, installazione guidata) e fatto il primo passo: le impostazioni e le modifiche dell'utente stanno ora in `buttons.user.json`, che gli aggiornamenti non toccano.
+
+**Decisioni prese:**
+- Contesto: il repository e' pubblico e altri potrebbero usare il pannello; oggi l'aggiornamento sovrascrive le pagine e l'installazione richiede molti passaggi manuali.
+- Decisione: schermate fisse (orologio, CPU/RAM, Spotify, volumi, desktop, stili) e pagine per programma personalizzabili; moduli speciali (Claude con estensione, ghiere DaVinci, sequenza logo Bambu) come modelli pronti. Ordine di lavoro: 1) separazione file di fabbrica / file utente (fatto), 2) pagina di primo avvio con codice QR, 3) installatore guidato (`installa.bat`: Python, componenti, firewall sulle reti private, avvio automatico), 4) editor dei pulsanti su `/editor` solo dal PC, con token attivo di default (l'azione "avvia programma" permette di eseguire programmi), 5) in seguito un programma unico senza Python.
+- Alternative scartate: versione con pagine tutte fisse e solo configurabile (troppo rigida); estensione di Edge sullo store (richiede una verifica; resta facoltativa e spiegata a parte).
+- Da rivedere se: si decide di distribuire il pannello a molte persone (allora programma unico e store).
+
+**Cosa e' stato fatto:** `buttons.user.json` con `settings`, `pages` (stesso id = sostituisce, nuovo id = aggiunge), `hidePages`, `desktop`/`volumeApps`; migrazione automatica delle impostazioni gia' presenti in `buttons.json` (porta, token, stile, percorso del logo); l'aggiornatore sostituisce `buttons.json` e conserva `buttons.json.bak`. Provato con un'installazione simulata (pagina nascosta, pagina sostituita, pagina aggiunta, aggiornamento che mantiene tutto).
+
+**File consegnati/modificati:** `software/server.py`, `software/VERSION` (39), `README.md` del progetto (sezione "Personalizzare"), `CHANGELOG.md`, `.gitignore`, questo documento.
+
+---
 
 ### [2026-12-27 15:00] Estensione di Edge spenta dopo l'aggiornamento (pannello versione 38)
 
