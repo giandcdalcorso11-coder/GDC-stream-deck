@@ -12,11 +12,18 @@ Restano le tue impostazioni (porta, token, stile) e viene salvata una copia di `
 L'estensione di Edge si ricarica da sola quando cambia la sua versione. Sull'iPad basta riaprire il pannello da Safari.
 Per disattivarlo metti `"autoUpdate": false` in `settings` di `buttons.json`.
 
-## Installazione / aggiornamento manuale
+## Installazione (consigliata: installatore guidato)
+1. Copia la cartella `software/` sul PC (per esempio in `C:\GDC-stream-deck`) e fai doppio clic su **`installa.bat`**.
+2. L'installatore controlla Python 3 (se manca propone di installarlo con winget), installa i componenti dell'icona vicino
+   all'orologio, apre la porta 8080 del firewall solo sulle reti private (chiede conferma come amministratore), attiva l'avvio
+   con Windows e fa partire il server.
+3. Si apre da sola la guida con il codice QR: inquadralo con l'iPad e aggiungi il pannello alla Home.
+
+## Installazione manuale / aggiornamento manuale
 1. Sul PC installa **Python 3** da python.org (spunta "Add python.exe to PATH").
 2. Copia questa cartella sul PC e fai doppio clic su `start.bat`.
-   Per aggiornare: chiudi la finestra del server, sostituisci i file della cartella con quelli nuovi
-   (se hai personalizzato `buttons.json` o il token, tieni la tua copia) e rilancia `start.bat`.
+   Per aggiornare a mano: chiudi la finestra del server, sostituisci i file della cartella con quelli nuovi
+   (le tue personalizzazioni stanno in `buttons.user.json`, che non va sostituito) e rilancia `start.bat`.
 3. Alla richiesta del firewall di Windows consenti l'accesso sulle **reti private**.
 4. La finestra mostra l'indirizzo, es. `http://192.168.1.20:8080`. Aprilo in Safari sull'iPad (stessa Wi-Fi).
    Dopo un aggiornamento basta chiudere e riaprire il pannello sull'iPad.

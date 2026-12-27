@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 19
-**Ultimo aggiornamento:** 2026-12-27 18:00
+**Versione:** 20
+**Ultimo aggiornamento:** 2026-12-27 19:30
 
 ## Vision
 
@@ -146,6 +146,22 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-30] Riconoscimento di tutte le sezioni di claude.ai (Design, Artefatti, Pianificate, Progetti...) dall'indirizzo; le chat di Claude Design hanno indirizzo /chat/...#page-... e vengono riconosciute da quello; il titolo della riga segue il titolo della scheda e si aggiorna. Confermato dall'utente ('aggiornato e funziona').
 
 ## Storico sessioni
+
+### [2026-12-27 19:30] Installatore guidato (pannello versione 41)
+
+**Riepilogo:** terzo passo del piano per altri utenti: `installa.bat` porta un PC Windows dal solo download della cartella al pannello funzionante, aprendo alla fine la guida con il codice QR.
+
+**Cosa e' stato fatto:** `installa.bat` in quattro passi: 1) Python 3 (controllo con `py -3`/`python`; se manca propone winget o apre la pagina di download), 2) `pystray` e `Pillow` con pip (facoltativo, se fallisce il pannello parte senza icona), 3) regola del firewall `GDC-StreamDeck` per la porta 8080 solo sulle reti private (conferma come amministratore, saltabile), 4) collegamento di avvio con Windows e prima partenza di `start_hidden.vbs`; la guida di primo avvio si apre da sola. Aggiunto a `UPDATE_PATHS`; README con la nuova procedura. **Non provato su Windows** (scritto e controllato solo a lettura: quoting del file batch, passaggi e messaggi da verificare su un PC pulito).
+
+**Decisioni prese:**
+- Contesto: l'installazione deve essere possibile a chi non conosce Python, firewall e cartelle di avvio.
+- Decisione: un unico file batch (nessun programma da compilare) con messaggi in italiano senza accenti per evitare problemi di codifica; nome regola del firewall senza spazi per non complicare il passaggio dei virgolettati a PowerShell.
+- Alternative scartate: programma unico `.exe` (per ora; rimandato a quando si distribuira' a molte persone).
+- Da rivedere se: la porta viene cambiata dalle impostazioni (la regola del firewall e' fissa sulla 8080).
+
+**File consegnati/modificati:** `software/installa.bat` (nuovo), `software/server.py` (`UPDATE_PATHS`), `software/VERSION` (41), README e CHANGELOG del progetto, questo documento.
+
+---
 
 ### [2026-12-27 18:00] Pagina di primo avvio con codice QR (pannello versione 40)
 

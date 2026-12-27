@@ -133,7 +133,7 @@ def load_config():
 # Controlla su GitHub (repository pubblico) se c'e' una versione piu' nuova, scarica i file, li sostituisce e si riavvia.
 UPDATE = {"repo": "giandcdalcorso11-coder/GDC-stream-deck", "branch": "claude/affectionate-edison-tjv18y",
           "subdir": "progetti/stream-deck-ipad/software"}   # nel repository i file del pannello stanno in questa cartella
-UPDATE_PATHS = ("server.py", "qr.py", "start.bat", "start_hidden.vbs", "installa_avvio.bat", "rimuovi_avvio.bat", "README.md", "VERSION", "buttons.json", "web/", "edge-extension/")
+UPDATE_PATHS = ("server.py", "qr.py", "start.bat", "start_hidden.vbs", "installa.bat", "installa_avvio.bat", "rimuovi_avvio.bat", "README.md", "VERSION", "buttons.json", "web/", "edge-extension/")
 RESTART_CODE = 75           # start.bat e start_hidden.vbs rilanciano il server quando esce con questo codice
 UPD = {"status": "mai controllato", "checked": 0}
 SRV = [None]

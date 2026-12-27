@@ -1,5 +1,8 @@
 # Changelog
 
+## v41
+- `installa.bat`: installatore guidato (Python, componenti dell'icona, firewall sulle reti private, avvio con Windows, prima partenza con la guida).
+
 ## v40
 - Pagina di primo avvio `/setup.html` con codice QR, passi per la Home, avvio con Windows, estensione di Edge; voce nel menu dell'icona.
 
