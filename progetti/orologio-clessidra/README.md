@@ -22,3 +22,9 @@ La PCB custom (v2) porta l'Arduino Nano con accesso comodo ai pin e moltiplica l
 | `modelli-3d/v1/`, `modelli-3d/v2/` | STL e sorgenti per versione (diversi tra loro) |
 | `immagini/` | Foto e video (`v1-finito.jpg`, `v1-interno-montaggio.jpg`) |
 | `CHANGELOG.md` | Aggiornamenti |
+
+## Contatti
+
+Domande, dubbi o foto della tua costruzione?
+- Email: gdciateam@gmail.com. Rispondo io, personalmente: nessuna IA.
+- Instagram: [@giandcdalcorso](https://www.instagram.com/giandcdalcorso/)

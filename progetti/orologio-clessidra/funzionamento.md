@@ -54,7 +54,7 @@ Come si imposta l'ora:
 
 Altre differenze dello sketch:
 - Se l'RTC ha perso l'alimentazione, all'avvio imposta l'ora di compilazione (`rtc.lostPower()`); poi si corregge con i pulsanti.
-- La data non viene più scritta a ogni avvio: l'ora resta quella dell'RTC.
+- La data non viene più scritta a ogni avvio: l'ora resta quella dell'RTC. Dopo l'impostazione l'ora si mantiene corretta; i pulsanti servono per correggerla se col tempo deriva o dopo una perdita di alimentazione.
 - Il display è capovolto di 180°; le matrici mostrano un frame al secondo (0-59).
 - Niente `#define` dell'ora legale: l'ora si regola dal menu.
 - La luminosità è filtrata per evitare sfarfallii.
