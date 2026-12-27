@@ -1,0 +1,7 @@
+# Software v1
+
+Sketch Arduino: `orologio_clessidra_v1/` (apri `orologio_clessidra_v1.ino` con l'Arduino IDE; `matrici.h` e `matrici2.h` devono stare nella stessa cartella).
+
+Librerie da installare (Gestore librerie): **LedControl**, **TM1637** (TM1637Display), **RTClib** (Adafruit).
+
+**Attenzione, bug noto:** a ogni avvio lo sketch scrive nell'RTC una data fissa (`rtc.adjust(DateTime(...))` in `setup()`). Dopo ogni mancanza di corrente l'orologio riparte da quella data. Vedi `../../funzionamento.md`. Risolto nella v2.
