@@ -12,3 +12,9 @@ Novità rispetto alla v1:
 - Rimosso il supporto all'ora legale con `#define`: l'ora si regola dal menu.
 
 Dettagli in `../../funzionamento.md`.
+
+## Prova della logica (senza scheda)
+
+La logica dei pulsanti e del menu dell'ora è stata provata al computer con un simulatore (finti Arduino, display e RTC): all'avvio con RTC a posto non riscrive l'ora; con RTC senza alimentazione imposta l'ora di compilazione; MENU, SU e GIÙ cambiano ore e minuti e salvano a secondi zero; le ore restano in 0-23; un impulso troppo breve viene scartato dall'anti-rimbalzo. **Non** è una prova su scheda vera, e non è stata fatta la compilazione con le librerie reali: la prova sul dispositivo resta da fare.
+
+Suggerimento: ogni giro dello sketch stampa una riga sulla seriale a 9600 baud; la stampa rallenta il programma (circa un giro ogni 50-100 ms). Funziona, ma se un pulsante sembra "perdere" pressioni brevi tieni premuto un po' più a lungo o commenta le righe `Serial.print`.

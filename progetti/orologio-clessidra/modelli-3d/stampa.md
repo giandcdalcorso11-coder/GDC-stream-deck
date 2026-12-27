@@ -13,6 +13,10 @@ Stampante Bambu Lab A1, PLA, layer 0,2 mm, 3 pareti, riempimento 15%, supporti a
 | Base (STL) | [base.stl](v1/stl/base.stl), altezza 41,4 mm | [base.stl](v2/stl/base.stl), altezza 44 mm |
 | Copertura (STL) | [copertura.stl](v1/stl/copertura.stl), altezza 50 mm | [copertura.stl](v2/stl/copertura.stl), altezza 50 mm |
 
+## Magneti e viti
+
+Tutti i modelli hanno 14 fori da Ø 3,4 mm e profondi 1,2 mm sul bordo della base e 14 uguali sul bordo della copertura, per magneti a disco Ø 3 × 1 mm (28 in tutto). I perni dei moduli hanno fori pilota per viti piccole (v2: 14 fori da Ø 2,0 mm).
+
 ## v1
 
 | File | Contenuto |

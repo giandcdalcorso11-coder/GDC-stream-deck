@@ -23,7 +23,7 @@ Parole usate qui: **base** = il piano su cui si fissano i moduli; **copertura** 
 1. **Stampa** base e copertura ([impostazioni](modelli-3d/stampa.md)).
 2. **PCB:** fai realizzare la scheda con i [Gerber](hardware/pcb/shield_per_arduino_nano_every-gerber.zip) (controlla prima le note nel [README della PCB](hardware/pcb/README.md)) e salda gli header femmina (4 × 1x15, 2 × 1x10, 2 × 1x04, 1 × 1x02, passo 2,54 mm). Innesta l'Arduino Nano Every sulla scheda. I pin 5V e GND sono ripetuti più volte: servono a collegare tutti i moduli senza saldare i cavi tra loro.
 3. **Pulsanti:** su una scheda millefori monta i tre pulsanti (un capo di ognuno a GND, l'altro al pin: SU, GIÙ, MENU). Avvita la millefori, con viti piccole, nella parte in alto a destra della base.
-4. **Fissa i moduli** sui distanziali stampati della base: le due matrici LED, il display e l'RTC. Metti la PCB con il Nano sulla base.
+4. **Magneti:** inserisci un magnete a disco Ø 3 × 1 mm in ognuno dei 14 fori della base e dei 14 della copertura (28 in tutto) e verifica che ogni coppia si attiri; poi **fissa i moduli** sui perni stampati della base (14 fori pilota da 2 mm): le due matrici LED, il display e l'RTC. Metti la PCB con il Nano sulla base.
 5. **Collega** con cavetti dupont secondo la tabella qui sotto.
 6. **Carica lo sketch** ([software/v2](software/v2/README.md)) dall'Arduino IDE, collegando il Nano al computer con un cavo micro USB.
 7. **Prova** a copertura aperta: le matrici devono animarsi e il display mostrare l'ora. Imposta l'ora con i pulsanti ([funzionamento.md](funzionamento.md#v2)).
@@ -61,7 +61,7 @@ Il display è montato capovolto di 180°: lo sketch lo tiene in conto.
 **Passi**
 
 1. **Stampa** base e copertura.
-2. **Magneti:** inserisci i magneti piccoli nei fori sul bordo della base (14 fori da circa 3 mm): servono a chiudere la copertura. Controlla la polarità prima di incollarli.
+2. **Magneti:** inserisci un magnete a disco Ø 3 × 1 mm in ognuno dei 14 fori della base e dei 14 della copertura (28 in tutto): servono a chiudere la copertura. Prima di incollarli verifica che ogni coppia si attiri.
 3. **Fissa i moduli** sui distanziali stampati della base (vedi la [foto](immagini/v1-interno-montaggio.jpg)): matrici, display, RTC e Nano Every. Il potenziometro va sul lato della base.
 4. **Collega** con cavi secondo lo schema e la tabella. Nella v1 non c'è PCB: per distribuire 5V e GND ai moduli i cavi vanno **saldati tra loro**.
 5. **Carica lo sketch** ([software/v1](software/v1/README.md)). Attenzione al bug noto dell'ora ([funzionamento.md](funzionamento.md#il-bug-della-v1)).
