@@ -22,4 +22,21 @@ Note:
 
 ## v2
 
-Da scrivere: PCB personalizzata, 3 pulsanti, nuovi modelli.
+La v2 usa la PCB `hardware/pcb/` (shield per Arduino Nano Every): il Nano si innesta sulla scheda e i moduli si collegano agli header, con 5V e GND ripetuti, senza fili saldati tra loro.
+
+Pin (come nello sketch):
+
+| Modulo | Pin del modulo | Pin Arduino Nano Every |
+| --- | --- | --- |
+| Matrice LED 1 (MAX7219) | DIN / CS / CLK | D8 / D9 / D10 |
+| Matrice LED 2 (MAX7219) | DIN / CS / CLK | D4 / D5 / D6 |
+| Display TM1637 | CLK / DIO | D2 / D3 |
+| RTC DS3231 (I2C) | SDA / SCL | A4 / A5 |
+| Potenziometro (cursore) | | A0 |
+| Pulsante SU | altro capo a GND | D11 |
+| Pulsante GIÙ | altro capo a GND | D7 |
+| Pulsante MENU | altro capo a GND | A1 |
+
+I pulsanti usano la resistenza di pull-up interna: un capo al pin, l'altro a GND. Sono montati su una scheda millefori avvitata nella parte in alto a destra della base.
+Il display TM1637 è montato capovolto di 180° (lo sketch lo gestisce).
+Base e copertura: `modelli-3d/v2/`.
