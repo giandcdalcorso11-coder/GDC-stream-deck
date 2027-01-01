@@ -76,7 +76,7 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 ### Step 2: Analisi del server Stream Deck
 
-**Stato:** bloccato, serve il codice del server\
+**Stato:** analisi fatta, proposta pronta e provata in copia; da applicare dopo l'ok (vedi `note/analisi-server.md`)\
 **Obiettivo:** aggiungere un modulo separato senza toccare le funzioni attuali.\
 **Criterio di completamento:** lo Stream Deck funziona come prima e `/stato` risponde.
 
@@ -149,6 +149,16 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 **Scelta grafica:** Gianluca ha scelto la C (brand book). Sketch aggiornato: palette del brand, font bitmap generati da Liberation Sans Bold e Serif Italic (equivalenti di Helvetica e Times, OFL) con scelta automatica della dimensione più grande che entra nei margini, etichetta spaziata, orario, due lineette, schermata di avvio col logo (bitmap 240×121), LED coi colori del brand. Layout simulato sul PC leggendo i font generati: parole e frasi entrano tutte (BEL LAVORO a 40 px, 262 px di larghezza).
 
 **Non verificato:** OTA non compilato né provato sulla scheda; serve schema di partizioni con due slot app.
+
+### 2026-12-24: Analisi del server (Step 2)
+
+**Riepilogo:** letto `server.py` senza modificarlo; scoperto che gli stati di Claude (`idle/working/done/needs`) arrivano già al server dall'estensione di Edge. Preparata una proposta per `/stato`.
+
+**Cosa è stato fatto:** `sviluppo/stream-friend/note/analisi-server.md` e `note/proposta-stato/` (modulo `stato.py`, test con 9 casi, patch di 3 modifiche a `server.py` provata su una copia in modalità demo).
+
+**Decisioni prese:** alla scheda arriva solo una categoria da elenco fisso; `stato.py` separato e importato in modo protetto; niente modifiche a `server.py` finché non c'è l'ok, perché l'aggiornamento automatico porta ogni modifica sul PC.
+
+**Punti aperti:** hook per Claude Code da terminale/app desktop? Significato di "montaggio"? Chi applica la patch e alza `VERSION`?
 
 ### Punti aperti
 

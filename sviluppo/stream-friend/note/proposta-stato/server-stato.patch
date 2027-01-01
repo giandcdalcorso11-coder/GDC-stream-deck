@@ -1,0 +1,36 @@
+--- a/server.py	2027-01-01 13:22:56.329553035 +0000
++++ b/server.py	2027-01-01 13:22:56.347303374 +0000
+@@ -24,6 +24,11 @@
+ from urllib.parse import parse_qs, urlparse
+ 
+ BASE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, BASE)
++try:
++    import stato            # riassunto per lo schermetto "stream friend" (endpoint /stato)
++except Exception as _e:     # se manca o e' rotto, il resto del pannello funziona lo stesso
++    stato = None
+ WEB = os.path.join(BASE, "web")
+ CONFIG = os.path.join(BASE, "buttons.json")
+ IS_WIN = os.name == "nt"
+@@ -133,7 +138,7 @@
+ # Controlla su GitHub (repository pubblico) se c'e' una versione piu' nuova, scarica i file, li sostituisce e si riavvia.
+ UPDATE = {"repo": "giandcdalcorso11-coder/GDC-stream-deck", "branch": "claude/affectionate-edison-tjv18y",
+           "subdir": "progetti/stream-deck-ipad/software"}   # nel repository i file del pannello stanno in questa cartella
+-UPDATE_PATHS = ("server.py", "qr.py", "start.bat", "start_hidden.vbs", "installa.bat", "installa_avvio.bat", "rimuovi_avvio.bat", "README.md", "VERSION", "buttons.json", "web/", "edge-extension/")
++UPDATE_PATHS = ("server.py", "qr.py", "start.bat", "start_hidden.vbs", "installa.bat", "installa_avvio.bat", "rimuovi_avvio.bat", "README.md", "VERSION", "buttons.json", "web/", "edge-extension/", "stato.py")
+ RESTART_CODE = 75           # start.bat e start_hidden.vbs rilanciano il server quando esce con questo codice
+ UPD = {"status": "mai controllato", "checked": 0}
+ SRV = [None]
+@@ -1448,6 +1453,12 @@
+     def do_GET(self):
+         u = urlparse(self.path)
+         q = parse_qs(u.query)
++        if u.path == "/stato":          # schermetto "stream friend": solo una categoria, mai contenuti
++            if not self._authorized(q):
++                return self._send(401, {"error": "token"})
++            if stato is None:
++                return self._send(503, {"error": "modulo stato non disponibile"})
++            return self._send(200, stato.calcola_stato(STATE, CLAUDE, time.time()))
+         if u.path.startswith("/api/"):
+             if not self._authorized(q):
+                 return self._send(401, {"error": "token"})
