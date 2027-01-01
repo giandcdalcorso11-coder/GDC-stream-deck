@@ -17,13 +17,19 @@ Il server controlla ogni 5 minuti questo branch (`VERSION` nella cartella del pa
 ## Proposta (provata in copia, non applicata)
 In `note/proposta-stato/`:
 - `stato.py`: funzione pura `calcola_stato(STATE, CLAUDE, adesso)` → `{"v":1,"stato":...,"attivita":...}`. Stati: `tocca_a_te` (se una scheda ha `needs`), `claude_lavora`, `claude_finito` (scheda in `done` non ancora guardata), `attivita` (con `montaggio` o `stampa3d`), `nessuna`. Dati di Claude ignorati se l'estensione tace da più di 30 secondi. Solo valori da un elenco fisso.
-- `test_stato.py`: 9 casi, tutti passano (priorità, estensione muta, pagina sconosciuta, nessun testo "segreto" nella risposta).
-- `server-stato.patch`: 3 modifiche a `server.py` (import protetto, `"stato.py"` in `UPDATE_PATHS`, route `GET /stato` con controllo token). Si applica con `patch -p1` dalla cartella del pannello; provato su una copia con `PANEL_DEMO=1`: `/stato` risponde `nessuna`, dopo aver simulato una scheda in `needs` risponde `tocca_a_te`.
+- `test_stato.py`: 17 casi, tutti passano (priorità, estensione muta, pagina sconosciuta, nessun testo "segreto" nella risposta).
+- `server-stato.patch`: 4 modifiche a `server.py` (import protetto, `"stato.py"` in `UPDATE_PATHS`, route `GET /stato` con controllo token, route `POST /api/claude-code/state`). Si applica con `patch -p1` dalla cartella del pannello; provato su una copia con `PANEL_DEMO=1`: `/stato` risponde `nessuna`, dopo aver simulato una scheda in `needs` risponde `tocca_a_te`.
+
+## Aggiunta: Claude Code da terminale, app desktop e VS Code
+Risposta di Gianluca: usa Claude solo da Edge, ma il progetto deve funzionare anche per chi usa terminale e app. Preparato:
+- `progetti/stream-friend/software/hook-claude-code/`: `claude_hook.py` (stdlib, non blocca mai Claude Code, invia solo id anonimo + stato), `settings-esempio.json` e una guida per chi costruisce.
+- `stato.py` ora registra anche le sessioni degli hook (`registra_evento`, scadenze: working 15 min, needs 2 h, done 2 min) e le unisce alle schede di Edge; la patch aggiunge `POST /api/claude-code/state`. 17 casi di test.
+- Provato end to end su copia del server in modalità demo, usando lo script vero: working → needs → (idle_prompt ignorato) → done → end, e server irraggiungibile = uscita 0 senza errori. Nessun testo del prompt compare nel registro del server.
+- **Non provato** in una vera sessione di Claude Code (formato degli hook e valori di `notification_type` scritti secondo la documentazione che conosco): va verificato alla prima prova.
 
 ## Lato scheda (quando si integra)
 `SERVER_URL` e `SERVER_TOKEN` sono già in `secrets.example.h`. La scheda farà `GET {SERVER_URL}/stato?t={SERVER_TOKEN}` ogni 3-5 secondi (risposta di poche decine di byte, `Connection: close`), con timeout corto: se il server non risponde, mostra ora e frasi.
 
 ## Domande aperte
-- Basta l'estensione di Edge per Claude, o usi anche Claude Code da terminale/app desktop (servirebbero hook che fanno POST al server)?
 - Che cosa intendevi con "MONTAGGIO": DaVinci (`resolve`)? E Bambu Studio come "stampa 3D"?
 - Chi applica la patch e alza `VERSION`: la conversazione "stream deck" o io con il tuo ok?

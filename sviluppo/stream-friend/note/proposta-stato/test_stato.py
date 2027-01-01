@@ -14,9 +14,28 @@ casi = [
     ("pagina sconosciuta", {"profile": "mia-pagina"}, c(), "nessuna", ""),
 ]
 err = 0
+extra = []
 for nome, st, cl, s, a in casi:
     r = stato.calcola_stato(st, cl, T)
     if (r["stato"], r["attivita"]) != (s, a) or "SEGRETO" in str(r):
         print("ERRORE", nome, r); err += 1
-print("FALLITO" if err else "OK: %d casi" % len(casi))
+def ev(sid, st, ts=T): stato.registra_evento({"sid": sid, "status": st}, ts)
+nessuna = {"ts": 0, "tabs": []}
+def chk(nome, atteso, adesso=T, st={"profile": "default"}, cl=nessuna):
+    global err
+    r = stato.calcola_stato(st, cl, adesso)["stato"]
+    if r != atteso: print("ERRORE", nome, r, "atteso", atteso); err += 1
+    extra.append(nome)
+ev("aaaaaa01", "working"); chk("hook: working", "claude_lavora")
+ev("bbbbbb02", "needs"); chk("hook: needs vince", "tocca_a_te")
+ev("bbbbbb02", "working"); chk("hook: risposto, torna working", "claude_lavora")
+ev("aaaaaa01", "done"); ev("bbbbbb02", "end"); chk("hook: done", "claude_finito")
+chk("hook: done scade dopo 2 minuti", "nessuna", adesso=T + 121)
+ev("cccccc03", "working"); chk("hook: working scade dopo 15 minuti", "nessuna", adesso=T + 901)
+ev("dddddd04", "needs"); chk("hook + Edge insieme", "tocca_a_te", cl=c("working"))
+ev("dddddd04", "end"); chk("hook: end", "nessuna")
+for brutto in ({"sid": "../x", "status": "needs"}, {"sid": "abcdef12", "status": "boh"}, {}):
+    try: stato.registra_evento(brutto, T); print("ERRORE: accettato", brutto); err += 1
+    except ValueError: pass
+print("FALLITO" if err else "OK: %d casi" % (len(casi) + len(extra)))
 raise SystemExit(err)

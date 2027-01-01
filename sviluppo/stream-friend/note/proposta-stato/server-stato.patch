@@ -1,5 +1,5 @@
---- a/server.py	2027-01-01 13:22:56.329553035 +0000
-+++ b/server.py	2027-01-01 13:22:56.347303374 +0000
+--- a/server.py	2027-01-01 13:26:56.028310901 +0000
++++ b/server.py	2027-01-01 13:26:56.045642176 +0000
 @@ -24,6 +24,11 @@
  from urllib.parse import parse_qs, urlparse
  
@@ -34,3 +34,14 @@
          if u.path.startswith("/api/"):
              if not self._authorized(q):
                  return self._send(401, {"error": "token"})
+@@ -1528,6 +1539,10 @@
+                 run_action(btn.get("action", {}))
+             elif u.path == "/api/update":
+                 threading.Thread(target=_manual_update, daemon=True).start()
++            elif u.path == "/api/claude-code/state":     # hook di Claude Code (terminale, app desktop, VS Code)
++                if stato is None:
++                    return self._send(503, {"error": "modulo stato non disponibile"})
++                stato.registra_evento(body, time.time())
+             elif u.path == "/api/ext/state":
+                 CLAUDE.update(annotate_desktops(clean_claude(body), body.get("focusedWindow"), body.get("wins")))
+             elif u.path == "/api/claude/focus":

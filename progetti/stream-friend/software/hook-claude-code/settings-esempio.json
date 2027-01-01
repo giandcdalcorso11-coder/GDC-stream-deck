@@ -1,0 +1,9 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python3 \"/percorso/claude_hook.py\" working"}]}],
+    "PostToolUse":      [{"hooks": [{"type": "command", "command": "python3 \"/percorso/claude_hook.py\" working"}]}],
+    "Notification":     [{"hooks": [{"type": "command", "command": "python3 \"/percorso/claude_hook.py\" needs"}]}],
+    "Stop":             [{"hooks": [{"type": "command", "command": "python3 \"/percorso/claude_hook.py\" done"}]}],
+    "SessionEnd":       [{"hooks": [{"type": "command", "command": "python3 \"/percorso/claude_hook.py\" end"}]}]
+  }
+}

@@ -158,7 +158,9 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 **Decisioni prese:** alla scheda arriva solo una categoria da elenco fisso; `stato.py` separato e importato in modo protetto; niente modifiche a `server.py` finché non c'è l'ok, perché l'aggiornamento automatico porta ogni modifica sul PC.
 
-**Punti aperti:** hook per Claude Code da terminale/app desktop? Significato di "montaggio"? Chi applica la patch e alza `VERSION`?
+**Aggiunta (stessa giornata):** Gianluca usa Claude solo da Edge; il progetto però deve funzionare anche per chi usa terminale e app. Preparati hook di Claude Code (`progetti/stream-friend/software/hook-claude-code/`) e supporto in `stato.py`/patch (`POST /api/claude-code/state`); provati end to end in demo, non in una vera sessione di Claude Code.
+
+**Punti aperti:** significato di "montaggio"? Chi applica la patch e alza `VERSION`?
 
 ### Punti aperti
 
