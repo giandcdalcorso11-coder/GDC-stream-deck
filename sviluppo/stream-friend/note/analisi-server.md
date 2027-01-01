@@ -1,5 +1,7 @@
 # Analisi di server.py per l'endpoint /stato
 
+> **Aggiornamento:** proposta applicata nella versione 43 di `server.py` (ok di Gianluca: "entrambe al bisogno"). Il codice sta dentro `server.py` e non in un modulo a parte: l'aggiornamento automatico scarica solo i file dell'elenco del server *in esecuzione*, quindi un file nuovo non sarebbe arrivato al primo aggiornamento e `/stato` sarebbe rimasto spento. Le prove sono in `test_stato.py` (17 casi). Il resto di questo documento descrive l'analisi e la proposta originali.
+
 Letto `progetti/stream-deck-ipad/software/server.py` (versione 42), **senza modificarlo**.
 
 ## Com'è fatto
@@ -14,8 +16,8 @@ Il server controlla ogni 5 minuti questo branch (`VERSION` nella cartella del pa
 1. Ogni modifica a `server.py` pushata qui arriva da sola sul PC di Gianluca quando `VERSION` sale. Va quindi fatta con cura e concordata con la conversazione "stream deck", che la sta modificando.
 2. Un file nuovo (`stato.py`) non viene scaricato se non è in `UPDATE_PATHS`. Per questo la proposta lo aggiunge, e importa il modulo in `try/except`: se manca, il pannello funziona lo stesso e `/stato` risponde 503.
 
-## Proposta (provata in copia, non applicata)
-In `note/proposta-stato/`:
+## Proposta (poi applicata come descritto sopra)
+Originariamente in `note/proposta-stato/`:
 - `stato.py`: funzione pura `calcola_stato(STATE, CLAUDE, adesso)` → `{"v":1,"stato":...,"attivita":...}`. Stati: `tocca_a_te` (se una scheda ha `needs`), `claude_lavora`, `claude_finito` (scheda in `done` non ancora guardata), `attivita` (con `montaggio` o `stampa3d`), `nessuna`. Dati di Claude ignorati se l'estensione tace da più di 30 secondi. Solo valori da un elenco fisso.
 - `test_stato.py`: 17 casi, tutti passano (priorità, estensione muta, pagina sconosciuta, nessun testo "segreto" nella risposta).
 - `server-stato.patch`: 4 modifiche a `server.py` (import protetto, `"stato.py"` in `UPDATE_PATHS`, route `GET /stato` con controllo token, route `POST /api/claude-code/state`). Si applica con `patch -p1` dalla cartella del pannello; provato su una copia con `PANEL_DEMO=1`: `/stato` risponde `nessuna`, dopo aver simulato una scheda in `needs` risponde `tocca_a_te`.

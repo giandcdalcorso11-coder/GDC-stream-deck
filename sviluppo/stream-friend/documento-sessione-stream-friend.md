@@ -76,7 +76,7 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 ### Step 2: Analisi del server Stream Deck
 
-**Stato:** analisi fatta, proposta pronta e provata in copia; da applicare dopo l'ok (vedi `note/analisi-server.md`)\
+**Stato:** fatto, in `server.py` versione 43 (`/stato` e `POST /api/claude-code/state`); da verificare sul PC dopo l'aggiornamento automatico e con la scheda (vedi `note/analisi-server.md`)\
 **Obiettivo:** aggiungere un modulo separato senza toccare le funzioni attuali.\
 **Criterio di completamento:** lo Stream Deck funziona come prima e `/stato` risponde.
 
@@ -160,7 +160,9 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 **Aggiunta (stessa giornata):** Gianluca usa Claude solo da Edge; il progetto però deve funzionare anche per chi usa terminale e app. Preparati hook di Claude Code (`progetti/stream-friend/software/hook-claude-code/`) e supporto in `stato.py`/patch (`POST /api/claude-code/state`); provati end to end in demo, non in una vera sessione di Claude Code.
 
-**Punti aperti:** significato di "montaggio"? Chi applica la patch e alza `VERSION`?
+**Applicato (stessa giornata):** risposte di Gianluca: montaggio = DaVinci, stampa 3D = Bambu Studio; patch applicabile da me o dalla conversazione stream deck "al bisogno". Applicata da qui come v43, con il codice dentro `server.py` (un modulo separato non sarebbe stato scaricato dall'aggiornamento automatico della versione 42). Test: `note/test_stato.py` (17 casi) e prova end to end in demo con lo script degli hook. Non verificato sul PC reale né da Claude Code.
+
+**Punti aperti (superati):** significato di "montaggio"? Chi applica la patch e alza `VERSION`?
 
 ### Punti aperti
 

@@ -1,5 +1,8 @@
-# Prova: python3 test_stato.py
-import stato
+# Prova: python3 test_stato.py  (prova le funzioni /stato contenute in server.py, in modalita' demo)
+import os, sys
+os.environ["PANEL_DEMO"] = "1"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "progetti", "stream-deck-ipad", "software"))
+import server as stato
 T = 1000.0
 def c(*s, ts=T): return {"ts": ts, "tabs": [{"status": x, "title": "SEGRETO"} for x in s]}
 casi = [

@@ -1418,6 +1418,73 @@ def editor_save(body):
     os.replace(tmp, USER_CONFIG)
 
 
+# ---------------------------------------------------------------- schermetto "stream friend" (/stato)
+# Alla scheda arriva SOLO una categoria, scelta da un elenco fisso: mai titoli di finestre,
+# nomi di sessioni, nomi di file o contenuti. calcola_stato e' una funzione pura (provata in
+# sviluppo/stream-friend/note/test_stato.py). Gli stati di Claude arrivano dall'estensione di Edge
+# (CLAUDE) e dagli hook di Claude Code (POST /api/claude-code/state).
+STATO_VERSIONE = 1
+STATO_CLAUDE_VECCHIO_S = 30        # se l'estensione di Edge tace da piu' di cosi', i suoi dati non contano
+
+# id della pagina del pannello (quella scelta da pick_profile) -> categoria mostrata sullo schermo
+STATO_ATTIVITA = {"resolve": "montaggio", "bambu": "stampa3d"}
+
+
+# Sessioni di Claude Code (terminale, app desktop, VS Code) che avvisano tramite gli hook.
+# sid anonimo -> {"status": working|needs|done, "ts": ...}. Solo in memoria.
+STATO_CODE = {}
+STATO_SCADENZA_S = {"working": 900, "needs": 7200, "done": 120}   # oltre, si dimentica (es. Claude Code chiuso di colpo)
+_STATO_SID = re.compile(r"^[0-9a-f]{6,24}$")
+
+
+def registra_evento(body, adesso):
+    """Evento dagli hook di Claude Code: {"sid": "<hex anonimo>", "status": "working|needs|done|end"}."""
+    sid, st = str(body.get("sid", "")), body.get("status")
+    if not _STATO_SID.match(sid):
+        raise ValueError("sid non valido")
+    if st == "end":
+        STATO_CODE.pop(sid, None)
+    elif st in STATO_SCADENZA_S:
+        STATO_CODE[sid] = {"status": st, "ts": adesso}
+        if len(STATO_CODE) > 50:                                  # limite: si tengono le 50 piu' recenti
+            for k in sorted(STATO_CODE, key=lambda k: STATO_CODE[k]["ts"])[:-50]:
+                del STATO_CODE[k]
+    else:
+        raise ValueError("stato non valido")
+
+
+def _stati_code(adesso):
+    for k in [k for k, v in STATO_CODE.items() if adesso - v["ts"] > STATO_SCADENZA_S[v["status"]]]:
+        del STATO_CODE[k]
+    return [v["status"] for v in STATO_CODE.values()]
+
+
+def calcola_stato(state, claude, adesso):
+    """state = STATE del server, claude = CLAUDE del server, adesso = time.time().
+    Unisce le schede di Edge (estensione) e le sessioni di Claude Code (hook).
+    Ritorna {"v": 1, "stato": ..., "attivita": ...} con 'stato' in:
+      tocca_a_te     Claude aspetta una risposta o un permesso   (priorita' 1)
+      claude_lavora  Claude sta lavorando                        (priorita' 4)
+      claude_finito  Claude ha finito e non l'hai ancora guardato
+      attivita       programma al PC riconosciuto (campo 'attivita')
+      nessuna        niente da segnalare -> la scheda mostra ora e frasi
+    """
+    stati = _stati_code(adesso)
+    ts = claude.get("ts") or 0
+    if ts and adesso - ts <= STATO_CLAUDE_VECCHIO_S:
+        stati += [t.get("status") for t in claude.get("tabs", [])]
+    if "needs" in stati:
+        return {"v": STATO_VERSIONE, "stato": "tocca_a_te", "attivita": ""}
+    if "working" in stati:
+        return {"v": STATO_VERSIONE, "stato": "claude_lavora", "attivita": ""}
+    if "done" in stati:
+        return {"v": STATO_VERSIONE, "stato": "claude_finito", "attivita": ""}
+    att = STATO_ATTIVITA.get(state.get("profile", ""))
+    if att:
+        return {"v": STATO_VERSIONE, "stato": "attivita", "attivita": att}
+    return {"v": STATO_VERSIONE, "stato": "nessuna", "attivita": ""}
+
+
 class Server(ThreadingHTTPServer):
     def handle_error(self, request, client_address):
         pass          # l'iPad chiude spesso le connessioni: non e' un errore da mostrare
@@ -1448,6 +1515,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
         q = parse_qs(u.query)
+        if u.path == "/stato":          # schermetto "stream friend": solo una categoria, mai contenuti
+            if not self._authorized(q):
+                return self._send(401, {"error": "token"})
+            return self._send(200, calcola_stato(STATE, CLAUDE, time.time()))
         if u.path.startswith("/api/"):
             if not self._authorized(q):
                 return self._send(401, {"error": "token"})
@@ -1528,6 +1599,8 @@ class Handler(BaseHTTPRequestHandler):
                 run_action(btn.get("action", {}))
             elif u.path == "/api/update":
                 threading.Thread(target=_manual_update, daemon=True).start()
+            elif u.path == "/api/claude-code/state":     # hook di Claude Code (terminale, app desktop, VS Code)
+                registra_evento(body, time.time())
             elif u.path == "/api/ext/state":
                 CLAUDE.update(annotate_desktops(clean_claude(body), body.get("focusedWindow"), body.get("wins")))
             elif u.path == "/api/claude/focus":

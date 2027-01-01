@@ -1,5 +1,8 @@
 # Changelog
 
+## v43
+- Endpoint `/stato` per lo schermetto stream friend (solo una categoria, mai contenuti) e `POST /api/claude-code/state` per gli hook di Claude Code da terminale, app desktop e VS Code. Non cambia nulla per il pannello.
+
 ## v42
 - Editor dei pulsanti (`/editor.html`): pagine, pulsanti, icone, azioni; salva in `buttons.user.json`; voce nel menu dell'icona e nella guida di primo avvio.
 

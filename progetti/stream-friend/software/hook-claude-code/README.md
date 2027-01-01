@@ -5,7 +5,7 @@ Per Claude aperto in **Edge** basta l'estensione del pannello (`../../../stream-
 Per **Claude Code** da terminale, dall'app desktop o da VS Code si usano gli *hook*: piccoli comandi che Claude Code esegue a ogni evento.
 I due modi convivono: lo schermo mostra lo stato più urgente tra tutti.
 
-> Stato: pronto da provare. Serve il server del pannello con il supporto a `/stato` (vedi `sviluppo/stream-friend/note/proposta-stato/`, non ancora applicato).
+> Stato: pronto da provare. Serve il server del pannello dalla versione 43, che ha il supporto a `/stato` (l'aggiornamento automatico lo porta da solo).
 
 ## Cosa viene inviato (privacy)
 Solo un **identificativo anonimo della sessione** (un'impronta, non il vero id) e una parola: `working`, `needs`, `done` o `end`.
