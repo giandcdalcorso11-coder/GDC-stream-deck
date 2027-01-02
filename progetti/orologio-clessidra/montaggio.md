@@ -17,7 +17,7 @@ Parole usate qui: **base** = il piano su cui si fissano i moduli; **copertura** 
 | PCB (shield per Nano Every) | [schema, circuito e progetto KiCad](hardware/pcb/README.md) |
 | Sketch da caricare | [software/v2](software/v2/README.md) |
 | Come si usa | [funzionamento.md](funzionamento.md) |
-| Foto del montaggio | [interno 1](immagini/v2-montaggio-interno-1.jpg), [interno 2](immagini/v2-montaggio-interno-2.jpg), [laterale](immagini/v2-montaggio-laterale.jpg), [con la copertura](immagini/v2-interno-con-copertura.jpg), [finito](immagini/v2-finito.jpg) |
+| Foto del montaggio | [interno 1](immagini/v2-montaggio-interno-1.jpg), [interno 2](immagini/v2-montaggio-interno-2.jpg), [laterale](immagini/v2-montaggio-laterale.jpg), [variante con plexiglass](immagini/v2-interno-variante-plexiglass.jpg), [finito](immagini/v2-finito.jpg) |
 
 **Passi**
 
@@ -28,7 +28,9 @@ Parole usate qui: **base** = il piano su cui si fissano i moduli; **copertura** 
 5. **Collega** con cavetti dupont secondo la tabella qui sotto.
 6. **Carica lo sketch** ([software/v2](software/v2/README.md)) dall'Arduino IDE, collegando il Nano al computer con un cavo micro USB.
 7. **Prova** a copertura aperta: le matrici devono animarsi e il display mostrare l'ora. Imposta l'ora con i pulsanti ([funzionamento.md](funzionamento.md#v2)).
-8. **Chiudi** con la copertura.
+8. **Chiudi** con la copertura stampata (quella bianca dei modelli 3D).
+
+**Variante facoltativa: copertura in plexiglass.** L'autore ha fatto un test con un pannello trasparente al posto della copertura stampata (vedi la [foto](immagini/v2-interno-variante-plexiglass.jpg)): il plexiglass va **sagomato** sulla forma a clessidra e **incollato sul profilo** (bordo) della scatola. Non è la soluzione di base e i modelli 3D di questo repository sono quelli con la copertura stampata, quindi è una modifica da fare con il proprio materiale.
 
 **Collegamenti v2**
 

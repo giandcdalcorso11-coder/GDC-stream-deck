@@ -35,11 +35,11 @@ Altri documenti: [CHANGELOG](CHANGELOG.md).
 
 ## Foto della v2
 
-| Interno, vista dall'alto | Interno, con la copertura | Finito, in piedi | Finito, disteso |
+| Interno, vista dall'alto | Variante con plexiglass (test) | Finito, in piedi | Finito, disteso |
 | --- | --- | --- | --- |
-| ![Interno della v2](immagini/v2-montaggio-interno-1.jpg) | ![Interno con copertura](immagini/v2-interno-con-copertura.jpg) | ![v2 finito](immagini/v2-finito.jpg) | ![v2 finito, disteso](immagini/v2-finito-orizzontale.jpg) |
+| ![Interno della v2](immagini/v2-montaggio-interno-1.jpg) | ![Variante con plexiglass](immagini/v2-interno-variante-plexiglass.jpg) | ![v2 finito](immagini/v2-finito.jpg) | ![v2 finito, disteso](immagini/v2-finito-orizzontale.jpg) |
 
-Nelle foto: la PCB bianca sotto il Nano Every, il potenziometro con la manopola sul lato, e i tre pulsanti su una millefori nel lobo in alto a destra, raggiungibili dal lato dell'orologio.
+Nelle foto: la copertura stampata bianca (la luce dei LED si vede attraverso il fronte), la PCB bianca sotto il Nano Every, il potenziometro con la manopola sul lato, e i tre pulsanti su una millefori nel lobo in alto a destra, raggiungibili dal lato dell'orologio.
 
 ## Licenze
 
