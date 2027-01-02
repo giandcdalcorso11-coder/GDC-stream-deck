@@ -1,5 +1,5 @@
 ** Drc report for shield_per_arduino_nano_every.kicad_pcb **
-** Created on 2026-12-27T20:35:06+0000 **
+** Created on 2027-01-02T15:53:38+0000 **
 ** Report includes: Errors **
 
 ** Found 2 DRC violations **
@@ -12,15 +12,7 @@
     @(130.6000 mm, 84.2600 mm): Footprint A1
     @(130.5800 mm, 99.5000 mm): Footprint J8
 
-** Found 2 unconnected pads **
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(128.0600 mm, 98.0400 mm): Track [GND] on F.Cu, length 0.9051 mm
-    @(122.9800 mm, 84.2600 mm): PTH pad 4 [GND] of A1
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(144.3000 mm, 79.3400 mm): Track [GND] on F.Cu, length 2.5400 mm
-    @(144.3000 mm, 74.2600 mm): PTH pad 1 [GND] of J4
+** Found 0 unconnected pads **
 
 ** Found 0 Footprint errors **
 

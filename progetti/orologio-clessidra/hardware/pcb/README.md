@@ -14,7 +14,5 @@ Aprire il file `.kicad_pro` con KiCad 9 o più recente. Header usati (passo 2,54
 
 Per ordinare la scheda in una fabbrica di PCB carica lo zip [shield_per_arduino_nano_every-gerber.zip](shield_per_arduino_nano_every-gerber.zip) (gli stessi file, sciolti, sono in [gerber/](gerber/)). Contiene: rame fronte e retro (`.gtl`, `.gbl`), maschera (`.gts`, `.gbs`), serigrafia (`.gto`, `.gbo`), pasta (`.gtp`, `.gbp`), sagoma (`.gm1`) e forature (`PTH.drl`, `NPTH.drl`). Esportati con KiCad 9.0.9.
 
-**Prima di ordinare, controlla in KiCad.** Il controllo automatico delle regole (DRC, [rapporto](gerber/drc-report.txt)) segnala:
-- 2 sovrapposizioni degli ingombri (courtyard) tra il Nano e due header: sono solo avvisi di ingombro, normali per una scheda su cui il Nano si innesta;
-- 2 collegamenti GND mancanti: il pin 4 (GND) del Nano e il pin 1 (GND) di un header da 1x10 risultano staccati dal resto della massa. Apri la scheda in KiCad, verifica le linee di collegamento mancanti (ratsnest) e, se servono, aggiungi le piste prima di ordinare.
-I Gerber riflettono la scheda così com'è nel file.
+**Controllo automatico (DRC, [rapporto](gerber/drc-report.txt)):** nessun collegamento mancante. Restano 2 avvisi di sovrapposizione degli ingombri (courtyard) tra il Nano e due header: sono normali, perché il Nano si innesta sulla scheda.
+I Gerber sono stati rigenerati dalla versione corretta del progetto (collegamenti di massa completati).
