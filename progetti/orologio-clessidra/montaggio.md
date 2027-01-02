@@ -9,6 +9,20 @@ Parole usate qui: **base** = il piano su cui si fissano i moduli; **copertura** 
 
 ## v2 (consigliata)
 
+**Riconoscere i componenti** (foto della v2 montata, vista dall'alto, senza copertura):
+
+![Componenti della v2 numerati](immagini/v2-componenti-numerati.jpg)
+
+| N. | Componente |
+| --- | --- |
+| 1 | Matrice LED 8×8 con MAX7219 (quella in alto) |
+| 2 | Modulo RTC DS3231, con la pila a bottone |
+| 3 | Scheda millefori con i tre pulsanti (stelo lungo) |
+| 4 | Matrice LED 8×8 con MAX7219 (quella in basso) |
+| 5 | Potenziometro con manopola (luminosità) |
+| 6 | PCB shield bianca con l'Arduino Nano Every innestato (connettore micro USB a destra) |
+| 7 | Display a 4 cifre TM1637 |
+
 **File che servono**
 
 | Cosa | File |
@@ -23,7 +37,7 @@ Parole usate qui: **base** = il piano su cui si fissano i moduli; **copertura** 
 
 1. **Stampa** base e copertura ([impostazioni](modelli-3d/stampa.md)).
 2. **PCB:** fai realizzare la scheda con i [Gerber](hardware/pcb/shield_per_arduino_nano_every-gerber.zip) (vedi anche il [README della PCB](hardware/pcb/README.md)) e salda gli header femmina (4 × 1x15, 2 × 1x10, 2 × 1x04, 1 × 1x02, passo 2,54 mm). Innesta l'Arduino Nano Every sulla scheda. I pin 5V e GND sono ripetuti più volte: servono a collegare tutti i moduli senza saldare i cavi tra loro.
-3. **Pulsanti:** su una scheda millefori monta i tre pulsanti (un capo di ognuno a GND, l'altro al pin: SU, GIÙ, MENU). Avvita la millefori, con viti piccole, nella parte in alto a destra della base: i pulsanti sporgono dal lato dell'orologio (vedi la [foto](immagini/v2-finito.jpg)). Il potenziometro, con la sua manopola, va nell'alloggiamento sul lato sinistro della base e la manopola esce dal lato dell'orologio.
+3. **Pulsanti** (n. 3 nella foto): su una scheda millefori monta i tre pulsanti (un capo di ognuno a GND, l'altro al pin: SU, GIÙ, MENU). Avvita la millefori, con viti piccole, nella parte in alto a destra della base: i pulsanti sporgono dal lato dell'orologio (vedi la [foto](immagini/v2-finito.jpg)). Il potenziometro, con la sua manopola, va nell'alloggiamento sul lato sinistro della base e la manopola esce dal lato dell'orologio.
 4. **Magneti:** inserisci un magnete a disco Ø 3 × 1 mm in ognuno dei 14 fori della base e dei 14 della copertura (28 in tutto) e verifica che ogni coppia si attiri; poi **fissa i moduli** sui perni stampati della base (14 fori pilota da 2 mm): le due matrici LED, il display e l'RTC. Metti la PCB con il Nano sulla base.
 5. **Collega** con cavetti dupont secondo la tabella qui sotto.
 6. **Carica lo sketch** ([software/v2](software/v2/README.md)) dall'Arduino IDE, collegando il Nano al computer con un cavo micro USB.
@@ -51,6 +65,8 @@ Il display è montato capovolto di 180°: lo sketch lo tiene in conto.
 ---
 
 ## v1
+
+![Interno della v1](immagini/v1-interno-montaggio.jpg)
 
 **File che servono**
 
