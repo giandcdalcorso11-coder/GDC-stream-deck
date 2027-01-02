@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC Stream Deck
 
-**Versione:** 21
-**Ultimo aggiornamento:** 2026-12-27 21:00
+**Versione:** 22
+**Ultimo aggiornamento:** 2027-01-02 12:00
 
 ## Vision
 
@@ -146,6 +146,18 @@ perché finora è stata provata solo in modalità simulata su Linux.
 - [2026-11-30] Riconoscimento di tutte le sezioni di claude.ai (Design, Artefatti, Pianificate, Progetti...) dall'indirizzo; le chat di Claude Design hanno indirizzo /chat/...#page-... e vengono riconosciute da quello; il titolo della riga segue il titolo della scheda e si aggiorna. Confermato dall'utente ('aggiornato e funziona').
 
 ## Storico sessioni
+
+### [2027-01-02 12:00] Anteprima vera nell'editor dei pulsanti (pannello versione 43)
+
+**Riepilogo:** dopo la prima prova dell'editor l'utente ha chiesto un'anteprima completa della pagina e la visualizzazione degli stili; ora l'editor mostra il pannello vero in un riquadro, con le modifiche non salvate.
+
+**Cosa e' stato fatto:** verificato che la voce "Editor dei pulsanti" nel menu dell'icona c'era gia' (versione 42; l'utente l'ha vista dopo il riavvio dall'icona). `index.html?preview=1` mette il pannello in modalita' anteprima: niente ricarica per versione, niente cambio pagina automatico, niente tocchi, luminosita' piena; riceve dall'editor (postMessage, stessa origine) le pagine correnti, lo stile e la pagina da mostrare. L'editor ha un riquadro scalato (1024x768 o 768x1024) con pulsanti per i quattro stili e le due posizioni; l'anteprima si aggiorna a ogni modifica. Provato con il browser: pagina DaVinci in stile Neon con il nome modificato e non salvato.
+
+**Decisioni prese:** l'anteprima usa il pannello vero (non una copia disegnata) per essere sempre fedele; lo stile scelto nell'editor vale solo per guardare e non cambia quello dell'iPad.
+
+**File consegnati/modificati:** `software/web/app.js` (modalita' anteprima), `software/web/editor.html`, `software/VERSION` (43), README e CHANGELOG del progetto, questo documento.
+
+---
 
 ### [2026-12-27 21:00] Editor dei pulsanti (pannello versione 42)
 

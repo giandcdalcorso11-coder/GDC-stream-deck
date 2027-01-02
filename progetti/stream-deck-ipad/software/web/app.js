@@ -2,6 +2,7 @@
   'use strict'; // ES5 di proposito: deve girare su Safari 12 (iOS 12)
 
   var token = (/[?&]t=([^&]+)/.exec(location.search) || [])[1] || '';
+  var PREVIEW = /[?&]preview=1/.test(location.search), pendingPreview = null;   // anteprima dentro l'editor dei pulsanti
   var THEMES = ['windows', 'apple', 'neon', 'dj'];
   var KIND = { windows: 'slider', apple: 'knob', neon: 'knob', dj: 'fader' };
   var PAL = { windows: { acc: '#0078d4', dng: '#e5484d' }, apple: { acc: '#ffffff', dng: '#ff9c9c' }, neon: { acc: '#00f0ff', dng: '#ff3b6b' }, dj: { acc: '#ff9d00', dng: '#ff3b30' } };
@@ -799,10 +800,11 @@
       } else {
         fails = 0; $('offline').className = '';
         lastState = s;
-        if (s.version !== cfgVersion) { loadConfig(); }
+        if (!PREVIEW && s.version !== cfgVersion) { loadConfig(); }
         else {
-          checkPanelVersion(s.panel); render(s); applyAudioApps(s.audioApps); applyVolumes(s.volume || {}); renderClaude(s.claude);
-          if (cfg && s.profile !== autoProfile) {
+          if (!PREVIEW) { checkPanelVersion(s.panel); }
+          render(s); applyAudioApps(s.audioApps); applyVolumes(s.volume || {}); renderClaude(s.claude);
+          if (!PREVIEW && cfg && s.profile !== autoProfile) {
             autoProfile = s.profile;
             if (pageById(s.profile) && s.profile !== page) { goPage(s.profile); }
           }
@@ -821,6 +823,21 @@
       theme = THEMES.indexOf(saved) > -1 ? saved : (THEMES.indexOf(c.theme) > -1 ? c.theme : 'windows');
       orient = currentOrient();
       buildAll();
+      if (PREVIEW && pendingPreview) { applyPreview(pendingPreview); }
+    });
+  }
+
+  // anteprima: l'editor manda le pagine (anche non salvate), lo stile e la pagina da mostrare
+  function applyPreview(m) {
+    if (!cfg) { pendingPreview = m; return; }
+    cfg.pages = m.pages; if (THEMES.indexOf(m.theme) > -1) { theme = m.theme; }
+    page = m.page; dimLevel = 0; applyDim(); buildAll();
+  }
+  if (PREVIEW) {
+    document.addEventListener('DOMContentLoaded', function () { document.body.style.pointerEvents = 'none'; });
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'gdc-preview') { return; }
+      applyPreview(e.data);
     });
   }
 
