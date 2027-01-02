@@ -8,10 +8,10 @@ Un orologio da scrivania a forma di clessidra (un "8"): due matrici LED 8×8 fan
 
 | Versione | Cosa cambia | Stato |
 | --- | --- | --- |
-| **v2** | Ora impostabile con 3 pulsanti, PCB personalizzata (shield per Nano Every), modelli 3D nuovi | **consigliata** |
+| **v2** | Ora impostabile con 3 pulsanti, PCB personalizzata (shield per Nano Every), modelli 3D nuovi | **consigliata**: costruita, provata e in uso |
 | **v1** | Prima versione: cablaggio con fili saldati, ora impostata nello sketch | superata, con un bug noto (vedi [funzionamento](funzionamento.md#il-bug-della-v1)) |
 
-**Difficoltà:** 3/5. **Tempo:** 3/5. **Costo (v2):** circa 60-80 € (stima, vedi [componenti](componenti.md)).
+**Stato:** v1 e v2 documentate; la v2 funziona ed è in uso. Restano da rigenerare i Gerber con la PCB corretta. **Difficoltà:** 3/5. **Tempo:** 3/5. **Costo (v2):** circa 60-80 € (stima, vedi [componenti](componenti.md)).
 
 ## Da dove cominciare
 
