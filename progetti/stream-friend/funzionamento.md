@@ -10,3 +10,7 @@ Priorità di cosa mostra lo schermo (1 = più alta):
 
 La scheda interroga `/stato` sul server ogni pochi secondi. Alla scheda arriva solo la categoria,
 mai titoli di finestre, nomi di file o contenuti. Dettagli e storia: `sviluppo/stream-friend/`.
+
+## Da dove arrivano gli stati di Claude
+- **Edge:** l'estensione del pannello legge le schede di claude.ai (anche Claude Code sul web).
+- **Terminale, app desktop, VS Code:** gli hook di Claude Code, vedi `software/hook-claude-code/`.

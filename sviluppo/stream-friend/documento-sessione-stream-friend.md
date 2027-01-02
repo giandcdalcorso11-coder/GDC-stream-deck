@@ -76,7 +76,7 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 
 ### Step 2: Analisi del server Stream Deck
 
-**Stato:** bloccato, serve il codice del server\
+**Stato:** fatto, in `server.py` versione 43 (`/stato` e `POST /api/claude-code/state`); da verificare sul PC dopo l'aggiornamento automatico e con la scheda (vedi `note/analisi-server.md`)\
 **Obiettivo:** aggiungere un modulo separato senza toccare le funzioni attuali.\
 **Criterio di completamento:** lo Stream Deck funziona come prima e `/stato` risponde.
 
@@ -149,6 +149,20 @@ Ogni step si chiude solo dopo una prova sulla scheda vera.
 **Scelta grafica:** Gianluca ha scelto la C (brand book). Sketch aggiornato: palette del brand, font bitmap generati da Liberation Sans Bold e Serif Italic (equivalenti di Helvetica e Times, OFL) con scelta automatica della dimensione più grande che entra nei margini, etichetta spaziata, orario, due lineette, schermata di avvio col logo (bitmap 240×121), LED coi colori del brand. Layout simulato sul PC leggendo i font generati: parole e frasi entrano tutte (BEL LAVORO a 40 px, 262 px di larghezza).
 
 **Non verificato:** OTA non compilato né provato sulla scheda; serve schema di partizioni con due slot app.
+
+### 2026-12-24: Analisi del server (Step 2)
+
+**Riepilogo:** letto `server.py` senza modificarlo; scoperto che gli stati di Claude (`idle/working/done/needs`) arrivano già al server dall'estensione di Edge. Preparata una proposta per `/stato`.
+
+**Cosa è stato fatto:** `sviluppo/stream-friend/note/analisi-server.md` e `note/proposta-stato/` (modulo `stato.py`, test con 9 casi, patch di 3 modifiche a `server.py` provata su una copia in modalità demo).
+
+**Decisioni prese:** alla scheda arriva solo una categoria da elenco fisso; `stato.py` separato e importato in modo protetto; niente modifiche a `server.py` finché non c'è l'ok, perché l'aggiornamento automatico porta ogni modifica sul PC.
+
+**Aggiunta (stessa giornata):** Gianluca usa Claude solo da Edge; il progetto però deve funzionare anche per chi usa terminale e app. Preparati hook di Claude Code (`progetti/stream-friend/software/hook-claude-code/`) e supporto in `stato.py`/patch (`POST /api/claude-code/state`); provati end to end in demo, non in una vera sessione di Claude Code.
+
+**Applicato (stessa giornata):** risposte di Gianluca: montaggio = DaVinci, stampa 3D = Bambu Studio; patch applicabile da me o dalla conversazione stream deck "al bisogno". Applicata da qui come v43, con il codice dentro `server.py` (un modulo separato non sarebbe stato scaricato dall'aggiornamento automatico della versione 42). Test: `note/test_stato.py` (17 casi) e prova end to end in demo con lo script degli hook. Non verificato sul PC reale né da Claude Code.
+
+**Punti aperti (superati):** significato di "montaggio"? Chi applica la patch e alza `VERSION`?
 
 ### Punti aperti
 
