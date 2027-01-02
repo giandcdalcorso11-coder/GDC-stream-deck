@@ -10,7 +10,7 @@ La colonna "Versione" dice se la riga vale per v1, v2 o entrambe. **I prezzi son
 | Modulo RTC DS3231 | 1 | v1, v2 | Con pila a bottone di backup. Libreria `RTC_DS3231` | 3-5 € |
 | Matrice LED 8×8 con driver MAX7219 | 2 | v1, v2 | Una in alto, una in basso (clessidra). Libreria LedControl | 2-4 € l'una |
 | Display a 7 segmenti a 4 cifre TM1637 | 1 | v1, v2 | Mostra l'ora (HH:MM) | 2-3 € |
-| Potenziometro | 1 | v1, v2 | Regola la luminosità di matrici e display (pin A0) | 1 € |
+| Potenziometro con manopola | 1 | v1, v2 | Regola la luminosità di matrici e display (pin A0). Va in un alloggiamento stampato sul lato della base | 1-2 € |
 | Cavetti dupont e filo | alcuni | v1, v2 | Per i collegamenti tra moduli | 2-3 € |
 | Cavo USB micro e alimentatore USB 5V | 1 | v1, v2 | Alimentazione e programmazione | di recupero |
 

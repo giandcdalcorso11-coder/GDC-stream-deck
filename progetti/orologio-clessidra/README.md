@@ -2,7 +2,7 @@
 
 Un orologio da scrivania a forma di clessidra (un "8"): due matrici LED 8×8 fanno scendere la "sabbia" in un minuto, sotto un piccolo display mostra l'ora. Si costruisce con un Arduino Nano Every, parti stampate in 3D e pochi moduli economici.
 
-![Orologio v1 finito](immagini/v1-finito.jpg)
+![Orologio v2 finito](immagini/v2-finito.jpg)
 
 ## Quale versione costruire
 
@@ -29,9 +29,17 @@ Un orologio da scrivania a forma di clessidra (un "8"): due matrici LED 8×8 fan
 | Modelli 3D (STL) | [base](modelli-3d/v1/stl/base.stl), [copertura](modelli-3d/v1/stl/copertura.stl) | [base](modelli-3d/v2/stl/base.stl), [copertura](modelli-3d/v2/stl/copertura.stl) |
 | Modelli 3D (sorgenti) | [base.step](modelli-3d/v1/sorgenti/base.step), [copertura 3MF](modelli-3d/v1/sorgenti/copertura_0.2.3mf) | [3MF base + copertura](modelli-3d/v2/sorgenti/clessidra_stampa.3mf) |
 | Schema elettrico / PCB | [schema collegamenti](hardware/schemi/v1-schema-elettrico.png) (nessuna PCB) | [PCB KiCad e Gerber](hardware/pcb/README.md) |
-| Foto e video | [immagini](immagini/) | (foto non ancora disponibili) |
+| Foto e video | [v1-finito](immagini/v1-finito.jpg), [interno v1](immagini/v1-interno-montaggio.jpg), [video](immagini/) | [v2-finito](immagini/v2-finito.jpg), [interno v2](immagini/v2-montaggio-interno-1.jpg), [altre foto](immagini/) |
 
 Altri documenti: [CHANGELOG](CHANGELOG.md).
+
+## Foto della v2
+
+| Interno, vista dall'alto | Interno, con la copertura | Finito, in piedi | Finito, disteso |
+| --- | --- | --- | --- |
+| ![Interno della v2](immagini/v2-montaggio-interno-1.jpg) | ![Interno con copertura](immagini/v2-interno-con-copertura.jpg) | ![v2 finito](immagini/v2-finito.jpg) | ![v2 finito, disteso](immagini/v2-finito-orizzontale.jpg) |
+
+Nelle foto: la PCB bianca sotto il Nano Every, il potenziometro con la manopola sul lato, e i tre pulsanti su una millefori nel lobo in alto a destra, raggiungibili dal lato dell'orologio.
 
 ## Licenze
 

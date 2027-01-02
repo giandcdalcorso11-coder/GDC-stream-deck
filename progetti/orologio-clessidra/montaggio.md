@@ -17,12 +17,13 @@ Parole usate qui: **base** = il piano su cui si fissano i moduli; **copertura** 
 | PCB (shield per Nano Every) | [schema, circuito e progetto KiCad](hardware/pcb/README.md) |
 | Sketch da caricare | [software/v2](software/v2/README.md) |
 | Come si usa | [funzionamento.md](funzionamento.md) |
+| Foto del montaggio | [interno 1](immagini/v2-montaggio-interno-1.jpg), [interno 2](immagini/v2-montaggio-interno-2.jpg), [laterale](immagini/v2-montaggio-laterale.jpg), [con la copertura](immagini/v2-interno-con-copertura.jpg), [finito](immagini/v2-finito.jpg) |
 
 **Passi**
 
 1. **Stampa** base e copertura ([impostazioni](modelli-3d/stampa.md)).
 2. **PCB:** fai realizzare la scheda con i [Gerber](hardware/pcb/shield_per_arduino_nano_every-gerber.zip) (controlla prima le note nel [README della PCB](hardware/pcb/README.md)) e salda gli header femmina (4 × 1x15, 2 × 1x10, 2 × 1x04, 1 × 1x02, passo 2,54 mm). Innesta l'Arduino Nano Every sulla scheda. I pin 5V e GND sono ripetuti più volte: servono a collegare tutti i moduli senza saldare i cavi tra loro.
-3. **Pulsanti:** su una scheda millefori monta i tre pulsanti (un capo di ognuno a GND, l'altro al pin: SU, GIÙ, MENU). Avvita la millefori, con viti piccole, nella parte in alto a destra della base.
+3. **Pulsanti:** su una scheda millefori monta i tre pulsanti (un capo di ognuno a GND, l'altro al pin: SU, GIÙ, MENU). Avvita la millefori, con viti piccole, nella parte in alto a destra della base: i pulsanti sporgono dal lato dell'orologio (vedi la [foto](immagini/v2-finito.jpg)). Il potenziometro, con la sua manopola, va nell'alloggiamento sul lato sinistro della base e la manopola esce dal lato dell'orologio.
 4. **Magneti:** inserisci un magnete a disco Ø 3 × 1 mm in ognuno dei 14 fori della base e dei 14 della copertura (28 in tutto) e verifica che ogni coppia si attiri; poi **fissa i moduli** sui perni stampati della base (14 fori pilota da 2 mm): le due matrici LED, il display e l'RTC. Metti la PCB con il Nano sulla base.
 5. **Collega** con cavetti dupont secondo la tabella qui sotto.
 6. **Carica lo sketch** ([software/v2](software/v2/README.md)) dall'Arduino IDE, collegando il Nano al computer con un cavo micro USB.
