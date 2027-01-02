@@ -1,6 +1,9 @@
 # Changelog
 
 ## v43
+- Editor: anteprima vera del pannello (modalita' `?preview=1` di `index.html`), con scelta dello stile e della posizione; mostra anche le modifiche non salvate.
+
+## v43
 - Endpoint `/stato` per lo schermetto stream friend (solo una categoria, mai contenuti) e `POST /api/claude-code/state` per gli hook di Claude Code da terminale, app desktop e VS Code. Non cambia nulla per il pannello.
 
 ## v42

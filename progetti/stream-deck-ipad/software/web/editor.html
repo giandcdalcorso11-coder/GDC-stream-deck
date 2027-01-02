@@ -15,7 +15,13 @@
   button.sm { padding: 4px 10px; font-size: 13px; }
   main { display: flex; gap: 16px; padding: 16px 20px 40px; align-items: flex-start; flex-wrap: wrap; }
   .col { background: #262629; border-radius: 10px; padding: 14px; }
-  #pages { flex: 0 0 230px; } #center { flex: 1 1 420px; min-width: 300px; } #props { flex: 0 0 300px; }
+  #pages { flex: 0 0 230px; } #center { flex: 1 1 520px; min-width: 300px; } #props { flex: 0 0 300px; }
+  #pv { margin-bottom: 16px; }
+  .pvbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+  .pvbar .lab { font-size: 12px; color: #9a9aa2; margin-right: 4px; }
+  .pvbar button { background: #3a3a40; padding: 5px 12px; font-size: 13px; } .pvbar button.on { background: #0078d4; }
+  .pvbox { position: relative; width: 100%; overflow: hidden; border-radius: 10px; background: #000; }
+  .pvbox iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
   h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #9a9aa2; margin: 0 0 10px; font-weight: 600; }
   .pg { display: flex; align-items: center; background: #1b1b1d; border-radius: 8px; padding: 9px 12px; margin-bottom: 6px; cursor: pointer; }
   .pg.on { background: #0078d4; } .pg .nm { flex: 1; } .pg .tag { font-size: 11px; color: #c8c8d0; opacity: .8; margin-left: 6px; }
@@ -40,7 +46,7 @@
 <header><h1>Editor dei pulsanti</h1><span id="msg">Caricamento...</span><button id="save" disabled>Salva</button></header>
 <main>
   <div class="col" id="pages"></div>
-  <div class="col" id="center"></div>
+  <div class="col" id="center"><div id="pv"></div><div id="cc"></div></div>
   <div class="col" id="props"></div>
 </main>
 <script>
@@ -84,6 +90,7 @@
       });
       hidden = {}; d.user.hidePages.forEach(function (h) { hidden[h] = true; });
       pi = 0; bi = -1; dirty = false; $('save').disabled = true; setMsg('Tutto salvato');
+      if (!pvFrame) { pvBuild(); }
       draw();
     });
   }
@@ -111,7 +118,7 @@
 
   /* ---- anteprima ---- */
   function drawCenter() {
-    var p = pages[pi], box = $('center'); box.innerHTML = '';
+    var p = pages[pi], box = $('cc'); box.innerHTML = '';
     if (!p) { return; }
     var h = el('div', '', '<h2>Pagina: ' + esc(p.name) + '</h2>'); box.appendChild(h);
     if (p.view) { box.appendChild(el('div', 'note', 'Pagina speciale (vista &laquo;' + esc(p.view) + '&raquo;): la disposizione la decide il pannello; qui cambi i pulsanti e il loro ordine.' + (p.view === 'claude' ? ' Questa pagina mostra le sessioni di Claude e non ha pulsanti.' : ''))); }
@@ -215,7 +222,48 @@
     ops.appendChild(left); ops.appendChild(right); ops.appendChild(del); box.appendChild(ops);
   }
 
-  function draw() { drawPages(); drawCenter(); drawProps(); }
+  /* ---- anteprima vera: il pannello vero dentro un riquadro, con le modifiche non ancora salvate ---- */
+  var THEME_LAB = [['windows', 'Windows'], ['apple', 'Glass'], ['neon', 'Neon'], ['dj', 'DJ']];
+  var pvTheme = 'windows', pvLand = true, pvFrame = null, pvReady = false;
+  try { pvTheme = localStorage.getItem('theme') || 'windows'; } catch (e) {}
+  function pvSize() { return pvLand ? [1024, 768] : [768, 1024]; }
+  function pvLayout() {
+    var box = document.querySelector('.pvbox'); if (!box || !pvFrame) { return; }
+    var s = pvSize(), k = box.clientWidth / s[0];
+    pvFrame.style.width = s[0] + 'px'; pvFrame.style.height = s[1] + 'px'; pvFrame.style.transform = 'scale(' + k + ')';
+    box.style.height = Math.round(s[1] * k) + 'px';
+  }
+  function pvSend() {
+    if (!pvFrame || !pvReady || !pages[pi]) { return; }
+    var cur = pages[pi].id;
+    var vis = pages.filter(function (p) { return !hidden[p.id] || p.id === cur; });
+    pvFrame.contentWindow.postMessage({ type: 'gdc-preview', pages: vis, theme: pvTheme, page: cur }, location.origin);
+  }
+  function pvBuild() {
+    var box = $('pv'); box.innerHTML = '<h2>Anteprima (come appare sull\'iPad)</h2>';
+    var bar = el('div', 'pvbar', '<span class="lab">Stile</span>');
+    THEME_LAB.forEach(function (t) {
+      var b = el('button', t[0] === pvTheme ? 'on' : '', t[1]);
+      b.onclick = function () { pvTheme = t[0]; Array.prototype.forEach.call(bar.querySelectorAll('button'), function (x) { x.className = ''; }); b.className = 'on'; pvSend(); };
+      bar.appendChild(b);
+    });
+    bar.appendChild(el('span', 'lab', '&nbsp;&nbsp;Posizione'));
+    [[true, 'Orizzontale'], [false, 'Verticale']].forEach(function (o) {
+      var b = el('button', o[0] === pvLand ? 'on pvo' : 'pvo', o[1]);
+      b.onclick = function () { pvLand = o[0]; Array.prototype.forEach.call(bar.querySelectorAll('.pvo'), function (x) { x.className = 'pvo'; }); b.className = 'on pvo'; pvLayout(); setTimeout(pvSend, 150); };
+      bar.appendChild(b);
+    });
+    box.appendChild(bar);
+    var wrap = el('div', 'pvbox'); pvFrame = el('iframe'); pvFrame.src = '/index.html?preview=1' + (tok ? '&t=' + tok : '');
+    pvFrame.onload = function () { pvReady = true; pvLayout(); setTimeout(pvSend, 300); setTimeout(pvSend, 1200); };
+    wrap.appendChild(pvFrame); box.appendChild(wrap);
+    box.appendChild(el('div', 'note', 'L\'anteprima mostra la pagina selezionata (con i dati veri del PC) e le modifiche non ancora salvate. Lo stile qui serve solo a guardare: quello dell\'iPad si cambia dal pannello.'));
+    pvLayout();
+  }
+  window.addEventListener('resize', pvLayout);
+
+  var pvTimer = null;
+  function draw() { drawPages(); drawCenter(); drawProps(); clearTimeout(pvTimer); pvTimer = setTimeout(pvSend, 120); }
 
   $('save').onclick = function () {
     var over = pages.filter(function (p) { return !fmap[p.id] || !same(p, fmap[p.id]); });
